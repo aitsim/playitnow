@@ -71,6 +71,10 @@
   .piece img { height: 100%; width: auto; display: block; transform-origin: 50% 100%; }
   .piece.grow img { animation: grow .8s cubic-bezier(.3, 1.6, .5, 1) both; }
   .piece.walk img { animation: walk 1.6s ease-out both; }
+  .piece.swoop img { animation: swoop 1.5s cubic-bezier(.2, .7, .3, 1) both; }
+  .piece.float { animation: bob 3.4s ease-in-out infinite; }
+  @keyframes bob { 50% { translate: 0 -7px; } }
+  @keyframes swoop { from { transform: translate(50cqw, -70cqh) scale(.5); opacity: 0; } 30% { opacity: 1; } to { transform: none; } }
   @keyframes grow { from { transform: scale(0); } 60% { transform: scale(1.14); } to { transform: scale(1); } }
   @keyframes walk { from { transform: translateX(80cqw); } to { transform: none; } }
   .spark {
@@ -81,7 +85,7 @@
 
   /* ---------- word slots ---------- */
   #slots {
-    flex: 1 1 0; min-height: 60px; width: 100%; display: flex; flex-wrap: wrap; justify-content: center; align-content: center;
+    flex: 1 1 0; min-height: 0; width: 100%; display: flex; flex-wrap: wrap; justify-content: center; align-content: center;
     gap: calc(var(--s) * .16) calc(var(--s) * .5); --s: 40px;
   }
   .word { display: flex; gap: calc(var(--s) * .08); }
@@ -204,38 +208,47 @@
   const GARDEN_LEVELS = 10;
 
   // ---------- Garden definitions ----------
-  // Growth order + placement (x = % of scene width, b = base % up from the scene bottom, h = height % of scene height).
-  const LAYOUT = [
-    { role: 'stone', x: 68, b: 3,  h: 6  },
-    { role: 'f1',    x: 30, b: 14, h: 34 },
-    { role: 'f2',    x: 66, b: 12, h: 36 },
-    { role: 'bush',  x: 11, b: 26, h: 21 },
-    { role: 'f3',    x: 48, b: 24, h: 43 },
-    { role: 'mush',  x: 86, b: 17, h: 17 },
-    { role: 'f4',    x: 20, b: 5,  h: 34 },
-    { role: 'fern',  x: 84, b: 30, h: 33 },
-    { role: 'pond',  x: 42, b: 2,  h: 13 },
-    { role: 'tree',  x: 68, b: 32, h: 60 },
-  ];
-  const FILES = [
-    { stone: 'g1-stone', f1: 'g1-daisy', f2: 'g1-tulip', bush: 'g1-bush', f3: 'g1-sunflower', mush: 'g1-mushrooms', f4: 'g1-rose', fern: 'g1-fern', pond: 'g1-pond', tree: 'g1-tree' },
-    { stone: 'g2-stone', f1: 'g2-flower1', f2: 'g2-flower2', bush: 'g2-grass1', f3: 'g2-flower3', mush: 'g2-clover', f4: 'g2-flower4', fern: 'g2-grass2', pond: 'g2-stream', tree: 'g2-tree' },
-    { stone: 'g3-stone', f1: 'g3-flower1', f2: 'g3-flower2', bush: 'g3-plant1', f3: 'g3-flower3', mush: 'g3-mushrooms', f4: 'g3-flower4', fern: 'g3-plant2', pond: 'g3-pond', tree: 'g3-tree' },
-  ];
+  // Pieces are listed in growth order (one per level). x = % of scene width (centre of the piece),
+  // b = base % up from the scene bottom, h = height as % of scene height. Lower b = closer to the viewer.
+  const P = (f, x, b, h) => ({ f, x, b, h });
   const GARDENS = [
-    { name: 'Backyard Garden', bg: 'garden1-backyard.jpg', visitor: { f: 'visitor-hedgehog', x: 89, b: 2, h: 15 }, deco: ['deco-g1-a', 'deco-g1-b'] },
-    { name: 'Butterfly Meadow', bg: 'garden2-meadow.jpg', visitor: { f: 'visitor-butterfly', x: 58, b: 22, h: 15 }, deco: ['deco-g2-a', 'deco-g2-b'] },
-    { name: 'Moon Garden', bg: 'garden3-moon.jpg', visitor: { f: 'visitor-owl', x: 58, b: 30, h: 22 }, deco: ['deco-g3-a', 'deco-g3-b'] },
+    {
+      name: 'Backyard Garden', bg: 'garden1-backyard.jpg',
+      pieces: [
+        P('g1-stone', 68, 3, 6), P('g1-daisy', 30, 14, 34), P('g1-tulip', 66, 12, 36), P('g1-bush', 11, 26, 21),
+        P('g1-sunflower', 48, 24, 43), P('g1-mushrooms', 86, 17, 17), P('g1-rose', 20, 5, 34), P('g1-fern', 84, 30, 33),
+        P('g1-pond', 42, 2, 13), P('g1-tree', 68, 32, 60),
+      ],
+      visitor: Object.assign(P('visitor-hedgehog', 89, 2, 15), { anim: 'walk' }),
+      deco: [P('deco-g1-a', 8, 1.5, 25), P('deco-g1-b', 12, 1.5, 17)],
+    },
+    {
+      name: 'Butterfly Meadow', bg: 'garden2-meadow.jpg',
+      pieces: [
+        P('g2-stone', 74, 2.5, 4.5), P('g2-flower1', 12, 14, 34), P('g2-flower2', 32, 7, 32), P('g2-grass1', 8, 2.5, 7.5),
+        P('g2-flower3', 52, 18, 38), P('g2-clover', 24, 2, 9), P('g2-flower4', 63, 4, 30), P('g2-grass2', 90, 28, 32),
+        P('g2-stream', 40, 1, 6.5), P('g2-tree', 78, 30, 50),
+      ],
+      visitor: Object.assign(P('visitor-butterfly', 16, 60, 13), { anim: 'walk', float: true }),
+      deco: [P('deco-g2-a', 66, 38, 18), P('deco-g2-b', 90, 3, 14)],   // chime hangs from the tree
+    },
+    {
+      name: 'Moon Garden', bg: 'garden3-moon.jpg',
+      pieces: [
+        P('g3-stone', 76, 2.5, 4.5), P('g3-flower1', 12, 14, 34), P('g3-flower2', 33, 7, 32), P('g3-plant1', 8, 2.5, 8),
+        P('g3-flower3', 54, 18, 38), P('g3-mushrooms', 86, 12, 16), P('g3-flower4', 62, 4, 30), P('g3-plant2', 92, 30, 32),
+        P('g3-pond', 40, 1, 6.5), P('g3-tree', 78, 30, 52),
+      ],
+      visitor: Object.assign(P('visitor-owl', 93, 2, 17), { anim: 'swoop' }),
+      deco: [P('deco-g3-a', 66, 36, 20), P('deco-g3-b', 66, 28, 28)],   // lantern and swing hang from the tree
+    },
   ];
-  const DECO_POS = { x: 92, b: 5, h: 30 };
-  GARDENS.forEach((g, gi) => { g.pieces = LAYOUT.map((p) => Object.assign({ f: FILES[gi][p.role] }, p)); });
-  // Flip these on as each set of artwork is added to /assets (gardens 2 & 3, and the end-of-garden decoration choices).
-  const ready = [true, false, false];
-  const decoOK = [false, false, false];
+  // Which artwork sets are live: gardens 2 & 3 and the end-of-garden decoration choices.
+  const ready = [true, true, true];
+  const decoOK = [true, true, true];
 
-  const imageUrl = (name) => IMG + name + (name.includes('.') ? '' : '.png');
   const probe = (name) => new Promise((res) => {
-    const im = new Image(); im.onload = () => res(true); im.onerror = () => res(false); im.src = imageUrl(name);
+    const im = new Image(); im.onload = () => res(true); im.onerror = () => res(false); im.src = IMG + name + '.png';
   });
 
   // ---------- Audio (synthesized) ----------
@@ -298,7 +311,7 @@
 
   const rnd = (n) => Math.floor(Math.random() * n);
   const gardenIdx = () => (gate() ? S.done / GARDEN_LEVELS - 1 : Math.min(Math.floor(S.done / GARDEN_LEVELS), GARDENS.length - 1));
-  const gate = () => S.done > 0 && S.done % GARDEN_LEVELS === 0 && (S.done >= LEVELS.length || !ready[S.done / GARDEN_LEVELS] || (decoOK[S.done / GARDEN_LEVELS - 1] && !S.deco[S.done / GARDEN_LEVELS - 1]));
+  const gate = () => S.done > 0 && S.done % GARDEN_LEVELS === 0 && (S.done >= LEVELS.length || !ready[S.done / GARDEN_LEVELS] || (decoOK[S.done / GARDEN_LEVELS - 1] && S.deco[S.done / GARDEN_LEVELS - 1] == null));
   const progress = () => (gate() ? GARDEN_LEVELS : S.done % GARDEN_LEVELS);
 
   // ---------- Scene ----------
@@ -307,9 +320,17 @@
     d.className = 'piece' + (cls ? ' ' + cls : '');
     d.style.setProperty('--x', x); d.style.setProperty('--b', b); d.style.setProperty('--h', h);
     d.style.zIndex = String(1000 - Math.round(b * 10));
-    const im = new Image(); im.src = imageUrl(f); im.alt = ''; im.draggable = false;
+    const im = new Image(); im.src = IMG + f + '.png'; im.alt = ''; im.draggable = false;
     d.appendChild(im);
     return d;
+  }
+  function visitorEl(G, arriving) {
+    const v = G.visitor;
+    return pieceEl(v.f, v.x, v.b, v.h, (arriving ? v.anim : '') + (v.float ? ' float' : ''));
+  }
+  function decoEl(G, k, grow) {
+    const d = G.deco[k];
+    return pieceEl(d.f, d.x, d.b, d.h, grow ? 'grow' : '');
   }
   function sparkle(d) {
     for (let i = 0; i < 7; i++) {
@@ -322,7 +343,7 @@
   }
   function renderScene(newIdx, walkIn, newDeco) {
     const g = gardenIdx(), p = progress(), G = GARDENS[g];
-    scene.style.backgroundImage = 'url(' + imageUrl(G.bg) + ')';
+    scene.style.backgroundImage = 'url(' + IMG + G.bg + ')';
     $('gname').textContent = G.name;
     layer.innerHTML = '';
     for (let i = 0; i < p; i++) {
@@ -331,9 +352,9 @@
       layer.appendChild(el);
       if (i === newIdx) sparkle(el);
     }
-    if (p >= 5) { const v = G.visitor; layer.appendChild(pieceEl(v.f, v.x, v.b, v.h, walkIn ? 'walk' : '')); }
+    if (p >= 5) layer.appendChild(visitorEl(G, walkIn));
     const dch = S.deco[g];
-    if (decoOK[g] && dch != null) layer.appendChild(pieceEl(G.deco[dch], DECO_POS.x, DECO_POS.b, DECO_POS.h, newDeco ? 'grow' : ''));
+    if (decoOK[g] && dch != null) layer.appendChild(decoEl(G, dch, newDeco));
   }
   function renderTitle() {
     const g = gardenIdx();
@@ -386,13 +407,15 @@
     if (!L) return;
     const bw = board.clientWidth, bh = board.clientHeight, avail = bw - 16;
     const cap = Math.min(bw * 0.92, bh * 0.62), room = bh - 38 - 4 - 14;
-    let bestS = 22, bestW = 150, bestScore = -1;
-    for (let s = 46; s >= 22; s -= 2) {
-      const need = slotRows(s, avail) * s + (slotRows(s, avail) - 1) * s * 0.16 + 6;
-      const w = Math.max(150, Math.min(cap, room - need));
-      const score = w + s * 1.6;
-      if (score > bestScore) { bestScore = score; bestS = s; bestW = w; }
+    let bestS = 0, bestW = 0, bestScore = -1;
+    const needFor = (sz) => { const r = slotRows(sz, avail); return r * sz + (r - 1) * sz * 0.16 + 6; };
+    for (let sz = 46; sz >= 18; sz -= 2) {
+      const w = Math.min(cap, room - needFor(sz));
+      if (w < Math.min(150, cap)) continue;               // the wheel must stay comfortably playable
+      const score = w + sz * 1.6;
+      if (score > bestScore) { bestScore = score; bestS = sz; bestW = w; }
     }
+    if (!bestS) { bestS = 18; bestW = Math.max(96, Math.min(cap, room - needFor(18))); }   // very small frames: squeeze
     W = bestW;
     slotsEl.style.setProperty('--s', bestS + 'px');
     board.style.setProperty('--w', W + 'px');
@@ -566,11 +589,6 @@
     renderTitle(); renderScene(); renderHud();
     buildWheel(); buildSlots(); layout();
     startDemo();
-    const g = gardenIdx(), p = progress();
-    if (ready[g] && p < GARDEN_LEVELS) {
-      probe(FILES[g][LAYOUT[p].role]);
-      if (p === 4) probe(GARDENS[g].visitor.f);
-    }
   }
   const PRAISE = ['Lovely!', 'Well done!', 'Sprouting!', 'Blooming!', 'Nice work!', 'Beautiful!'];
   function finishLevel() {
@@ -590,7 +608,7 @@
   function growScene(done, idx) {
     // draw the garden the finished level belongs to (not the next one)
     const g = Math.floor((done - 1) / GARDEN_LEVELS), G = GARDENS[g];
-    scene.style.backgroundImage = 'url(' + imageUrl(G.bg) + ')';
+    scene.style.backgroundImage = 'url(' + IMG + G.bg + ')';
     $('gname').textContent = G.name;
     layer.innerHTML = '';
     for (let i = 0; i <= idx; i++) {
@@ -598,8 +616,8 @@
       const el = pieceEl(pc.f, pc.x, pc.b, pc.h, i === idx ? 'grow' : '');
       layer.appendChild(el); if (i === idx) sparkle(el);
     }
-    if (idx >= 4) { const v = G.visitor; layer.appendChild(pieceEl(v.f, v.x, v.b, v.h, idx === 4 ? 'walk' : '')); }
-    if (decoOK[g] && S.deco[g] != null) layer.appendChild(pieceEl(G.deco[S.deco[g]], DECO_POS.x, DECO_POS.b, DECO_POS.h, ''));
+    if (idx >= 4) layer.appendChild(visitorEl(G, idx === 4));
+    if (decoOK[g] && S.deco[g] != null) layer.appendChild(decoEl(G, S.deco[g], false));
   }
   const dotsHtml = (n) => '<div class="dots">' + Array.from({ length: GARDEN_LEVELS }, (_, i) => '<i class="' + (i < n ? 'on' : '') + '"></i>').join('') + '</div>';
   function showOv(html) { panel.innerHTML = html; ov.classList.add('show'); }
@@ -619,11 +637,11 @@
     const G = GARDENS[g], allDone = S.done >= LEVELS.length;
     if (decoOK[g] && S.deco[g] == null) {
       showOv('<h2>Garden complete!</h2><p>Choose a decoration for your ' + G.name + '</p>' + dotsHtml(GARDEN_LEVELS) +
-        '<div class="decos"><button class="deco" data-k="0"><img src="' + imageUrl(G.deco[0]) + '" alt="Decoration A" /></button>' +
-        '<button class="deco" data-k="1"><img src="' + imageUrl(G.deco[1]) + '" alt="Decoration B" /></button></div>');
+        '<div class="decos"><button class="deco" data-k="0"><img src="' + IMG + G.deco[0].f + '.png" alt="Decoration A" /></button>' +
+        '<button class="deco" data-k="1"><img src="' + IMG + G.deco[1].f + '.png" alt="Decoration B" /></button></div>');
       panel.querySelectorAll('.deco').forEach((b) => b.addEventListener('click', () => {
         S.deco[g] = +b.dataset.k; save(); sfx.grow();
-        layer.appendChild(pieceEl(G.deco[S.deco[g]], DECO_POS.x, DECO_POS.b, DECO_POS.h, 'grow'));
+        layer.appendChild(decoEl(G, S.deco[g], true));
         setTimeout(() => showGardenDone(g), 900);
       }));
       return;
@@ -648,11 +666,20 @@
   window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(layout, 60); });
   if (window.ResizeObserver) new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(layout, 60); }).observe(board);
 
-  const critical = [GARDENS[0].bg, 'wheel-base', 'tile-normal', 'tile-selected', 'slot-empty', 'slot-filled', 'icon-shuffle', 'icon-hint', 'icon-bonus-jar', 'icon-hand'];
-  const boot = Promise.all(critical.map(probe));
+  const critical = ['wheel-base', 'tile-normal', 'tile-selected', 'slot-empty', 'slot-filled', 'icon-shuffle', 'icon-hint', 'icon-bonus-jar', 'icon-hand']
+    .concat(GARDENS[0].pieces.map((p) => p.f), [GARDENS[0].visitor.f]);
+  const probeFile = (file) => new Promise((res) => { const im = new Image(); im.onload = () => res(true); im.onerror = () => res(false); im.src = IMG + file; });
+  // warm the cache for the other gardens once the game is up, so pieces never pop in half-loaded
+  const preloadRest = () => GARDENS.forEach((G, gi) => {
+    if (gi === 0) return;
+    probeFile(G.bg);
+    G.pieces.concat([G.visitor], G.deco).forEach((p) => probe(p.f));
+  });
+  const boot = Promise.all(critical.map(probe).concat([probeFile(GARDENS[0].bg)]));
   const timeout = new Promise((r) => setTimeout(r, 5000));
   Promise.race([boot, timeout]).then(() => {
     $('loading').classList.add('gone');
+    setTimeout(preloadRest, 2500);
     renderHud();
     if (S.done >= LEVELS.length || gate()) {
       const g = gardenIdx(); L = LEVELS[Math.min(S.done, LEVELS.length - 1)];

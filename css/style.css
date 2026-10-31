@@ -352,6 +352,11 @@ footer {
   margin: 0 auto;
 }
 
+.screenshot-gallery img.fit {
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+
 .screenshot-gallery figcaption {
   padding: 0.6rem 0.8rem;
   font-size: 0.8rem;
@@ -650,4 +655,16 @@ footer {
 @media (max-width: 600px) {
   main h1 img { max-height: 72px !important; width: auto !important; }
   .cabinet { padding: 8px; }
+}
+
+/* "Advertisement" label shown only once an ad has actually filled the slot */
+.ad-slot:has(.adsbygoogle[data-ad-status="filled"])::before {
+  content: "Advertisement";
+  display: block;
+  margin-bottom: 0.4rem;
+  text-align: center;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
 }
