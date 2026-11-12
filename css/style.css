@@ -668,3 +668,6 @@ footer {
   text-transform: uppercase;
   color: var(--ink-dim);
 }
+
+/* ---------- Game facts table (authorship / dates) ---------- */
+.game-facts td:first-child { font-weight: 600; white-space: nowrap; width: 1%; }

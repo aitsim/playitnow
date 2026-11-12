@@ -10,9 +10,9 @@ see "Going single-game" below to trim it down to just that one.
 index.html                    Homepage — grid of game cards
 404.html                      Branded hard-404 page for unknown routes
 games/
-  neon-slither.html           Neon Slither — Slither.io-style snake game
-  neon-blob.html              Neon Blob — Agar.io-style eat & grow game
-  neon-onslaught.html         Neon Onslaught — Vampire Survivors-style bullet heaven
+  neon-slither.html           Neon Slither — neon snake arena game
+  neon-blob.html              Neon Blob — cell survival arena game
+  neon-onslaught.html         Neon Onslaught — auto-attack survival game
   neon-pop.html                Neon Pop — bubble shooter puzzle game
   neon-stack.html               Neon Stack — one-tap Stack Tower game
   neon-dino.html                 Neon Dino — Dino-style endless runner
