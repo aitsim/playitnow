@@ -39,7 +39,11 @@
       "name": "PlayItNow",
       "url": "https://playitnow.io/",
       "logo": "https://playitnow.io/assets/playitnow-icon.png",
-      "email": "contact@playitnow.io"
+      "email": "contact@playitnow.io",
+      "parentOrganization": {
+        "@type": "Organization",
+        "name": "AitsimStudio"
+      }
     },
     {
       "@type": "WebSite",
@@ -146,8 +150,6 @@
         <a href="/guides">Guides</a>
         <a href="/about">About</a>
         <a href="/contact">Contact</a>
-        <a href="/privacy">Privacy</a>
-        <a href="/terms">Terms</a>
       </nav>
     </div>
   </header>
@@ -232,7 +234,7 @@
         <div class="game-card__thumb"><img class="thumb-contain" src="assets/honey-shop-thumb.png" alt="Buzzy Bear's Honey Shop" loading="lazy" decoding="async" /></div>
         <div class="game-card__body">
           <p class="game-card__title">Buzzy Bear's Honey Shop</p>
-          <p class="game-card__tag">Shop management game with real characters</p>
+          <p class="game-card__tag">Honey shop management game</p>
         </div>
       </a>
 
@@ -240,7 +242,7 @@
         <div class="game-card__thumb"><img class="thumb-contain" src="assets/fish-market-thumb.png" alt="Penguin Fish Market" loading="lazy" decoding="async" /></div>
         <div class="game-card__body">
           <p class="game-card__title">Penguin Fish Market</p>
-          <p class="game-card__tag">Catch-and-sell shop game with real characters</p>
+          <p class="game-card__tag">Catch-and-sell fish market game</p>
         </div>
       </a>
 
@@ -270,6 +272,31 @@
 
     </div>
 
+    <section class="home-latest" aria-labelledby="whats-new-title">
+      <h2 id="whats-new-title">What's new</h2>
+      <ul class="plain">
+        <li><time datetime="2026-11-28">Nov 28, 2026</time> — New guides for <a href="/guides/neon-pop-strategy">Neon Pop</a> and <a href="/guides/coloring-tips">Mini Art Studio</a>, gameplay screenshots for Neon Onslaught, and a Neon Pop fix so every bubble you shoot can make a match.</li>
+        <li><time datetime="2026-11-26">Nov 26, 2026</time> — Fixed a Word Connect script issue.</li>
+        <li><time datetime="2026-11-11">Nov 11, 2026</time> — Launched our <a href="/guides">game guides</a> and added who made each game, when it was published and when it was last updated to every game page.</li>
+      </ul>
+      <p><a href="/updates">See all updates &rarr;</a></p>
+    </section>
+
+    <section class="home-guides" aria-labelledby="home-guides-title">
+      <h2 id="home-guides-title">Game guides</h2>
+      <p>Strategy articles written by the team that builds the games, based on how each game really works.</p>
+      <ul class="plain">
+        <li><a href="/guides/hangman-strategy">Hangman strategy: which letters to guess first</a></li>
+        <li><a href="/guides/word-connect-tips">Word Connect tips: finding every word in the wheel</a></li>
+        <li><a href="/guides/neon-pop-strategy">Neon Pop strategy: bank shots and big drops</a></li>
+        <li><a href="/guides/neon-arena-survival-guide">Arena survival guide: Slither, Blob and Onslaught</a></li>
+        <li><a href="/guides/timing-games-guide">Timing games guide: Stack, Dino and Climb</a></li>
+        <li><a href="/guides/shop-game-strategy">Shop game strategy: routes, upgrades and customers</a></li>
+        <li><a href="/guides/coloring-tips">Coloring tips for Mini Art Studio</a></li>
+        <li><a href="/guides/how-browser-games-save-progress">How browser games save your progress</a></li>
+      </ul>
+    </section>
+
     <!-- Ad slot: below the grid, optional -->
     <section class="hub-info">
       <h2>Your go-to spot for quick, free browser games</h2>
@@ -279,7 +306,7 @@
         games with illustrated characters. There's nothing to download and no
         account to make: pick a game and start playing. Everything runs
         directly in your browser, so it works the same on a laptop, a phone,
-        a tablet, or a school Chromebook. New here? Try
+        a tablet, or a Chromebook. New here? Try
         <a href="/games/word-connect">Word Connect</a> for a relaxing letter puzzle,
         <a href="/games/neon-dino">Neon Dino</a> for a one-button runner, or
         <a href="/games/honey-shop">Buzzy Bear's Honey Shop</a> if you like
@@ -351,14 +378,14 @@
 
       <details class="faq-item">
         <summary>How often do you add new games?</summary>
-        <p>We're actively building and testing new games. There's no fixed schedule yet, but the homepage grid always reflects what's currently playable.</p>
+        <p>We're actively building and testing new games. There's no fixed schedule yet, but the homepage grid always reflects what's currently playable, and every change is listed on our <a href="/updates">updates page</a>.</p>
       </details>
     </section>
   </main>
 
   <footer>
     <div class="footer__bar">
-      <span>&copy; <span id="year"></span> PlayItNow</span>
+      <span>&copy; <span id="year"></span> PlayItNow &middot; by AitsimStudio</span>
       <div class="footer__links">
         <a href="/about">About</a>
         <a href="/how-we-make-games">How we make games</a>

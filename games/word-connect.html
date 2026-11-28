@@ -46,8 +46,12 @@
     "name": "PlayItNow",
     "url": "https://playitnow.io"
   },
+  "creator": {
+    "@type": "Organization",
+    "name": "AitsimStudio"
+  },
   "datePublished": "2026-10-14",
-  "dateModified": "2026-11-11",
+  "dateModified": "2026-11-28",
   "isAccessibleForFree": true,
   "offers": {
     "@type": "Offer",
@@ -66,7 +70,7 @@
       "name": "How do you play Word Connect?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Drag or swipe across the letters on the wheel to connect them in order and spell a word. Lift your finger or mouse to submit it. If it matches one of the blank word slots, the word fills in; if it's a real word that isn't in the puzzle, it counts as a bonus word. Fill every slot to finish the level."
+        "text": "Drag or swipe across the letters on the wheel to connect them in order and spell a word, then lift your finger or mouse to submit. If it matches one of the blank word slots, the word fills in. Fill every slot to finish the level."
       }
     },
     {
@@ -82,7 +86,55 @@
       "name": "Is there a timer or a limit on how much I can play?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. There is no timer, no energy or lives system and no daily limit. Play as many levels as you like, at your own pace."
+        "text": "No. There is no timer, no lives or energy system, and no daily limit. Play as many levels as you like, at your own pace."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What are bonus words?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Bonus words are real words you can spell from the wheel that aren't one of the puzzle's blanks. They go into your bonus jar, and every five different bonus words earns you one free hint."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do hints work?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A hint reveals the first letter of one word you haven't solved yet. You start with two free hints and can earn more by finding bonus words."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What does Shuffle do?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Shuffle rearranges the letters on the wheel. The puzzle stays the same — only the layout changes, which can make new words easier to spot. It is free and unlimited."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What happens if I make a wrong word?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Nothing bad — the word simply clears and you can try again. There are no penalties, no lives to lose and no timer."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the garden for?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It is your progress made visible. Every finished level grows something new in the scene, and after ten levels the garden is complete and you choose a decoration to keep. There are three gardens: Backyard, Butterfly Meadow and Moon Garden."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is my progress saved?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes — your level, garden, hints and bonus jar progress are saved locally in your browser, so they're there next time you visit on the same device and browser."
       }
     }
   ]
@@ -130,8 +182,6 @@
         <a href="/guides">Guides</a>
         <a href="/about">About</a>
         <a href="/contact">Contact</a>
-        <a href="/privacy">Privacy</a>
-        <a href="/terms">Terms</a>
       </nav>
     </div>
   </header>
@@ -293,6 +343,7 @@
       <li><strong>Use hints on the last word.</strong> When only one slot is left, a hint reveals its first letter, which is usually enough to see the whole thing.</li>
       <li><strong>Take a break.</strong> There is no timer, and your progress is saved, so step away and come back — the word you couldn't see often shows up straight away.</li>
     </ul>
+    <p class="guide-link"><strong>Want to go further?</strong> Our <a href="/guides/word-connect-tips">Word Connect tips</a> cover finding the long word first, earning free hints from bonus words, and getting unstuck on the last row.</p>
 
     <h2>Why is Word Connect so relaxing?</h2>
     <p>
@@ -352,15 +403,14 @@
       <li>No timer, no lives, no energy, and no pop-up interruptions between levels</li>
       <li>Your progress is saved in your browser, so you can pick up where you left off</li>
       <li>Touch and mouse controls, playable on phone, tablet, and desktop</li>
-      <li>Runs entirely in your browser — nothing to download or install</li>
     </ul>
 
     <h2>About this game</h2>
     <table class="info-table game-facts">
       <tbody>
-        <tr><td>Created by</td><td>PlayItNow</td></tr>
+        <tr><td>Created by</td><td>AitsimStudio, for PlayItNow</td></tr>
         <tr><td>First published</td><td><time datetime="2026-10-14">October 14, 2026</time></td></tr>
-        <tr><td>Last updated</td><td><time datetime="2026-11-11">November 11, 2026</time></td></tr>
+        <tr><td>Last updated</td><td><time datetime="2026-11-28">November 28, 2026</time></td></tr>
         <tr><td>Controls</td><td>Swipe or drag across the letters with a finger or mouse; typing also works</td></tr>
         <tr><td>Progress</td><td>Levels, hints, bonus words, and garden saved in your browser</td></tr>
       </tbody>
@@ -427,13 +477,13 @@
 
 
     <p style="margin-top:2rem;">
-      Looking for something else? <a href="/">Browse all games on PlayItNow</a>.
+      Want a different word challenge? Try <a href="/games/hangman">Hangman</a>, read our <a href="/guides">game guides</a>, or browse <a href="/">all games on PlayItNow</a>.
     </p>
   </main>
 
   <footer>
     <div class="footer__bar">
-      <span>&copy; <span id="year"></span> PlayItNow</span>
+      <span>&copy; <span id="year"></span> PlayItNow &middot; by AitsimStudio</span>
       <div class="footer__links">
         <a href="/about">About</a>
         <a href="/how-we-make-games">How we make games</a>

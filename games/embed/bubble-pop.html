@@ -262,6 +262,14 @@
     return Math.floor(Math.random() * limit);
   }
 
+  // shots only come in colors still on the board, so every shot can make a match
+  function shotColorIdx() {
+    const present = new Set();
+    for (const row of grid) for (const v of row) if (v != null) present.add(v);
+    const pool = present.size ? [...present] : [0, 1, 2, 3];
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
   function makeGrid() {
     grid = [];
     for (let r = 0; r < ROWS_MAX; r++) grid.push(new Array(COLS).fill(null));
@@ -280,8 +288,8 @@
     shots = 0;
     gameOver = false;
     projectile = null;
-    currentColor = randomColorIdx(COLORS.length);
-    nextColor = randomColorIdx(COLORS.length);
+    currentColor = shotColorIdx();
+    nextColor = shotColorIdx();
     hudScore.textContent = '0';
   }
 
@@ -315,7 +323,7 @@
       color: currentColor,
     };
     currentColor = nextColor;
-    nextColor = randomColorIdx(COLORS.length);
+    nextColor = shotColorIdx();
     shots++;
     sfxShoot();
   }

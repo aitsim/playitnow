@@ -102,7 +102,8 @@ a:hover { color: var(--coral); text-decoration: underline; }
 
 .marquee__nav {
   display: flex;
-  gap: 1.4rem;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.4rem;
   font-size: 0.92rem;
 }
 
@@ -316,7 +317,8 @@ footer {
 
 .footer__links {
   display: flex;
-  gap: 1.2rem;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.2rem;
 }
 
 /* ---------- Screenshot gallery (game pages) ---------- */
@@ -466,6 +468,7 @@ footer {
 
 @media (max-width: 600px) {
   .marquee__bar { flex-direction: column; align-items: flex-start; }
+  .marquee__nav { gap: 0.4rem 1.1rem; }
   main { padding: 2rem 1.1rem 3rem; }
 }
 
@@ -655,6 +658,9 @@ footer {
 @media (max-width: 600px) {
   main h1 img { max-height: 72px !important; width: auto !important; }
   .cabinet { padding: 8px; }
+  /* wide tables scroll inside their own box instead of widening the page */
+  .info-table { display: block; overflow-x: auto; }
+  .info-table th, .info-table td { padding: 0.6rem 0.7rem; }
 }
 
 /* "Advertisement" label shown only once an ad has actually filled the slot */
@@ -671,3 +677,11 @@ footer {
 
 /* ---------- Game facts table (authorship / dates) ---------- */
 .game-facts td:first-child { font-weight: 600; white-space: nowrap; width: 1%; }
+
+/* ---------- Homepage: what's new + guides ---------- */
+.home-latest,
+.home-guides { margin-top: 2.5rem; }
+.home-latest li,
+.home-guides li { margin-bottom: 0.55rem; }
+.home-latest time { color: var(--gold); font-weight: 600; margin-right: 0.2rem; }
+.guide-link { margin-top: 0.4rem; }
