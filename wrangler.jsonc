@@ -1,0 +1,14 @@
+// Cloudflare Workers static-assets config for playitnow.io.
+// Deployed by Workers Builds from this repo; the Worker is named "playitnow".
+// This file is listed in .assetsignore, so it is never served as a page.
+{
+  "name": "playitnow",
+  "compatibility_date": "2025-10-01",
+  "assets": {
+    "directory": "./",
+    // clean URLs: /about.html redirects to /about (the default, kept explicit)
+    "html_handling": "auto-trailing-slash",
+    // serve the custom 404.html, with a 404 status, for addresses that don't exist
+    "not_found_handling": "404-page"
+  }
+}
