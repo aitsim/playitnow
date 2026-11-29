@@ -1,2 +1,34 @@
 /games-like-monkey-mart /shop-games 301
 /games-like-monkey-mart.html /shop-games 301
+
+# old .html addresses -> clean URLs (permanent)
+/index.html / 301
+/games/neon-slither.html /games/neon-slither 301
+/games/neon-blob.html /games/neon-blob 301
+/games/neon-onslaught.html /games/neon-onslaught 301
+/games/neon-pop.html /games/neon-pop 301
+/games/neon-stack.html /games/neon-stack 301
+/games/neon-dino.html /games/neon-dino 301
+/games/neon-climb.html /games/neon-climb 301
+/games/honey-shop.html /games/honey-shop 301
+/games/fish-market.html /games/fish-market 301
+/games/coloring-studio.html /games/coloring-studio 301
+/games/hangman.html /games/hangman 301
+/games/word-connect.html /games/word-connect 301
+/arcade-games.html /arcade-games 301
+/shop-games.html /shop-games 301
+/about.html /about 301
+/contact.html /contact 301
+/privacy.html /privacy 301
+/terms.html /terms 301
+/guides.html /guides 301
+/guides/hangman-strategy.html /guides/hangman-strategy 301
+/guides/word-connect-tips.html /guides/word-connect-tips 301
+/guides/neon-arena-survival-guide.html /guides/neon-arena-survival-guide 301
+/guides/shop-game-strategy.html /guides/shop-game-strategy 301
+/guides/timing-games-guide.html /guides/timing-games-guide 301
+/guides/how-browser-games-save-progress.html /guides/how-browser-games-save-progress 301
+/how-we-make-games.html /how-we-make-games 301
+/updates.html /updates 301
+/guides/neon-pop-strategy.html /guides/neon-pop-strategy 301
+/guides/coloring-tips.html /guides/coloring-tips 301
