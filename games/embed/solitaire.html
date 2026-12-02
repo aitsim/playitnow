@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="robots" content="noindex" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Solitaire</title>
+<style>
+  :root {
+    --bg: #0d0a1a; --panel: #171129; --line: rgba(244,238,253,0.12);
+    --ink: #f4eefd; --ink-dim: #9c8fc2; --gold: #f2b134; --coral: #ff6f59; --cyan: #6ee7ff;
+    --cw: 80px; --ch: 112px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden; color: var(--ink);
+    background: radial-gradient(circle at 50% 0%, #1f1838, #0d0a1a 75%);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  }
+  #app { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; }
+  #top { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 6px 44px 0 8px; flex-wrap: wrap; }
+  .stat { font-size: 13px; color: var(--ink-dim); }
+  .stat b { color: var(--gold); font-variant-numeric: tabular-nums; }
+  .spacer { flex: 1; }
+  .btn {
+    font: inherit; font-size: 12px; font-weight: 700; color: var(--ink); background: var(--panel);
+    border: 1px solid var(--line); border-radius: 8px; padding: 5px 9px; cursor: pointer;
+  }
+  .btn:hover { border-color: var(--gold); }
+  .btn.glow { background: var(--gold); color: #1a1226; border-color: var(--gold); }
+  #table { position: relative; flex: 1 1 auto; touch-action: none; }
+  .slot {
+    position: absolute; width: var(--cw); height: var(--ch); border-radius: calc(var(--cw) * 0.08);
+    border: 2px dashed rgba(244,238,253,0.18); display: flex; align-items: center; justify-content: center;
+    color: rgba(244,238,253,0.25); font-weight: 800; font-size: calc(var(--cw) * 0.32);
+  }
+  .card {
+    position: absolute; width: var(--cw); height: var(--ch); border-radius: calc(var(--cw) * 0.08);
+    background: #fbf7ff; box-shadow: 0 1px 3px rgba(0,0,0,0.45); cursor: pointer;
+    transition: left 0.16s ease, top 0.16s ease;
+  }
+  .card.drag { transition: none; box-shadow: 0 8px 18px rgba(0,0,0,0.55); }
+  .card.red { color: #e0344c; }
+  .card.black { color: #1d1733; }
+  .card .c1, .card .c2 { position: absolute; line-height: 0.95; text-align: center; font-weight: 800; font-size: var(--cf, calc(var(--cw) * 0.27)); }
+  .card .c1 { top: var(--ct, 5%); }
+  .card .c1 { left: 7%; }
+  .card .c2 { bottom: 5%; right: 7%; transform: rotate(180deg); }
+  .card .c1 i, .card .c2 i { font-style: normal; font-size: 0.82em; margin-left: 0.04em; }
+  .card .c1, .card .c2 { white-space: nowrap; letter-spacing: -0.03em; }
+  .card .mid { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: calc(var(--cw) * 0.5); }
+  .card .mid.face { font-size: calc(var(--cw) * 0.42); font-weight: 800; letter-spacing: -0.02em; }
+  .card.down { background: repeating-linear-gradient(45deg, #3b2f66 0 5px, #2b2250 5px 10px); border: 2px solid rgba(242,177,52,0.75); }
+  .card.down > * { display: none; }
+  .card.hint { box-shadow: 0 0 0 3px var(--gold), 0 0 16px rgba(242,177,52,0.8); }
+  .card.shake { animation: shake 0.3s; }
+  @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+  #sound-toggle {
+    position: absolute; top: 6px; right: 8px; width: 28px; height: 28px; padding: 0;
+    background: rgba(21,15,34,0.6); border: 1px solid rgba(244,238,253,0.15); border-radius: 6px;
+    color: var(--ink); cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 600;
+  }
+  #sound-toggle svg { width: 16px; height: 16px; display: block; }
+  #sound-toggle .mute-x { opacity: 0; }
+  #sound-toggle.muted .wave { opacity: 0; }
+  #sound-toggle.muted .mute-x { opacity: 1; }
+
+  .screen {
+    position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(13,10,26,0.92); text-align: center; padding: 1.2rem; z-index: 700;
+  }
+  .screen.show { display: flex; }
+  .screen h1 {
+    font-size: 1.7rem; margin: 0 0 0.4rem;
+    background: linear-gradient(90deg, var(--gold), var(--coral)); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .screen h2 { font-size: 1.5rem; margin: 0 0 0.3rem; color: var(--gold); }
+  .screen p { color: var(--ink-dim); margin: 0 0 1rem; font-size: 0.92rem; max-width: 380px; }
+  .levels { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 280px; }
+  .level {
+    font: inherit; text-align: left; color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+    border-radius: 10px; padding: 10px 14px; cursor: pointer;
+  }
+  .level:hover { border-color: var(--gold); }
+  .level b { display: block; font-size: 15px; }
+  .level span { font-size: 12px; color: var(--ink-dim); }
+  .level.continue { border-color: var(--gold); }
+  .primary {
+    margin-top: 0.4rem; font-size: 1rem; font-weight: 700; color: #1a1226; background: var(--gold);
+    border: none; border-radius: 8px; padding: 0.75rem 1.8rem; cursor: pointer;
+  }
+  .primary:hover { background: var(--coral); }
+  .secondary { margin-top: 0.6rem; background: none; border: none; color: var(--ink-dim); font: inherit; font-size: 0.9rem; cursor: pointer; text-decoration: underline; }
+  #toast {
+    position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 650; pointer-events: none;
+    background: rgba(23,17,41,0.95); border: 1px solid var(--line); border-radius: 999px;
+    padding: 6px 14px; font-size: 13px; font-weight: 700; opacity: 0; transition: opacity 0.2s;
+  }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <span class="stat">Moves <b id="moves">0</b></span>
+    <span class="stat">Time <b id="time">0:00</b></span>
+    <span class="spacer"></span>
+    <button class="btn" id="finish-btn" hidden>Finish</button>
+    <button class="btn" id="hint-btn">Hint</button>
+    <button class="btn" id="undo-btn">Undo</button>
+    <button class="btn" id="new-btn">New game</button>
+  </div>
+  <div id="table"></div>
+  <div id="toast"></div>
+
+  <button id="sound-toggle" aria-label="Toggle sound" title="Toggle sound">
+    <svg viewBox="0 0 24 24">
+      <path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/>
+      <path class="wave" d="M16 8a5 5 0 0 1 0 8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path class="wave" d="M18.5 5.5a9 9 0 0 1 0 13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.6"/>
+      <path class="mute-x" d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  </button>
+
+  <div class="screen show" id="start-screen">
+    <h1>SOLITAIRE</h1>
+    <p>Classic Klondike. Build four piles from Ace to King, one per suit. Drag cards, or tap a card to send it to the best spot.</p>
+    <div class="levels" id="levels"></div>
+  </div>
+  <div class="screen" id="win-screen">
+    <h2>You won!</h2>
+    <p id="win-sub"></p>
+    <button class="primary" id="again-btn">Deal again</button>
+    <button class="secondary" id="menu-btn">Change draw mode</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const SUITS = ['♠', '♥', '♦', '♣'];
+  const RANKS = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+  const suit = (id) => Math.floor(id / 13), rank = (id) => (id % 13) + 1, red = (id) => suit(id) === 1 || suit(id) === 2;
+  const STORE = 'solitaire_v1';
+
+  // ---------- Audio ----------
+  let audioCtx = null, soundOn = true;
+  try { soundOn = localStorage.getItem('solitaire_sound') !== 'off'; } catch (e) {}
+  function tone(freq, dur, type, vol, delay) {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const t = audioCtx.currentTime + (delay || 0);
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(vol || 0.08, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + dur);
+    } catch (e) {}
+  }
+  const sfx = {
+    flip: () => tone(900, 0.03, 'triangle', 0.04),
+    place: () => tone(420, 0.06, 'triangle', 0.06),
+    found: () => { tone(660, 0.08, 'sine', 0.06); tone(880, 0.1, 'sine', 0.05, 0.06); },
+    bad: () => tone(170, 0.14, 'sawtooth', 0.04),
+    win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.24, 'sine', 0.08, i * 0.12)),
+  };
+  function paintSound() { $('sound-toggle').classList.toggle('muted', !soundOn); }
+  $('sound-toggle').addEventListener('click', () => {
+    soundOn = !soundOn; paintSound();
+    try { localStorage.setItem('solitaire_sound', soundOn ? 'on' : 'off'); } catch (e) {}
+  });
+  paintSound();
+
+  // ---------- State ----------
+  let G = null, history = [], timerId = null, tickStart = 0;
+  let stats = { played: {}, won: {}, best: {} };
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || '{}'); if (sv.stats) stats = sv.stats; if (sv.game) G = sv.game; } catch (e) {}
+  function persist() { try { localStorage.setItem(STORE, JSON.stringify({ stats, game: G && !G.done ? G : null })); } catch (e) {} }
+
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function deal(draw) {
+    const deck = shuffle([...Array(52).keys()]);
+    G = { draw, stock: [], waste: [], found: [[], [], [], []], tab: [[], [], [], [], [], [], []], up: Array(52).fill(false), moves: 0, elapsed: 0, started: false };
+    for (let i = 0; i < 7; i++) for (let j = i; j < 7; j++) G.tab[j].push(deck.pop());
+    G.tab.forEach((p) => { G.up[p[p.length - 1]] = true; });
+    G.stock = deck;
+    stats.played[draw] = (stats.played[draw] || 0) + 1;
+    history = []; persist();
+  }
+
+  // ---------- Rules ----------
+  function top(p) { return p[p.length - 1]; }
+  function canTab(card, pile) {
+    if (!pile.length) return rank(card) === 13;
+    const t = top(pile);
+    return G.up[t] && red(t) !== red(card) && rank(t) === rank(card) + 1;
+  }
+  function canFound(card, f) {
+    if (!f.length) return rank(card) === 1;
+    const t = top(f);
+    return suit(t) === suit(card) && rank(card) === rank(t) + 1;
+  }
+  function pileOf(ref) { return ref.t === 'stock' ? G.stock : ref.t === 'waste' ? G.waste : ref.t === 'found' ? G.found[ref.i] : G.tab[ref.i]; }
+  function locate(id) {
+    if (G.stock.includes(id)) return { t: 'stock', i: 0, k: G.stock.indexOf(id) };
+    if (G.waste.includes(id)) return { t: 'waste', i: 0, k: G.waste.indexOf(id) };
+    for (let i = 0; i < 4; i++) if (G.found[i].includes(id)) return { t: 'found', i, k: G.found[i].indexOf(id) };
+    for (let i = 0; i < 7; i++) if (G.tab[i].includes(id)) return { t: 'tab', i, k: G.tab[i].indexOf(id) };
+    return null;
+  }
+  function save() { history.push(JSON.stringify({ stock: G.stock, waste: G.waste, found: G.found, tab: G.tab, up: G.up, moves: G.moves })); if (history.length > 300) history.shift(); }
+  function startClockIfNeeded() { if (!G.started) { G.started = true; startClock(); } }
+
+  function moveCards(from, k, to) {
+    const src = pileOf(from), dst = pileOf(to);
+    save();
+    const moving = src.splice(k);
+    dst.push(...moving);
+    if (from.t === 'tab' && src.length && !G.up[top(src)]) { G.up[top(src)] = true; sfx.flip(); }
+    G.moves++; startClockIfNeeded();
+    if (to.t === 'found') sfx.found(); else sfx.place();
+    afterMove();
+  }
+  function drawStock() {
+    startClockIfNeeded();
+    if (!G.stock.length) {
+      if (!G.waste.length) return;
+      save(); G.stock = G.waste.reverse(); G.waste = []; G.stock.forEach((c) => { G.up[c] = false; });
+      G.moves++; sfx.flip(); afterMove(); return;
+    }
+    save();
+    for (let n = 0; n < G.draw && G.stock.length; n++) { const c = G.stock.pop(); G.up[c] = true; G.waste.push(c); }
+    G.moves++; sfx.flip(); afterMove();
+  }
+  function afterMove() {
+    render(); persist();
+    const total = G.found.reduce((s, f) => s + f.length, 0);
+    if (total === 52) return win();
+    $('finish-btn').hidden = !(G.stock.length === 0 && G.waste.length === 0 && G.tab.every((p) => p.every((c) => G.up[c])));
+  }
+
+  // ---------- Layout & rendering ----------
+  const table = $('table');
+  const els = [];
+  for (let id = 0; id < 52; id++) {
+    const d = document.createElement('div');
+    const r = RANKS[rank(id)], s = SUITS[suit(id)], face = rank(id) > 10 || rank(id) === 1;
+    d.className = 'card ' + (red(id) ? 'red' : 'black');
+    d.innerHTML = `<div class="c1">${r}<i>${s}</i></div><div class="mid${face && rank(id) > 10 ? ' face' : ''}">${rank(id) > 10 ? r + s : s}</div><div class="c2">${r}<i>${s}</i></div>`;
+    d.dataset.id = id; els.push(d);
+  }
+  const slots = { stock: mkSlot('↻'), found: [0, 1, 2, 3].map(() => mkSlot('A')), tab: [0, 1, 2, 3, 4, 5, 6].map(() => mkSlot('K')) };
+  function mkSlot(label) { const s = document.createElement('div'); s.className = 'slot'; s.textContent = label; table.appendChild(s); return s; }
+  els.forEach((d) => table.appendChild(d));
+
+  let M = {}; // metrics
+  function metrics() {
+    const W = table.clientWidth, H = table.clientHeight;
+    const cw = Math.max(36, Math.min((W - 16) / 7.6, (H - 16) / 4.4, 120));
+    const ch = cw * 1.4, gap = cw * 0.1;
+    const ox = (W - (7 * cw + 6 * gap)) / 2;
+    M = { W, H, cw, ch, gap, ox, oy: 8, x: (c) => ox + c * (cw + gap), tabY: 8 + ch + gap * 1.8 };
+    document.documentElement.style.setProperty('--cw', cw + 'px');
+    document.documentElement.style.setProperty('--ch', ch + 'px');
+  }
+  function place(el, x, y, z) { el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.zIndex = z; }
+  function tabOffsets(p) {
+    const nDown = p.filter((c) => !G.up[c]).length, nUp = p.length - nDown;
+    let dOff = M.ch * 0.12, uOff = M.ch * 0.28;
+    const need = M.ch + nDown * dOff + Math.max(0, nUp - 1) * uOff, room = M.H - M.tabY - 6;
+    if (need > room && p.length > 1) { const f = (room - M.ch) / (need - M.ch); dOff *= f; uOff *= f; }
+    return { dOff, uOff };
+  }
+  function render() {
+    if (!G) return;
+    metrics();
+    place(slots.stock, M.x(0), M.oy, 0);
+    slots.stock.textContent = G.waste.length ? '↻' : '';
+    slots.found.forEach((s, i) => place(s, M.x(3 + i), M.oy, 0));
+    slots.tab.forEach((s, i) => place(s, M.x(i), M.tabY, 0));
+    const pos = {};
+    G.stock.forEach((c, k) => { pos[c] = [M.x(0), M.oy, 10 + k]; });
+    const fanN = G.draw === 3 ? 3 : 1, fanStart = Math.max(0, G.waste.length - fanN);
+    G.waste.forEach((c, k) => { const f = Math.max(0, k - fanStart); pos[c] = [M.x(1) + f * M.cw * 0.24, M.oy, 100 + k]; });
+    G.found.forEach((f, i) => f.forEach((c, k) => { pos[c] = [M.x(3 + i), M.oy, 200 + k]; }));
+    G.tab.forEach((p, i) => {
+      const { dOff, uOff } = tabOffsets(p); let y = M.tabY;
+      // when a long run is squeezed, shrink the corner label so each card's rank and suit stay readable
+      const squeezed = uOff < M.ch * 0.25, cf = Math.max(10, Math.min(M.cw * 0.27, uOff * 0.82)) + 'px';
+      p.forEach((c, k) => {
+        pos[c] = [M.x(i), y, 300 + k]; y += G.up[c] ? uOff : dOff;
+        const tight = squeezed && G.up[c] && k < p.length - 1;
+        els[c].style.setProperty('--cf', tight ? cf : '');
+        els[c].style.setProperty('--ct', tight ? '2px' : '');
+      });
+    });
+    G.stock.concat(G.waste, ...G.found).forEach((c) => { els[c].style.setProperty('--cf', ''); els[c].style.setProperty('--ct', ''); });
+    for (let id = 0; id < 52; id++) {
+      const el = els[id]; if (el.classList.contains('drag')) continue;
+      const [x, y, z] = pos[id]; place(el, x, y, z);
+      el.classList.toggle('down', !G.up[id]);
+    }
+    $('moves').textContent = G.moves;
+  }
+  window.addEventListener('resize', render);
+
+  // ---------- Input ----------
+  let drag = null;
+  table.addEventListener('pointerdown', (e) => {
+    if (!G || G.done) return;
+    const card = e.target.closest('.card');
+    if (!card) {
+      const r = slots.stock.getBoundingClientRect();
+      if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) drawStock();
+      return;
+    }
+    const id = +card.dataset.id, loc = locate(id);
+    if (loc.t === 'stock') { drawStock(); return; }
+    if (!G.up[id]) return;
+    if (loc.t === 'waste' && loc.k !== G.waste.length - 1) return;
+    if (loc.t === 'found' && loc.k !== G.found[loc.i].length - 1) return;
+    const stack = pileOf(loc).slice(loc.k);
+    const rect = table.getBoundingClientRect();
+    drag = {
+      loc, stack, sx: e.clientX, sy: e.clientY, moved: false,
+      starts: stack.map((c) => [parseFloat(els[c].style.left), parseFloat(els[c].style.top)]), rect,
+    };
+    try { table.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  table.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+    if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+    if (!drag.moved) { drag.moved = true; drag.stack.forEach((c, k) => { els[c].classList.add('drag'); els[c].style.zIndex = 500 + k; }); }
+    drag.stack.forEach((c, k) => { els[c].style.left = drag.starts[k][0] + dx + 'px'; els[c].style.top = drag.starts[k][1] + dy + 'px'; });
+  });
+  function endDrag(e) {
+    if (!drag) return;
+    const d = drag; drag = null;
+    d.stack.forEach((c) => els[c].classList.remove('drag'));
+    if (!d.moved) { autoMove(d.loc, d.stack); return; }
+    const first = d.stack[0];
+    const cx = parseFloat(els[first].style.left) + M.cw / 2, cy = parseFloat(els[first].style.top) + M.ch / 2;
+    const target = dropTarget(cx, cy, d.stack.length);
+    if (target && legal(d.stack, target) && !(target.t === d.loc.t && target.i === d.loc.i)) moveCards(d.loc, d.loc.k, target);
+    else { if (target) sfx.bad(); render(); }
+  }
+  table.addEventListener('pointerup', endDrag);
+  table.addEventListener('pointercancel', () => { if (drag) { drag.stack.forEach((c) => els[c].classList.remove('drag')); drag = null; render(); } });
+
+  function dropTarget(cx, cy, n) {
+    const col = Math.round((cx - M.ox - M.cw / 2) / (M.cw + M.gap));
+    if (col < 0 || col > 6) return null;
+    if (cy < M.tabY - M.gap) return col >= 3 && n === 1 ? { t: 'found', i: col - 3 } : null;
+    return { t: 'tab', i: col };
+  }
+  function legal(stack, target) {
+    if (target.t === 'found') return stack.length === 1 && canFound(stack[0], G.found[target.i]);
+    return canTab(stack[0], G.tab[target.i]);
+  }
+  function autoMove(loc, stack) {
+    const card = stack[0];
+    if (stack.length === 1 && loc.t !== 'found') {
+      for (let i = 0; i < 4; i++) if (canFound(card, G.found[i])) { moveCards(loc, loc.k, { t: 'found', i }); return; }
+    }
+    const order = [...Array(7).keys()].sort((a, b) => (G.tab[a].length ? 0 : 1) - (G.tab[b].length ? 0 : 1));
+    for (const i of order) {
+      if (loc.t === 'tab' && loc.i === i) continue;
+      if (!G.tab[i].length && loc.t === 'tab' && loc.k === 0) continue;
+      if (canTab(card, G.tab[i])) { moveCards(loc, loc.k, { t: 'tab', i }); return; }
+    }
+    els[card].classList.remove('shake'); void els[card].offsetWidth; els[card].classList.add('shake'); sfx.bad();
+  }
+
+  // ---------- Hint ----------
+  function findHint() {
+    const sources = [];
+    if (G.waste.length) sources.push({ t: 'waste', i: 0, k: G.waste.length - 1 });
+    G.tab.forEach((p, i) => { const k = p.findIndex((c) => G.up[c]); if (k >= 0) for (let j = k; j < p.length; j++) sources.push({ t: 'tab', i, k: j }); });
+    for (const s of sources) {
+      const p = pileOf(s); if (s.k === p.length - 1) for (let i = 0; i < 4; i++) if (canFound(p[s.k], G.found[i])) return p[s.k];
+    }
+    for (const s of sources) {
+      const p = pileOf(s), card = p[s.k];
+      for (let i = 0; i < 7; i++) {
+        if (s.t === 'tab' && s.i === i) continue;
+        if (!canTab(card, G.tab[i])) continue;
+        if (!G.tab[i].length && (s.t !== 'tab' || s.k === 0)) { if (s.t === 'waste') return card; continue; }
+        if (s.t === 'tab' && s.k > 0 && G.up[p[s.k - 1]] && G.tab[i].length) continue;
+        return card;
+      }
+    }
+    return null;
+  }
+  $('hint-btn').addEventListener('click', () => {
+    if (!G) return;
+    const c = findHint();
+    if (c == null) { toast(G.stock.length || G.waste.length ? 'Try drawing from the deck' : 'No moves left. Try undo or a new deal.'); return; }
+    els[c].classList.add('hint'); setTimeout(() => els[c].classList.remove('hint'), 1100);
+  });
+
+  // ---------- Finish, undo, timer, win ----------
+  $('finish-btn').addEventListener('click', () => {
+    $('finish-btn').hidden = true;
+    const step = () => {
+      for (let i = 0; i < 7; i++) {
+        const p = G.tab[i]; if (!p.length) continue;
+        for (let f = 0; f < 4; f++) if (canFound(top(p), G.found[f])) { moveCards({ t: 'tab', i, k: p.length - 1 }, p.length - 1, { t: 'found', i: f }); if (!G.done) setTimeout(step, 90); return; }
+      }
+    };
+    step();
+  });
+  $('undo-btn').addEventListener('click', () => {
+    if (!G || !history.length || G.done) return;
+    const h = JSON.parse(history.pop()); Object.assign(G, h); G.moves++; render(); persist(); sfx.place();
+    $('finish-btn').hidden = true;
+  });
+  function fmt(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  function startClock() {
+    clearInterval(timerId); tickStart = Date.now() - G.elapsed * 1000;
+    timerId = setInterval(() => { G.elapsed = Math.floor((Date.now() - tickStart) / 1000); $('time').textContent = fmt(G.elapsed); }, 500);
+    $('time').textContent = fmt(G.elapsed);
+  }
+  let toastT;
+  function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 1600); }
+  function win() {
+    G.done = true; clearInterval(timerId);
+    const k = G.draw; stats.won[k] = (stats.won[k] || 0) + 1;
+    const prev = stats.best[k], isBest = !prev || G.elapsed < prev; if (isBest) stats.best[k] = G.elapsed;
+    persist(); sfx.win(); $('finish-btn').hidden = true;
+    $('win-sub').textContent = `Draw ${k} won in ${G.moves} moves and ${fmt(G.elapsed)}` + (isBest ? ' — a new best time!' : `. Best: ${fmt(stats.best[k])}.`) +
+      ` You've won ${stats.won[k]} of ${stats.played[k]} Draw ${k} games.`;
+    setTimeout(() => $('win-screen').classList.add('show'), 600);
+  }
+
+  function showMenu() {
+    clearInterval(timerId);
+    const box = $('levels'); box.innerHTML = '';
+    if (G && !G.done) {
+      const b = document.createElement('button'); b.className = 'level continue';
+      b.innerHTML = `<b>Continue</b><span>Draw ${G.draw} · ${G.moves} moves · ${fmt(G.elapsed)}</span>`;
+      b.addEventListener('click', () => { $('start-screen').classList.remove('show'); render(); afterMove(); if (G.started) startClock(); });
+      box.appendChild(b);
+    }
+    [[1, 'Draw 1', 'Turn one card at a time. Easier and more relaxed.'], [3, 'Draw 3', 'Turn three cards at a time. The classic challenge.']].forEach(([d, name, desc]) => {
+      const b = document.createElement('button'); b.className = 'level';
+      const rec = stats.played[d] ? ` · won ${stats.won[d] || 0} of ${stats.played[d]}` : '';
+      b.innerHTML = `<b>${name}</b><span>${desc}${rec}</span>`;
+      b.addEventListener('click', () => { $('start-screen').classList.remove('show'); deal(d); $('time').textContent = '0:00'; render(); $('finish-btn').hidden = true; sfx.flip(); });
+      box.appendChild(b);
+    });
+    $('start-screen').classList.add('show');
+  }
+  $('new-btn').addEventListener('click', showMenu);
+  $('again-btn').addEventListener('click', () => { $('win-screen').classList.remove('show'); deal(G.draw); $('time').textContent = '0:00'; render(); });
+  $('menu-btn').addEventListener('click', () => { $('win-screen').classList.remove('show'); showMenu(); });
+  document.addEventListener('keydown', (e) => { if ((e.key === 'z' || e.key === 'Z') && (e.ctrlKey || e.metaKey)) { $('undo-btn').click(); e.preventDefault(); } });
+
+  showMenu();
+  if (G) render();
+})();
+</script>
+</body>
+</html>

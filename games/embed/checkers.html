@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="robots" content="noindex" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Checkers</title>
+<style>
+  :root {
+    --bg: #0d0a1a; --panel: #171129; --line: rgba(244,238,253,0.12);
+    --ink: #f4eefd; --ink-dim: #9c8fc2; --gold: #f2b134; --coral: #ff6f59; --cyan: #6ee7ff; --violet: #9d7bff;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden; color: var(--ink);
+    background: radial-gradient(circle at 50% 0%, #1f1838, #0d0a1a 75%);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-user-select: none; user-select: none;
+  }
+  #app { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; gap: 18px; padding: 10px; }
+  #app.portrait { flex-direction: column; gap: 8px; padding: 8px; }
+  #board { display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); border: 3px solid #3b2f66; border-radius: 6px; overflow: hidden; flex: 0 0 auto; touch-action: manipulation; }
+  .sq { position: relative; display: flex; align-items: center; justify-content: center; }
+  .sq.light { background: #e9dcc0; }
+  .sq.dark { background: #5a4590; cursor: pointer; }
+  .sq.from { background: #8a6dd6; }
+  .sq.target::after { content: ''; width: 34%; height: 34%; border-radius: 50%; background: rgba(242,177,52,0.85); box-shadow: 0 0 10px rgba(242,177,52,0.8); }
+  .sq.last { box-shadow: inset 0 0 0 3px rgba(110,231,255,0.65); }
+  .pc {
+    width: 78%; height: 78%; border-radius: 50%; position: relative; z-index: 1;
+    display: flex; align-items: center; justify-content: center; font-size: 1em;
+    transition: transform 0.12s;
+  }
+  .pc.red { background: radial-gradient(circle at 35% 30%, #ff9a86, #e2483a 60%, #a8271d); box-shadow: 0 3px 0 #7a1c14, inset 0 0 0 3px rgba(255,255,255,0.25); }
+  .pc.dark { background: radial-gradient(circle at 35% 30%, #6b6286, #2c2442 60%, #15101f); box-shadow: 0 3px 0 #0a0710, inset 0 0 0 3px rgba(255,255,255,0.18); }
+  .pc.king::after { content: '♛'; color: var(--gold); font-size: 0.62em; text-shadow: 0 1px 2px rgba(0,0,0,0.6); }
+  .pc.movable { box-shadow: 0 3px 0 #7a1c14, 0 0 0 3px rgba(242,177,52,0.55); }
+  .pc.sel { transform: scale(1.1); box-shadow: 0 5px 0 #7a1c14, 0 0 0 3px var(--gold), 0 0 14px rgba(242,177,52,0.8); }
+  #panel { display: flex; flex-direction: column; gap: 10px; width: 210px; flex: 0 0 auto; }
+  #app.portrait #panel { width: 100%; max-width: 440px; gap: 6px; }
+  .row { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+  #status { font-weight: 700; font-size: 15px; min-height: 22px; }
+  .tally { font-size: 13px; color: var(--ink-dim); }
+  .tally b { color: var(--ink); }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+  .dot.red { background: #e2483a; } .dot.dark { background: #2c2442; border: 1px solid #6b6286; }
+  .btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .btn {
+    font: inherit; font-size: 13px; font-weight: 700; color: var(--ink); background: var(--panel);
+    border: 1px solid var(--line); border-radius: 8px; padding: 8px 4px; cursor: pointer;
+  }
+  .btn:hover { border-color: var(--gold); }
+  #mode { font-size: 12px; color: var(--ink-dim); }
+  #sound-toggle {
+    flex: 0 0 28px; width: 28px; height: 28px; padding: 0;
+    background: rgba(21,15,34,0.6); border: 1px solid rgba(244,238,253,0.15); border-radius: 6px;
+    color: var(--ink); cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  #sound-toggle svg { width: 16px; height: 16px; display: block; }
+  #sound-toggle .mute-x { opacity: 0; }
+  #sound-toggle.muted .wave { opacity: 0; }
+  #sound-toggle.muted .mute-x { opacity: 1; }
+  .screen {
+    position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(13,10,26,0.92); text-align: center; padding: 1.2rem; z-index: 5;
+  }
+  .screen.show { display: flex; }
+  .screen h1 {
+    font-size: 1.7rem; margin: 0 0 0.4rem;
+    background: linear-gradient(90deg, var(--gold), var(--coral)); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .screen h2 { font-size: 1.5rem; margin: 0 0 0.3rem; }
+  .screen p { color: var(--ink-dim); margin: 0 0 1rem; font-size: 0.92rem; max-width: 380px; }
+  .levels { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 280px; }
+  .level {
+    font: inherit; text-align: left; color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+    border-radius: 10px; padding: 9px 14px; cursor: pointer;
+  }
+  .level:hover { border-color: var(--gold); }
+  .level b { display: block; font-size: 15px; }
+  .level span { font-size: 12px; color: var(--ink-dim); }
+  .level.continue { border-color: var(--gold); }
+  .primary {
+    margin-top: 0.4rem; font-size: 1rem; font-weight: 700; color: #1a1226; background: var(--gold);
+    border: none; border-radius: 8px; padding: 0.75rem 1.8rem; cursor: pointer;
+  }
+  .primary:hover { background: var(--coral); }
+  .secondary { margin-top: 0.6rem; background: none; border: none; color: var(--ink-dim); font: inherit; font-size: 0.9rem; cursor: pointer; text-decoration: underline; }
+  #toast {
+    position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 6; pointer-events: none;
+    background: rgba(23,17,41,0.95); border: 1px solid var(--line); border-radius: 999px;
+    padding: 6px 14px; font-size: 13px; font-weight: 700; opacity: 0; transition: opacity 0.2s; white-space: nowrap;
+  }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="board"></div>
+  <div id="panel">
+    <div class="row"><span id="status">Your move</span>
+      <button id="sound-toggle" aria-label="Toggle sound" title="Toggle sound">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/>
+          <path class="wave" d="M16 8a5 5 0 0 1 0 8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path class="wave" d="M18.5 5.5a9 9 0 0 1 0 13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.6"/>
+          <path class="mute-x" d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <div class="row tally"><span><i class="dot red"></i>Red <b id="red-n">12</b></span><span><i class="dot dark"></i>Dark <b id="dark-n">12</b></span><span id="mode">vs Computer</span></div>
+    <div class="btns">
+      <button class="btn" id="undo-btn">Undo</button>
+      <button class="btn" id="hint-btn">Hint</button>
+      <button class="btn" id="new-btn">New game</button>
+    </div>
+  </div>
+  <div id="toast"></div>
+
+  <div class="screen show" id="start-screen">
+    <h1>CHECKERS</h1>
+    <p>Classic American checkers. You play red and move first. Jumps are compulsory, and a piece that reaches the far row becomes a king.</p>
+    <div class="levels" id="levels"></div>
+  </div>
+  <div class="screen" id="end-screen">
+    <h2 id="end-title">You win!</h2>
+    <p id="end-sub"></p>
+    <button class="primary" id="again-btn">Play again</button>
+    <button class="secondary" id="menu-btn">Change mode</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const STORE = 'checkers_v1';
+  const MODES = {
+    easy: { name: 'Easy', desc: 'A relaxed computer opponent', depth: 2, random: 0.35 },
+    medium: { name: 'Medium', desc: 'Thinks a few moves ahead', depth: 4, random: 0 },
+    hard: { name: 'Hard', desc: 'Searches deeply for the best move', depth: 12, random: 0, timed: true },
+    two: { name: '2 players', desc: 'Take turns with a friend on this device' },
+  };
+
+  // ---------- Audio ----------
+  let audioCtx = null, soundOn = true;
+  try { soundOn = localStorage.getItem('checkers_sound') !== 'off'; } catch (e) {}
+  function tone(freq, dur, type, vol, delay) {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const t = audioCtx.currentTime + (delay || 0);
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(vol || 0.08, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + dur);
+    } catch (e) {}
+  }
+  const sfx = {
+    move: () => tone(380, 0.06, 'triangle', 0.07),
+    jump: () => { tone(520, 0.06, 'square', 0.04); tone(300, 0.08, 'triangle', 0.06, 0.05); },
+    king: () => [660, 880, 1100].forEach((f, i) => tone(f, 0.1, 'sine', 0.06, i * 0.07)),
+    bad: () => tone(170, 0.14, 'sawtooth', 0.04),
+    win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'sine', 0.08, i * 0.12)),
+    lose: () => [392, 330, 262].forEach((f, i) => tone(f, 0.25, 'sine', 0.07, i * 0.16)),
+  };
+  function paintSound() { $('sound-toggle').classList.toggle('muted', !soundOn); }
+  $('sound-toggle').addEventListener('click', () => {
+    soundOn = !soundOn; paintSound();
+    try { localStorage.setItem('checkers_sound', soundOn ? 'on' : 'off'); } catch (e) {}
+  });
+  paintSound();
+
+  // ---------- Rules ----------
+  // 1 red man, 2 red king, -1 dark man, -2 dark king. Red starts at the bottom and moves up.
+  function initial() {
+    const b = Array(64).fill(0);
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+      if ((r + c) % 2 !== 1) continue;
+      if (r < 3) b[r * 8 + c] = -1; else if (r > 4) b[r * 8 + c] = 1;
+    }
+    return b;
+  }
+  const inside = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
+  function dirsFor(p) { const k = Math.abs(p) === 2; return k ? [[-1, -1], [-1, 1], [1, -1], [1, 1]] : p > 0 ? [[-1, -1], [-1, 1]] : [[1, -1], [1, 1]]; }
+  function genMoves(b, side) {
+    const caps = [], steps = [];
+    for (let i = 0; i < 64; i++) {
+      const p = b[i]; if (!p || Math.sign(p) !== side) continue;
+      const r0 = Math.floor(i / 8), c0 = i % 8;
+      const before = caps.length;
+      const dfs = (r, c, path, taken) => {
+        let extended = false;
+        for (const [dr, dc] of dirsFor(p)) {
+          const mr = r + dr, mc = c + dc, lr = r + 2 * dr, lc = c + 2 * dc;
+          if (!inside(lr, lc)) continue;
+          const mi = mr * 8 + mc, li = lr * 8 + lc;
+          if (!b[mi] || Math.sign(b[mi]) === side || taken.includes(mi)) continue;
+          if (b[li] && li !== i) continue;
+          extended = true;
+          const crowns = Math.abs(p) === 1 && (side > 0 ? lr === 0 : lr === 7);
+          if (crowns) caps.push({ from: i, path: [...path, li], caps: [...taken, mi] });
+          else dfs(lr, lc, [...path, li], [...taken, mi]);
+        }
+        if (!extended && taken.length) caps.push({ from: i, path, caps: taken });
+      };
+      dfs(r0, c0, [], []);
+      if (caps.length === before) for (const [dr, dc] of dirsFor(p)) {
+        const r = r0 + dr, c = c0 + dc;
+        if (inside(r, c) && !b[r * 8 + c]) steps.push({ from: i, path: [r * 8 + c], caps: [] });
+      }
+    }
+    return caps.length ? caps : steps;
+  }
+  function apply(b, m) {
+    const nb = b.slice(); const p = nb[m.from]; nb[m.from] = 0;
+    m.caps.forEach((i) => { nb[i] = 0; });
+    const to = m.path[m.path.length - 1], r = Math.floor(to / 8);
+    nb[to] = Math.abs(p) === 1 && ((p > 0 && r === 0) || (p < 0 && r === 7)) ? p * 2 : p;
+    return nb;
+  }
+
+  // ---------- Computer player (negamax with alpha-beta) ----------
+  function evaluate(b) {
+    let s = 0;
+    for (let i = 0; i < 64; i++) {
+      const p = b[i]; if (!p) continue;
+      const r = Math.floor(i / 8), c = i % 8, side = Math.sign(p);
+      let v = Math.abs(p) === 2 ? 170 : 100;
+      if (Math.abs(p) === 1) { v += (side > 0 ? 7 - r : r) * 3; if ((side > 0 && r === 7) || (side < 0 && r === 0)) v += 6; }
+      if (c >= 2 && c <= 5 && r >= 2 && r <= 5) v += 4;
+      s += side * v;
+    }
+    return s;
+  }
+  let deadline = 0, aborted = false;
+  function negamax(b, side, depth, alpha, beta, ply) {
+    if (deadline && (ply & 3) === 0 && performance.now() > deadline) { aborted = true; return 0; }
+    const ms = genMoves(b, side);
+    if (!ms.length) return -100000 + ply;
+    const capture = ms[0].caps.length > 0;
+    if (depth <= 0 && (!capture || depth < -6)) return side * evaluate(b);
+    if (capture) ms.sort((x, y) => y.caps.length - x.caps.length);
+    let best = -Infinity;
+    for (const m of ms) {
+      const sc = -negamax(apply(b, m), -side, depth - 1, -beta, -alpha, ply + 1);
+      if (aborted) return 0;
+      if (sc > best) best = sc;
+      if (sc > alpha) alpha = sc;
+      if (alpha >= beta) break;
+    }
+    return best;
+  }
+  function chooseMove(b, side, mode) {
+    const ms = genMoves(b, side); if (ms.length === 1) return ms[0];
+    const M = MODES[mode];
+    const score = (depth) => ms.map((m) => ({ m, s: -negamax(apply(b, m), -side, depth - 1, -Infinity, Infinity, 1) }));
+    let scored;
+    if (M.timed) {
+      deadline = performance.now() + 700; aborted = false; scored = score(2);
+      for (let d = 3; d <= M.depth; d++) { const s = score(d); if (aborted) break; scored = s; }
+      deadline = 0; aborted = false;
+    } else scored = score(M.depth);
+    scored.sort((a, b2) => b2.s - a.s);
+    if (M.random && Math.random() < M.random) return scored[Math.floor(Math.random() * Math.min(3, scored.length))].m;
+    const top = scored.filter((x) => x.s === scored[0].s);
+    return top[Math.floor(Math.random() * top.length)].m;
+  }
+
+  // ---------- State ----------
+  let G = null, history = [], sel = -1, busy = false;
+  let stats = {};
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || '{}'); if (sv.stats) stats = sv.stats; if (sv.game) G = sv.game; } catch (e) {}
+  function persist() { try { localStorage.setItem(STORE, JSON.stringify({ stats, game: G && !G.over ? G : null })); } catch (e) {} }
+
+  // ---------- Rendering ----------
+  const boardEl = $('board'); const sqs = [];
+  for (let i = 0; i < 64; i++) {
+    const r = Math.floor(i / 8), c = i % 8, d = document.createElement('div');
+    d.className = 'sq ' + ((r + c) % 2 ? 'dark' : 'light'); d.dataset.i = i;
+    boardEl.appendChild(d); sqs.push(d);
+  }
+  function layout() {
+    const app = $('app'), W = app.clientWidth, H = app.clientHeight;
+    const portrait = H > W * 1.05; app.classList.toggle('portrait', portrait);
+    const side = portrait ? Math.min(W - 16, H - $('panel').offsetHeight - 24) : Math.min(W - 210 - 46, H - 20);
+    const s = Math.max(200, Math.floor(side / 8) * 8);
+    boardEl.style.width = s + 'px'; boardEl.style.height = s + 'px'; boardEl.style.fontSize = Math.round(s / 8 * 0.7) + 'px';
+  }
+  window.addEventListener('resize', layout);
+  function render() {
+    if (!G) return;
+    const legal = G.over || busy ? [] : genMoves(G.b, G.turn);
+    const movable = new Set(legal.map((m) => m.from));
+    const targets = new Set(legal.filter((m) => m.from === sel).map((m) => m.path[m.path.length - 1]));
+    const human = G.mode === 'two' || G.turn === 1;
+    sqs.forEach((d, i) => {
+      d.classList.toggle('from', i === sel);
+      d.classList.toggle('target', targets.has(i));
+      d.classList.toggle('last', !!G.last && (G.last.from === i || G.last.to === i));
+      const p = G.b[i]; d.innerHTML = '';
+      if (p) {
+        const pc = document.createElement('div');
+        pc.className = 'pc ' + (p > 0 ? 'red' : 'dark') + (Math.abs(p) === 2 ? ' king' : '');
+        if (human && i === sel) pc.classList.add('sel');
+        else if (human && movable.has(i) && legal[0].caps.length) pc.classList.add('movable');
+        d.appendChild(pc);
+      }
+    });
+    $('red-n').textContent = G.b.filter((p) => p > 0).length;
+    $('dark-n').textContent = G.b.filter((p) => p < 0).length;
+    $('mode').textContent = G.mode === 'two' ? '2 players' : 'vs Computer · ' + MODES[G.mode].name;
+    if (!G.over) $('status').textContent = busy ? 'Computer is thinking…' : G.mode === 'two' ? (G.turn === 1 ? 'Red to move' : 'Dark to move') : 'Your move';
+  }
+
+  // ---------- Turn handling ----------
+  function play(m, animate) {
+    const steps = [m.from, ...m.path];
+    const finish = () => {
+      const wasMan = Math.abs(G.b[m.from]) === 1;
+      G.b = apply(G.b, m);
+      const to = m.path[m.path.length - 1];
+      G.last = { from: m.from, to };
+      G.quiet = m.caps.length ? 0 : (G.quiet || 0) + 1;
+      if (wasMan && Math.abs(G.b[to]) === 2) sfx.king(); else if (m.caps.length) sfx.jump(); else sfx.move();
+      G.turn = -G.turn; sel = -1;
+      render(); persist(); checkEnd();
+    };
+    if (!animate || steps.length <= 2) { finish(); return; }
+    // show multi-jumps one hop at a time
+    let k = 1; const p = G.b[m.from]; const tmp = G.b.slice(); busy = true;
+    const hop = () => {
+      tmp[steps[k - 1]] = 0; tmp[steps[k]] = p; if (m.caps[k - 1] != null) tmp[m.caps[k - 1]] = 0;
+      const saved = G.b; G.b = tmp; render(); G.b = saved; sfx.jump();
+      k++;
+      if (k < steps.length) setTimeout(hop, 230); else setTimeout(() => { busy = false; finish(); }, 230);
+    };
+    hop();
+  }
+  function checkEnd() {
+    const ms = genMoves(G.b, G.turn);
+    let result = null;
+    if (!ms.length) result = G.turn === 1 ? 'dark' : 'red';
+    else if (G.quiet >= 80) result = 'draw';
+    if (!result) { if (G.mode !== 'two' && G.turn === -1) computerTurn(); return; }
+    G.over = true; persist();
+    const key = G.mode; stats[key] = stats[key] || { w: 0, l: 0, d: 0 };
+    let title, color;
+    if (result === 'draw') { stats[key].d++; title = 'Draw'; color = 'var(--cyan)'; }
+    else if (G.mode === 'two') { title = result === 'red' ? 'Red wins!' : 'Dark wins!'; color = 'var(--gold)'; stats[key][result === 'red' ? 'w' : 'l']++; }
+    else if (result === 'red') { stats[key].w++; title = 'You win!'; color = 'var(--gold)'; sfx.win(); }
+    else { stats[key].l++; title = 'The computer wins'; color = 'var(--coral)'; sfx.lose(); }
+    persist();
+    const s = stats[key];
+    const why = result === 'draw' ? '40 moves went by with no capture, so the game is drawn.' : (G.b.some((p) => Math.sign(p) === G.turn) ? 'The losing side has no legal moves left.' : 'Every piece on the losing side was captured.');
+    $('end-title').textContent = title; $('end-title').style.color = color;
+    $('end-sub').textContent = `${why} ${G.mode === 'two' ? '2-player record' : MODES[G.mode].name + ' record'}: ${s.w} won, ${s.l} lost, ${s.d} drawn.`;
+    $('status').textContent = title;
+    setTimeout(() => $('end-screen').classList.add('show'), 700);
+  }
+  function computerTurn() {
+    busy = true; render();
+    setTimeout(() => {
+      const m = chooseMove(G.b, -1, G.mode);
+      busy = false; play(m, true);
+    }, 380);
+  }
+
+  boardEl.addEventListener('pointerdown', (e) => {
+    const sq = e.target.closest('.sq'); if (!sq || !G || G.over || busy) return;
+    if (G.mode !== 'two' && G.turn !== 1) return;
+    const i = +sq.dataset.i, legal = genMoves(G.b, G.turn);
+    if (G.b[i] && Math.sign(G.b[i]) === G.turn) {
+      if (legal.some((m) => m.from === i)) { sel = i; render(); sfx.move(); }
+      else { sfx.bad(); toast(legal.length && legal[0].caps.length ? 'You must jump when you can' : 'That piece cannot move'); }
+      return;
+    }
+    if (sel < 0) return;
+    const options = legal.filter((m) => m.from === sel && m.path[m.path.length - 1] === i);
+    if (!options.length) { sel = -1; render(); return; }
+    const m = options.sort((a, b) => b.caps.length - a.caps.length)[0];
+    history.push(JSON.stringify({ b: G.b, turn: G.turn, last: G.last, quiet: G.quiet }));
+    play(m, true);
+  });
+
+  $('undo-btn').addEventListener('click', () => {
+    if (!G || busy || !history.length) return;
+    const h = JSON.parse(history.pop()); Object.assign(G, h); G.over = false; sel = -1;
+    $('end-screen').classList.remove('show'); render(); persist(); sfx.move();
+  });
+  $('hint-btn').addEventListener('click', () => {
+    if (!G || G.over || busy || (G.mode !== 'two' && G.turn !== 1)) return;
+    const m = chooseMove(G.b, G.turn, G.mode === 'two' ? 'medium' : 'medium');
+    sel = m.from; render(); toast('Try this piece');
+  });
+  let toastT;
+  function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 1500); }
+
+  function start(mode) {
+    G = { b: initial(), turn: 1, mode, quiet: 0, last: null, over: false };
+    history = []; sel = -1; busy = false;
+    $('start-screen').classList.remove('show'); $('end-screen').classList.remove('show');
+    layout(); render(); persist();
+  }
+  function showMenu() {
+    const box = $('levels'); box.innerHTML = '';
+    if (G && !G.over) {
+      const b = document.createElement('button'); b.className = 'level continue';
+      b.innerHTML = `<b>Continue</b><span>${G.mode === 'two' ? '2 players' : 'vs ' + MODES[G.mode].name + ' computer'}</span>`;
+      b.addEventListener('click', () => { $('start-screen').classList.remove('show'); layout(); render(); if (G.mode !== 'two' && G.turn === -1) computerTurn(); });
+      box.appendChild(b);
+    }
+    Object.entries(MODES).forEach(([k, M]) => {
+      const b = document.createElement('button'); b.className = 'level';
+      const s = stats[k]; const rec = s ? ` · ${s.w}-${s.l}-${s.d}` : '';
+      b.innerHTML = `<b>${M.name}</b><span>${M.desc}${rec}</span>`;
+      b.addEventListener('click', () => start(k));
+      box.appendChild(b);
+    });
+    $('start-screen').classList.add('show');
+  }
+  $('new-btn').addEventListener('click', showMenu);
+  $('again-btn').addEventListener('click', () => start(G.mode));
+  $('menu-btn').addEventListener('click', () => { $('end-screen').classList.remove('show'); showMenu(); });
+
+  layout(); showMenu();
+  if (G) render();
+})();
+</script>
+</body>
+</html>

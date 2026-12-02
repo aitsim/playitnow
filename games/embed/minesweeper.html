@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="robots" content="noindex" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Minesweeper</title>
+<style>
+  :root {
+    --bg: #0d0a1a; --panel: #171129; --line: rgba(244,238,253,0.12);
+    --ink: #f4eefd; --ink-dim: #9c8fc2; --gold: #f2b134; --coral: #ff6f59; --cyan: #6ee7ff;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; background: var(--bg); color: var(--ink); overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  }
+  #app { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; padding: 8px; gap: 8px; }
+  #top { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding-right: 34px; flex: 0 0 auto; flex-wrap: wrap; }
+  .stat { font-size: 13px; color: var(--ink-dim); }
+  .stat b { color: var(--gold); font-variant-numeric: tabular-nums; font-size: 15px; }
+  .btn {
+    font: inherit; font-size: 13px; font-weight: 700; color: var(--ink); background: var(--panel);
+    border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; cursor: pointer;
+  }
+  .btn:hover { border-color: var(--gold); }
+  .btn.on { background: var(--coral); border-color: var(--coral); color: #1a1226; }
+  #board-wrap { flex: 1 1 auto; display: flex; width: 100%; min-height: 0; overflow: auto; }
+  #board { margin: auto; display: grid; gap: 2px; padding: 6px; border-radius: 10px; background: #120d22; border: 1px solid var(--line); touch-action: manipulation; }
+  .c {
+    display: flex; align-items: center; justify-content: center; border-radius: 3px;
+    background: linear-gradient(160deg, #3a2f63, #2a2148); font-weight: 800; cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+  }
+  .c:hover { background: linear-gradient(160deg, #463a77, #31275a); }
+  .c.open { background: #1b1430; box-shadow: none; cursor: default; }
+  .c.flag::after { content: ''; width: 46%; height: 46%; background: var(--coral); clip-path: polygon(15% 0, 95% 30%, 15% 60%, 15% 100%, 0 100%, 0 0); }
+  .c.mine.open { background: #3a1626; }
+  .c.mine.open::after { content: ''; width: 48%; height: 48%; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff 0 12%, #ff6f59 13% 100%); box-shadow: 0 0 8px rgba(255,111,89,0.9); }
+  .c.boom { background: var(--coral) !important; }
+  .c.wrong::after { content: '×'; color: var(--coral); font-size: 1.1em; width: auto; height: auto; background: none; clip-path: none; }
+  .n1 { color: #6ee7ff; } .n2 { color: #7dffb3; } .n3 { color: #ff6f59; } .n4 { color: #9d7bff; }
+  .n5 { color: #f2b134; } .n6 { color: #5eead4; } .n7 { color: #ff8fb3; } .n8 { color: #f4eefd; }
+
+  #sound-toggle {
+    position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; padding: 0;
+    background: rgba(21,15,34,0.6); border: 1px solid rgba(244,238,253,0.15); border-radius: 6px;
+    color: var(--ink); cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 6;
+  }
+  #sound-toggle svg { width: 16px; height: 16px; display: block; }
+  #sound-toggle .mute-x { opacity: 0; }
+  #sound-toggle.muted .wave { opacity: 0; }
+  #sound-toggle.muted .mute-x { opacity: 1; }
+
+  .screen {
+    position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(13,10,26,0.92); text-align: center; padding: 1.2rem; z-index: 5;
+  }
+  .screen.show { display: flex; }
+  .screen h1 {
+    font-size: 1.7rem; margin: 0 0 0.4rem;
+    background: linear-gradient(90deg, var(--gold), var(--coral)); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .screen h2 { font-size: 1.5rem; margin: 0 0 0.3rem; }
+  .screen p { color: var(--ink-dim); margin: 0 0 1rem; font-size: 0.92rem; max-width: 360px; }
+  .levels { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 280px; }
+  .level {
+    font: inherit; text-align: left; color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+    border-radius: 10px; padding: 10px 14px; cursor: pointer;
+  }
+  .level:hover { border-color: var(--gold); }
+  .level b { display: block; font-size: 15px; }
+  .level span { font-size: 12px; color: var(--ink-dim); }
+  .primary {
+    margin-top: 0.4rem; font-size: 1rem; font-weight: 700; color: #1a1226; background: var(--gold);
+    border: none; border-radius: 8px; padding: 0.75rem 1.8rem; cursor: pointer;
+  }
+  .primary:hover { background: var(--coral); }
+  .secondary { margin-top: 0.6rem; background: none; border: none; color: var(--ink-dim); font: inherit; font-size: 0.9rem; cursor: pointer; text-decoration: underline; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <span class="stat">Mines <b id="mines">10</b></span>
+    <span class="stat">Time <b id="time">0</b></span>
+    <button class="btn" id="flag-btn" title="Switch between digging and flagging">Mode: Dig</button>
+    <button class="btn" id="restart-btn">New game</button>
+    <button class="btn" id="menu-btn">Levels</button>
+  </div>
+  <div id="board-wrap"><div id="board"></div></div>
+
+  <button id="sound-toggle" aria-label="Toggle sound" title="Toggle sound">
+    <svg viewBox="0 0 24 24">
+      <path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/>
+      <path class="wave" d="M16 8a5 5 0 0 1 0 8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path class="wave" d="M18.5 5.5a9 9 0 0 1 0 13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.6"/>
+      <path class="mute-x" d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  </button>
+
+  <div class="screen show" id="start-screen">
+    <h1>MINESWEEPER</h1>
+    <p>Clear the field without touching a mine. Numbers tell you how many mines touch that square. Your first click is always safe.</p>
+    <div class="levels" id="levels"></div>
+  </div>
+
+  <div class="screen" id="end-screen">
+    <h2 id="end-title">Field cleared!</h2>
+    <p id="end-sub"></p>
+    <button class="primary" id="again-btn">Play again</button>
+    <button class="secondary" id="levels-btn">Choose a level</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const LEVELS = {
+    beginner:     { name: 'Beginner',     w: 9,  h: 9,  mines: 10 },
+    intermediate: { name: 'Intermediate', w: 16, h: 16, mines: 40 },
+    expert:       { name: 'Expert',       w: 30, h: 16, mines: 99 },
+  };
+  const STORE = 'minesweeper_v1';
+
+  // ---------- Audio ----------
+  let audioCtx = null, soundOn = true;
+  try { soundOn = localStorage.getItem('minesweeper_sound') !== 'off'; } catch (e) {}
+  function tone(freq, dur, type, vol, delay) {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const t = audioCtx.currentTime + (delay || 0);
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(vol || 0.08, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + dur);
+    } catch (e) {}
+  }
+  const sfx = {
+    dig: () => tone(520, 0.05, 'triangle', 0.05),
+    sweep: () => { tone(440, 0.08, 'sine', 0.06); tone(660, 0.1, 'sine', 0.05, 0.05); },
+    flag: () => tone(880, 0.06, 'square', 0.03),
+    boom: () => { tone(90, 0.5, 'sawtooth', 0.12); tone(60, 0.6, 'square', 0.08, 0.05); },
+    win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'sine', 0.08, i * 0.12)),
+  };
+  function paintSound() { $('sound-toggle').classList.toggle('muted', !soundOn); }
+  $('sound-toggle').addEventListener('click', () => {
+    soundOn = !soundOn; paintSound();
+    try { localStorage.setItem('minesweeper_sound', soundOn ? 'on' : 'off'); } catch (e) {}
+  });
+  paintSound();
+
+  // ---------- Stats ----------
+  let stats = { best: {}, played: {}, won: {} };
+  try { Object.assign(stats, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch (e) {}
+  function saveStats() { try { localStorage.setItem(STORE, JSON.stringify(stats)); } catch (e) {} }
+
+  function fmt(s) { return s >= 60 ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : s + 's'; }
+  function renderLevels() {
+    $('levels').innerHTML = '';
+    Object.entries(LEVELS).forEach(([k, L]) => {
+      const b = document.createElement('button'); b.className = 'level';
+      const best = stats.best[k] ? ` · best ${fmt(stats.best[k])}` : '';
+      b.innerHTML = `<b>${L.name}</b><span>${L.w} × ${L.h} grid · ${L.mines} mines${best}</span>`;
+      b.addEventListener('click', () => { level = k; $('start-screen').classList.remove('show'); newGame(); sfx.dig(); });
+      $('levels').appendChild(b);
+    });
+  }
+
+  // ---------- Game state ----------
+  let level = 'beginner', W, H, M, mine, open, flag, count, started, over, opened, startTime, timerId, flagMode = false;
+  const board = $('board');
+  let els = [];
+  function idx(x, y) { return y * W + x; }
+  function neighbors(i) {
+    const x = i % W, y = Math.floor(i / W), out = [];
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      if (!dx && !dy) continue;
+      const nx = x + dx, ny = y + dy;
+      if (nx >= 0 && ny >= 0 && nx < W && ny < H) out.push(idx(nx, ny));
+    }
+    return out;
+  }
+  function newGame() {
+    const L = LEVELS[level];
+    const portrait = $('app').clientHeight > $('app').clientWidth * 1.05;
+    W = L.w; H = L.h; M = L.mines;
+    if (portrait && W > H) { W = L.h; H = L.w; }
+    mine = new Uint8Array(W * H); open = new Uint8Array(W * H); flag = new Uint8Array(W * H); count = new Uint8Array(W * H);
+    started = false; over = false; opened = 0; clearInterval(timerId); $('time').textContent = '0';
+    build(); updateMines();
+  }
+  function placeMines(safe) {
+    const banned = new Set([safe, ...neighbors(safe)]);
+    let placed = 0;
+    while (placed < M) {
+      const i = Math.floor(Math.random() * W * H);
+      if (mine[i] || banned.has(i)) continue;
+      mine[i] = 1; placed++;
+    }
+    for (let i = 0; i < W * H; i++) count[i] = neighbors(i).reduce((s, n) => s + mine[n], 0);
+  }
+  function build() {
+    board.innerHTML = '';
+    board.style.gridTemplateColumns = `repeat(${W}, var(--cs))`;
+    els = [];
+    for (let i = 0; i < W * H; i++) {
+      const d = document.createElement('div'); d.className = 'c'; d.dataset.i = i;
+      board.appendChild(d); els.push(d);
+    }
+    layout();
+  }
+  function layout() {
+    if (!W) return;
+    const wrap = $('board-wrap');
+    const cs = Math.max(16, Math.floor(Math.min((wrap.clientWidth - 14) / W - 2, (wrap.clientHeight - 14) / H - 2)));
+    board.style.setProperty('--cs', cs + 'px');
+    board.style.gridAutoRows = cs + 'px';
+    board.style.fontSize = Math.round(cs * 0.6) + 'px';
+  }
+  window.addEventListener('resize', layout);
+
+  function updateMines() { let f = 0; for (let i = 0; i < W * H; i++) f += flag[i]; $('mines').textContent = M - f; }
+  function paint(i) {
+    const d = els[i]; d.className = 'c'; d.textContent = '';
+    if (open[i]) {
+      d.classList.add('open');
+      if (mine[i]) d.classList.add('mine');
+      else if (count[i]) { d.textContent = count[i]; d.classList.add('n' + count[i]); }
+    } else if (flag[i]) d.classList.add('flag');
+  }
+  function startTimer() {
+    startTime = Date.now();
+    timerId = setInterval(() => { $('time').textContent = Math.floor((Date.now() - startTime) / 1000); }, 250);
+  }
+
+  function reveal(i) {
+    if (over || open[i] || flag[i]) return;
+    if (!started) {
+      started = true; placeMines(i); startTimer();
+      stats.played[level] = (stats.played[level] || 0) + 1; saveStats();
+    }
+    if (mine[i]) { lose(i); return; }
+    const stack = [i]; let n = 0;
+    while (stack.length) {
+      const c = stack.pop();
+      if (open[c] || flag[c]) continue;
+      open[c] = 1; opened++; n++; paint(c);
+      if (count[c] === 0) neighbors(c).forEach((nb) => { if (!open[nb] && !mine[nb]) stack.push(nb); });
+    }
+    if (n > 1) sfx.sweep(); else sfx.dig();
+    if (opened === W * H - M) win();
+  }
+  function chord(i) {
+    if (!open[i] || !count[i] || over) return;
+    const nbs = neighbors(i);
+    const flags = nbs.reduce((s, n) => s + flag[n], 0);
+    if (flags !== count[i]) return;
+    nbs.forEach((n) => { if (!open[n] && !flag[n]) reveal(n); });
+  }
+  function toggleFlag(i) {
+    if (over || open[i]) return;
+    flag[i] = flag[i] ? 0 : 1; paint(i); updateMines(); sfx.flag();
+  }
+  function lose(hit) {
+    over = true; clearInterval(timerId);
+    for (let i = 0; i < W * H; i++) {
+      if (mine[i] && !flag[i]) { open[i] = 1; paint(i); }
+      else if (flag[i] && !mine[i]) els[i].classList.add('wrong');
+    }
+    els[hit].classList.add('boom'); sfx.boom();
+    const secs = Math.floor((Date.now() - startTime) / 1000);
+    $('end-title').textContent = 'Boom!'; $('end-title').style.color = 'var(--coral)';
+    $('end-sub').textContent = `You hit a mine after ${fmt(secs)}, with ${opened} of ${W * H - M} safe squares cleared.`;
+    setTimeout(() => $('end-screen').classList.add('show'), 1100);
+  }
+  function win() {
+    over = true; clearInterval(timerId);
+    for (let i = 0; i < W * H; i++) if (mine[i] && !flag[i]) { flag[i] = 1; paint(i); }
+    updateMines();
+    const secs = Math.max(1, Math.floor((Date.now() - startTime) / 1000));
+    stats.won[level] = (stats.won[level] || 0) + 1;
+    const prev = stats.best[level], isBest = !prev || secs < prev;
+    if (isBest) stats.best[level] = secs;
+    saveStats();
+    $('end-title').textContent = 'Field cleared!'; $('end-title').style.color = 'var(--gold)';
+    $('end-sub').textContent = `${LEVELS[level].name} cleared in ${fmt(secs)}` + (isBest ? ' — a new best time!' : `. Best: ${fmt(stats.best[level])}.`) +
+      ` Won ${stats.won[level]} of ${stats.played[level]} games at this level.`;
+    sfx.win();
+    setTimeout(() => $('end-screen').classList.add('show'), 700);
+  }
+
+  // ---------- Input: click, right-click, long-press, flag mode ----------
+  let pressTimer = null, pressIdx = -1, longPressed = false;
+  board.addEventListener('contextmenu', (e) => e.preventDefault());
+  board.addEventListener('pointerdown', (e) => {
+    const t = e.target.closest('.c'); if (!t) return;
+    const i = +t.dataset.i; longPressed = false;
+    if (e.button === 2) { open[i] ? chord(i) : toggleFlag(i); return; }
+    pressIdx = i;
+    clearTimeout(pressTimer);
+    pressTimer = setTimeout(() => { longPressed = true; if (!open[i]) toggleFlag(i); }, 420);
+  });
+  function cancelPress() { clearTimeout(pressTimer); }
+  board.addEventListener('pointerleave', cancelPress);
+  board.addEventListener('pointercancel', cancelPress);
+  board.addEventListener('pointerup', (e) => {
+    clearTimeout(pressTimer);
+    if (e.button === 2 || longPressed) return;
+    const t = e.target.closest('.c'); if (!t) return;
+    const i = +t.dataset.i; if (i !== pressIdx) return;
+    if (open[i]) chord(i);
+    else if (flagMode) toggleFlag(i);
+    else reveal(i);
+  });
+
+  $('flag-btn').addEventListener('click', () => {
+    flagMode = !flagMode;
+    $('flag-btn').textContent = flagMode ? 'Mode: Flag' : 'Mode: Dig';
+    $('flag-btn').classList.toggle('on', flagMode); sfx.flag();
+  });
+  $('restart-btn').addEventListener('click', () => { newGame(); sfx.dig(); });
+  $('menu-btn').addEventListener('click', () => { renderLevels(); $('start-screen').classList.add('show'); });
+  $('again-btn').addEventListener('click', () => { $('end-screen').classList.remove('show'); newGame(); });
+  $('levels-btn').addEventListener('click', () => { $('end-screen').classList.remove('show'); renderLevels(); $('start-screen').classList.add('show'); });
+  renderLevels();
+})();
+</script>
+</body>
+</html>

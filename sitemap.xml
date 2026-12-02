@@ -78,7 +78,7 @@
   </url>
   <url>
     <loc>https://playitnow.io/guides</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://playitnow.io/guides/hangman-strategy</loc>
@@ -119,5 +119,57 @@
   <url>
     <loc>https://playitnow.io/guides/coloring-tips</loc>
     <lastmod>2026-11-28</lastmod>
+  </url>
+  <url>
+    <loc>https://playitnow.io/guides/freecell-strategy</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://playitnow.io/classic-games</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://playitnow.io/word-games</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://playitnow.io/games/solitaire</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://playitnow.io/games/sudoku</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://playitnow.io/games/minesweeper</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://playitnow.io/games/word-search</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://playitnow.io/games/mahjong</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://playitnow.io/games/checkers</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://playitnow.io/games/spider-solitaire</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://playitnow.io/games/freecell</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://playitnow.io/games/word-guess</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://playitnow.io/games/nonogram</loc>
+    <lastmod>2026-11-29</lastmod>
   </url>
 </urlset>

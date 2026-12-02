@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="robots" content="noindex" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>FreeCell</title>
+<style>
+  :root {
+    --bg: #0d0a1a; --panel: #171129; --line: rgba(244,238,253,0.12);
+    --ink: #f4eefd; --ink-dim: #9c8fc2; --gold: #f2b134; --coral: #ff6f59; --cyan: #6ee7ff;
+    --cw: 80px; --ch: 112px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden; color: var(--ink);
+    background: radial-gradient(circle at 50% 0%, #1f1838, #0d0a1a 75%);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  }
+  #app { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; }
+  #top { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 6px 8px 0; flex-wrap: wrap; }
+  .stat { font-size: 13px; color: var(--ink-dim); }
+  .stat b { color: var(--gold); font-variant-numeric: tabular-nums; }
+  .spacer { flex: 1; }
+  .btn {
+    font: inherit; font-size: 12px; font-weight: 700; color: var(--ink); background: var(--panel);
+    border: 1px solid var(--line); border-radius: 8px; padding: 5px 9px; cursor: pointer;
+  }
+  .btn:hover { border-color: var(--gold); }
+  #table { position: relative; flex: 1 1 auto; touch-action: none; }
+  .slot {
+    position: absolute; width: var(--cw); height: var(--ch); border-radius: calc(var(--cw) * 0.08);
+    border: 2px dashed rgba(244,238,253,0.18); display: flex; align-items: center; justify-content: center;
+    color: rgba(244,238,253,0.24); font-weight: 800; font-size: calc(var(--cw) * 0.3);
+  }
+  .slot.cell { border-style: solid; border-color: rgba(110,231,255,0.28); background: rgba(110,231,255,0.04); }
+  .card {
+    position: absolute; width: var(--cw); height: var(--ch); border-radius: calc(var(--cw) * 0.08);
+    background: #fbf7ff; box-shadow: 0 1px 3px rgba(0,0,0,0.45); cursor: pointer;
+    transition: left 0.15s ease, top 0.15s ease; will-change: left, top;
+  }
+  .card.drag { transition: none; box-shadow: 0 8px 18px rgba(0,0,0,0.55); }
+  .card.red { color: #e0344c; }
+  .card.black { color: #1d1733; }
+  .card .c1, .card .c2 { position: absolute; line-height: 0.95; font-weight: 800; white-space: nowrap; letter-spacing: -0.03em; font-size: var(--cf, calc(var(--cw) * 0.28)); }
+  .card .c1 { top: var(--ct, 4%); left: 6%; }
+  .card .c2 { bottom: 4%; right: 6%; transform: rotate(180deg); }
+  .card .c1 i, .card .c2 i { font-style: normal; font-size: 0.82em; margin-left: 0.04em; }
+  .card .mid { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: calc(var(--cw) * 0.5); }
+  .card .mid.face { font-size: calc(var(--cw) * 0.4); font-weight: 800; }
+  .card.hint { box-shadow: 0 0 0 3px var(--gold), 0 0 14px rgba(242,177,52,0.8); }
+  .card.shake { animation: shake 0.3s; }
+  @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+  #sound-toggle {
+    width: 28px; height: 28px; padding: 0; flex: 0 0 28px;
+    background: rgba(21,15,34,0.6); border: 1px solid rgba(244,238,253,0.15); border-radius: 6px;
+    color: var(--ink); cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  #sound-toggle svg { width: 16px; height: 16px; display: block; }
+  #sound-toggle .mute-x { opacity: 0; }
+  #sound-toggle.muted .wave { opacity: 0; }
+  #sound-toggle.muted .mute-x { opacity: 1; }
+
+  .screen {
+    position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(13,10,26,0.92); text-align: center; padding: 1.2rem; z-index: 700;
+  }
+  .screen.show { display: flex; }
+  .screen h1 {
+    font-size: 1.7rem; margin: 0 0 0.4rem;
+    background: linear-gradient(90deg, var(--gold), var(--coral)); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .screen h2 { font-size: 1.5rem; margin: 0 0 0.3rem; color: var(--gold); }
+  .screen p { color: var(--ink-dim); margin: 0 0 1rem; font-size: 0.92rem; max-width: 380px; }
+  .levels { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 290px; }
+  .level {
+    font: inherit; text-align: left; color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+    border-radius: 10px; padding: 9px 14px; cursor: pointer;
+  }
+  .level:hover { border-color: var(--gold); }
+  .level b { display: block; font-size: 15px; }
+  .level span { font-size: 12px; color: var(--ink-dim); }
+  .level.continue { border-color: var(--gold); }
+  .pick { display: flex; gap: 6px; }
+  .pick input {
+    flex: 1; min-width: 0; font: inherit; font-size: 15px; color: var(--ink); background: #120d22;
+    border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px;
+  }
+  .pick button { font: inherit; font-weight: 700; color: #1a1226; background: var(--gold); border: none; border-radius: 10px; padding: 0 14px; cursor: pointer; }
+  .primary {
+    margin-top: 0.4rem; font-size: 1rem; font-weight: 700; color: #1a1226; background: var(--gold);
+    border: none; border-radius: 8px; padding: 0.75rem 1.8rem; cursor: pointer;
+  }
+  .primary:hover { background: var(--coral); }
+  .secondary { margin-top: 0.6rem; background: none; border: none; color: var(--ink-dim); font: inherit; font-size: 0.9rem; cursor: pointer; text-decoration: underline; }
+  #toast {
+    position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 650; pointer-events: none;
+    background: rgba(23,17,41,0.95); border: 1px solid var(--line); border-radius: 999px;
+    padding: 6px 14px; font-size: 13px; font-weight: 700; opacity: 0; transition: opacity 0.2s; white-space: nowrap;
+  }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <span class="stat">Game <b id="deal-no">#1</b></span>
+    <span class="stat">Moves <b id="moves">0</b></span>
+    <span class="stat">Time <b id="time">0:00</b></span>
+    <span class="spacer"></span>
+    <button class="btn" id="hint-btn">Hint</button>
+    <button class="btn" id="undo-btn">Undo</button>
+    <button class="btn" id="new-btn">New game</button>
+    <button id="sound-toggle" aria-label="Toggle sound" title="Toggle sound">
+      <svg viewBox="0 0 24 24">
+        <path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/>
+        <path class="wave" d="M16 8a5 5 0 0 1 0 8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path class="wave" d="M18.5 5.5a9 9 0 0 1 0 13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.6"/>
+        <path class="mute-x" d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+  <div id="table"></div>
+  <div id="toast"></div>
+
+  <div class="screen show" id="start-screen">
+    <h1>FREECELL</h1>
+    <p>Move all 52 cards to the four foundations, Ace to King by suit. Use the four free cells to park cards while you rearrange the columns.</p>
+    <div class="levels" id="levels"></div>
+  </div>
+  <div class="screen" id="win-screen">
+    <h2>You won!</h2>
+    <p id="win-sub"></p>
+    <button class="primary" id="again-btn">Next deal</button>
+    <button class="secondary" id="menu-btn">Choose a deal</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const STORE = 'freecell_v1';
+  const SUITS = ['♠', '♥', '♦', '♣'];
+  const RANKS = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+  const suit = (id) => Math.floor(id / 13), rank = (id) => (id % 13) + 1, red = (id) => suit(id) === 1 || suit(id) === 2;
+
+  // ---------- Audio ----------
+  let audioCtx = null, soundOn = true;
+  try { soundOn = localStorage.getItem('freecell_sound') !== 'off'; } catch (e) {}
+  function tone(freq, dur, type, vol, delay) {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const t = audioCtx.currentTime + (delay || 0);
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(vol || 0.08, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + dur);
+    } catch (e) {}
+  }
+  const sfx = {
+    place: () => tone(420, 0.06, 'triangle', 0.06),
+    cell: () => tone(560, 0.05, 'triangle', 0.05),
+    found: () => { tone(660, 0.07, 'sine', 0.05); tone(880, 0.09, 'sine', 0.045, 0.05); },
+    bad: () => tone(170, 0.14, 'sawtooth', 0.04),
+    win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.24, 'sine', 0.08, i * 0.12)),
+  };
+  function paintSound() { $('sound-toggle').classList.toggle('muted', !soundOn); }
+  $('sound-toggle').addEventListener('click', () => {
+    soundOn = !soundOn; paintSound();
+    try { localStorage.setItem('freecell_sound', soundOn ? 'on' : 'off'); } catch (e) {}
+  });
+  paintSound();
+
+  // ---------- Numbered deals (the classic public FreeCell deal algorithm, games 1–32000) ----------
+  function dealNumber(n) {
+    let seed = n;
+    const rnd = () => { seed = (214013 * seed + 2531011) % 2147483648; return Math.floor(seed / 65536); };
+    // classic order: A♣ A♦ A♥ A♠ 2♣ ... K♠ ; map to our ids (suit order ♠ ♥ ♦ ♣)
+    const ms2ours = [3, 2, 1, 0];
+    const deck = [...Array(52).keys()].map((i) => ms2ours[i % 4] * 13 + Math.floor(i / 4));
+    const out = [];
+    while (deck.length) {
+      const j = rnd() % deck.length;
+      [deck[j], deck[deck.length - 1]] = [deck[deck.length - 1], deck[j]];
+      out.push(deck.pop());
+    }
+    const cols = Array.from({ length: 8 }, () => []);
+    out.forEach((c, i) => cols[i % 8].push(c));
+    return cols;
+  }
+
+  // ---------- State ----------
+  let G = null, history = [], timerId = null, tickStart = 0;
+  let stats = { played: 0, won: 0, best: 0, solved: [] };
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || '{}'); if (sv.stats) stats = Object.assign(stats, sv.stats); if (sv.game) G = sv.game; } catch (e) {}
+  function persist() { try { localStorage.setItem(STORE, JSON.stringify({ stats, game: G && !G.done ? G : null })); } catch (e) {} }
+  function start(n) {
+    G = { n, cols: dealNumber(n), cells: [null, null, null, null], found: [[], [], [], []], moves: 0, elapsed: 0, started: false };
+    autoPlay(); // aces and twos dealt on top go straight home, as in classic FreeCell
+    recent = [sigOf(G.cols, G.cells)]; plan = null;
+    stats.played++; history = []; persist();
+  }
+
+  // ---------- Rules ----------
+  const top = (p) => p[p.length - 1];
+  const fits = (card, onto) => red(card) !== red(onto) && rank(onto) === rank(card) + 1;
+  function seqStart(col) { // start index of the ordered alternating run at the bottom of a column
+    const p = G.cols[col]; if (!p.length) return -1;
+    let k = p.length - 1;
+    while (k > 0 && fits(p[k], p[k - 1])) k--;
+    return k;
+  }
+  function maxMove(toEmptyCol) {
+    const freeCells = G.cells.filter((c) => c == null).length;
+    let empties = G.cols.filter((p) => !p.length).length;
+    if (toEmptyCol) empties--;
+    return (freeCells + 1) * Math.pow(2, Math.max(0, empties));
+  }
+  function canFound(card) { const f = G.found[suit(card)]; return f.length === rank(card) - 1; }
+  function save() { history.push(JSON.stringify({ cols: G.cols, cells: G.cells, found: G.found, moves: G.moves })); if (history.length > 500) history.shift(); }
+  function startClockIfNeeded() { if (!G.started) { G.started = true; startClock(); } }
+
+  // source: {t:'col', i, k} | {t:'cell', i}; target: {t:'col'|'cell'|'found', i}
+  function cardsOf(src) { return src.t === 'cell' ? [G.cells[src.i]] : G.cols[src.i].slice(src.k); }
+  function legal(src, dst) {
+    const cards = cardsOf(src), first = cards[0];
+    if (dst.t === 'found') return cards.length === 1 && canFound(first);
+    if (dst.t === 'cell') return cards.length === 1 && G.cells[dst.i] == null;
+    if (src.t === 'col' && src.i === dst.i) return false;
+    const p = G.cols[dst.i];
+    if (cards.length > maxMove(!p.length)) return false;
+    return !p.length || fits(first, top(p));
+  }
+  function take(src) {
+    if (src.t === 'cell') { const c = G.cells[src.i]; G.cells[src.i] = null; return [c]; }
+    return G.cols[src.i].splice(src.k);
+  }
+  function put(dst, cards) {
+    if (dst.t === 'cell') G.cells[dst.i] = cards[0];
+    else if (dst.t === 'found') G.found[suit(cards[0])].push(cards[0]);
+    else G.cols[dst.i].push(...cards);
+  }
+  function doMove(src, dst) {
+    save();
+    put(dst, take(src));
+    G.moves++; startClockIfNeeded();
+    if (dst.t === 'found') sfx.found(); else if (dst.t === 'cell') sfx.cell(); else sfx.place();
+    autoPlay();
+    afterMove();
+  }
+  // move cards that can never be needed again straight to the foundations
+  function safeToFound(card) {
+    if (!canFound(card)) return false;
+    const r = rank(card); if (r <= 2) return true;
+    const opp = red(card) ? [0, 3] : [1, 2];
+    return opp.every((s) => G.found[s].length >= r - 1);
+  }
+  function autoPlay() {
+    let moved = true;
+    while (moved) {
+      moved = false;
+      for (let i = 0; i < 4; i++) { const c = G.cells[i]; if (c != null && safeToFound(c)) { G.cells[i] = null; G.found[suit(c)].push(c); moved = true; } }
+      for (let i = 0; i < 8; i++) { const p = G.cols[i]; if (p.length && safeToFound(top(p))) { G.found[suit(top(p))].push(p.pop()); moved = true; } }
+    }
+  }
+  // recent positions, so Hint never suggests a move that just undoes an earlier one
+  let recent = [];
+  const sigOf = (cols, cells) => cols.map((c) => c.join(',')).join('|') + '#' + cells.join(',');
+  function remember() { recent.push(sigOf(G.cols, G.cells)); if (recent.length > 40) recent.shift(); }
+  function afterMove() {
+    remember();
+    render(); persist();
+    if (G.found.every((f) => f.length === 13)) win();
+  }
+
+  // ---------- Layout & rendering ----------
+  const table = $('table'); const els = [];
+  const cellSlots = [0, 1, 2, 3].map(() => mkSlot('', 'cell')), foundSlots = SUITS.map((s) => mkSlot(s, '')), colSlots = [...Array(8)].map(() => mkSlot('', ''));
+  function mkSlot(t, cls) { const s = document.createElement('div'); s.className = 'slot ' + cls; s.textContent = t; table.appendChild(s); return s; }
+  for (let id = 0; id < 52; id++) {
+    const d = document.createElement('div'), r = RANKS[rank(id)], s = SUITS[suit(id)], face = rank(id) > 10;
+    d.className = 'card ' + (red(id) ? 'red' : 'black'); d.dataset.id = id;
+    d.innerHTML = `<div class="c1">${r}<i>${s}</i></div><div class="mid${face ? ' face' : ''}">${face ? r + s : s}</div><div class="c2">${r}<i>${s}</i></div>`;
+    table.appendChild(d); els.push(d);
+  }
+  let M = {};
+  function metrics() {
+    const W = table.clientWidth, H = table.clientHeight;
+    const cw = Math.max(34, Math.min((W - 14) / 8.7, (H - 12) / 4.4, 112));
+    const ch = cw * 1.4, gap = cw * 0.09, ox = (W - (8 * cw + 7 * gap)) / 2;
+    M = { W, H, cw, ch, gap, ox, oy: 6, x: (c) => ox + c * (cw + gap), tabY: 6 + ch + gap * 2.2 };
+    document.documentElement.style.setProperty('--cw', cw + 'px');
+    document.documentElement.style.setProperty('--ch', ch + 'px');
+  }
+  function place(el, x, y, z) { el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.zIndex = z; }
+  function render() {
+    metrics();
+    cellSlots.forEach((s, i) => place(s, M.x(i), M.oy, 0));
+    foundSlots.forEach((s, i) => place(s, M.x(4 + i), M.oy, 0));
+    colSlots.forEach((s, i) => place(s, M.x(i), M.tabY, 0));
+    els.forEach((e) => { e.style.visibility = G ? '' : 'hidden'; }); // empty table behind the first menu
+    if (!G) return;
+    const pos = {};
+    G.cells.forEach((c, i) => { if (c != null) pos[c] = [M.x(i), M.oy, 20]; });
+    G.found.forEach((f, i) => f.forEach((c, k) => { pos[c] = [M.x(4 + i), M.oy, 30 + k]; }));
+    G.cols.forEach((p, i) => {
+      let off = M.ch * 0.27;
+      const need = M.ch + Math.max(0, p.length - 1) * off, room = M.H - M.tabY - 6;
+      if (need > room && p.length > 1) off = (room - M.ch) / (p.length - 1);
+      const squeezed = off < M.ch * 0.25, cf = Math.max(9, Math.min(M.cw * 0.28, off * 0.85)) + 'px';
+      p.forEach((c, k) => {
+        pos[c] = [M.x(i), M.tabY + k * off, 100 + k];
+        const tight = squeezed && k < p.length - 1;
+        els[c].style.setProperty('--cf', tight ? cf : ''); els[c].style.setProperty('--ct', tight ? '1px' : '');
+      });
+    });
+    for (let id = 0; id < 52; id++) {
+      const el = els[id]; if (el.classList.contains('drag')) continue;
+      const p = pos[id]; place(el, p[0], p[1], p[2]);
+      if (p[1] < M.tabY - 1) { el.style.setProperty('--cf', ''); el.style.setProperty('--ct', ''); }
+    }
+    $('moves').textContent = G.moves; $('deal-no').textContent = '#' + G.n;
+  }
+  window.addEventListener('resize', render);
+
+  // ---------- Input ----------
+  function locate(id) {
+    const ci = G.cells.indexOf(id); if (ci >= 0) return { t: 'cell', i: ci };
+    for (let i = 0; i < 8; i++) { const k = G.cols[i].indexOf(id); if (k >= 0) return { t: 'col', i, k }; }
+    return null; // on a foundation
+  }
+  let drag = null;
+  table.addEventListener('pointerdown', (e) => {
+    if (!G || G.done) return;
+    const card = e.target.closest('.card'); if (!card) return;
+    const id = +card.dataset.id, src = locate(id); if (!src) return;
+    if (src.t === 'col' && src.k < seqStart(src.i)) { shake(id); return; }
+    const stack = cardsOf(src);
+    drag = { src, stack, sx: e.clientX, sy: e.clientY, moved: false, starts: stack.map((c) => [parseFloat(els[c].style.left), parseFloat(els[c].style.top)]) };
+    try { table.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  table.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+    if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+    if (!drag.moved) { drag.moved = true; drag.stack.forEach((c, k) => { els[c].classList.add('drag'); els[c].style.zIndex = 500 + k; }); }
+    drag.stack.forEach((c, k) => { els[c].style.left = drag.starts[k][0] + dx + 'px'; els[c].style.top = drag.starts[k][1] + dy + 'px'; });
+  });
+  table.addEventListener('pointerup', () => {
+    if (!drag) return;
+    const d = drag; drag = null;
+    d.stack.forEach((c) => els[c].classList.remove('drag'));
+    if (!d.moved) { autoMove(d.src); return; }
+    const first = d.stack[0];
+    const cx = parseFloat(els[first].style.left) + M.cw / 2, cy = parseFloat(els[first].style.top) + M.ch / 2;
+    const col = Math.round((cx - M.ox - M.cw / 2) / (M.cw + M.gap));
+    let dst = null;
+    if (col >= 0 && col < 8) dst = cy < M.tabY - M.gap ? (col < 4 ? { t: 'cell', i: col } : { t: 'found', i: col - 4 }) : { t: 'col', i: col };
+    if (dst && legal(d.src, dst)) doMove(d.src, dst);
+    else {
+      if (dst && dst.t === 'col' && cardsOf(d.src).length > maxMove(!G.cols[dst.i].length)) { const mm = maxMove(!G.cols[dst.i].length); toast(`You can move ${mm} card${mm === 1 ? '' : 's'} at a time right now`); }
+      if (dst) sfx.bad();
+      render();
+    }
+  });
+  table.addEventListener('pointercancel', () => { if (drag) { drag.stack.forEach((c) => els[c].classList.remove('drag')); drag = null; render(); } });
+  function shake(id) { const el = els[id]; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); sfx.bad(); }
+
+  function autoMove(src) {
+    const cards = cardsOf(src);
+    if (cards.length === 1 && legal(src, { t: 'found', i: 0 })) { doMove(src, { t: 'found', i: 0 }); return; }
+    const order = [...Array(8).keys()].sort((a, b) => (G.cols[a].length ? 0 : 1) - (G.cols[b].length ? 0 : 1));
+    for (const i of order) {
+      if (src.t === 'col' && src.i === i) continue;
+      if (!G.cols[i].length && src.t === 'col' && src.k === 0) continue;
+      if (legal(src, { t: 'col', i })) { doMove(src, { t: 'col', i }); return; }
+    }
+    if (cards.length === 1 && src.t === 'col') { const f = G.cells.indexOf(null); if (f >= 0) { doMove(src, { t: 'cell', i: f }); return; } }
+    shake(cards[0]);
+  }
+
+  // ---------- Hint ----------
+  function findHint() {
+    const sources = [];
+    G.cells.forEach((c, i) => { if (c != null) sources.push({ t: 'cell', i }); });
+    for (let i = 0; i < 8; i++) { const s = seqStart(i); if (s >= 0) for (let k = s; k < G.cols[i].length; k++) sources.push({ t: 'col', i, k }); }
+    for (const s of sources) if (cardsOf(s).length === 1 && canFound(cardsOf(s)[0])) return cardsOf(s)[0];
+    let best = null, bestScore = -1;
+    for (const s of sources) {
+      const first = cardsOf(s)[0];
+      for (let i = 0; i < 8; i++) {
+        const dst = { t: 'col', i }; if (!legal(s, dst)) continue;
+        const empty = !G.cols[i].length;
+        if (empty && s.t === 'col' && s.k === 0) continue;
+        if (s.t === 'col' && s.k > 0 && fits(first, G.cols[s.i][s.k - 1]) && !empty) continue;
+        if (repeats(s, dst)) continue;
+        let sc = empty ? 1 : 3;
+        if (s.t === 'cell') sc += 2;
+        if (s.t === 'col' && s.k > 0 && !fits(first, G.cols[s.i][s.k - 1])) sc += 1;
+        if (sc > bestScore) { bestScore = sc; best = first; }
+      }
+    }
+    if (best != null) return best;
+    if (G.cells.includes(null)) {
+      const cell = { t: 'cell', i: G.cells.indexOf(null) };
+      for (let i = 0; i < 8; i++) { const p = G.cols[i]; if (p.length > 1 && !repeats({ t: 'col', i, k: p.length - 1 }, cell)) return top(p); }
+    }
+    return null;
+  }
+  function repeats(src, dst) {
+    const cols = G.cols.map((c) => c.slice()), cells = G.cells.slice();
+    const cards = src.t === 'cell' ? [cells[src.i]] : cols[src.i].splice(src.k);
+    if (src.t === 'cell') cells[src.i] = null;
+    if (dst.t === 'cell') cells[dst.i] = cards[0]; else if (dst.t === 'col') cols[dst.i].push(...cards);
+    return recent.includes(sigOf(cols, cells));
+  }
+
+  // ---------- Solver used by Hint: best-first search for a winning line from the current position ----------
+  function solve(budgetMs) {
+    const t0 = performance.now();
+    const start = { cols: G.cols.map((c) => c.slice()), cells: G.cells.filter((c) => c != null), found: G.found.map((f) => f.length) };
+    const fits2 = (c, onto) => red(c) !== red(onto) && rank(onto) === rank(c) + 1;
+    const canF = (st, c) => st.found[suit(c)] === rank(c) - 1;
+    const safe = (st, c) => {
+      if (!canF(st, c)) return false;
+      const r = rank(c); if (r <= 2) return true;
+      const opp = red(c) ? [0, 3] : [1, 2];
+      return opp.every((x) => st.found[x] >= r - 1);
+    };
+    const settle = (st) => {
+      let moved = true;
+      while (moved) {
+        moved = false;
+        for (let i = st.cells.length - 1; i >= 0; i--) if (safe(st, st.cells[i])) { st.found[suit(st.cells[i])]++; st.cells.splice(i, 1); moved = true; }
+        for (const c of st.cols) if (c.length && safe(st, c[c.length - 1])) { st.found[suit(c[c.length - 1])]++; c.pop(); moved = true; }
+      }
+    };
+    const key = (st) => st.cells.slice().sort((a, b) => a - b).join(',') + '|' + st.cols.map((c) => c.join(',')).sort().join('|');
+    const heur = (st) => {
+      let left = 52, block = 0, empty = 0;
+      st.found.forEach((n) => { left -= n; });
+      for (const c of st.cols) {
+        if (!c.length) { empty++; continue; }
+        let minR = 99;
+        for (const card of c) { const r = rank(card); if (r > minR) block++; else minR = r; }
+      }
+      return left + block * 1.2 + st.cells.length * 0.6 - empty * 1.2;
+    };
+    const clone = (st) => ({ cols: st.cols.map((c) => c.slice()), cells: st.cells.slice(), found: st.found.slice() });
+    // binary heap keyed by f
+    const heap = [];
+    const push = (n) => { heap.push(n); let i = heap.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (heap[p].f <= heap[i].f) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+    const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < heap.length && heap[l].f < heap[m].f) m = l; if (r < heap.length && heap[r].f < heap[m].f) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
+    settle(start);
+    const seen = new Set([key(start)]);
+    push({ st: start, g: 0, f: heur(start), parent: null, move: null });
+    let expanded = 0;
+    while (heap.length) {
+      if ((expanded & 63) === 0 && performance.now() - t0 > budgetMs) return null;
+      const node = pop(); expanded++;
+      const st = node.st;
+      if (st.found.every((n) => n === 13)) {
+        const line = []; let n = node;
+        while (n.parent) { line.unshift({ mv: n.move, before: posSig(n.parent.st.cols, n.parent.st.cells, n.parent.st.found) }); n = n.parent; }
+        return line;
+      }
+      const kids = [];
+      const add = (mv, apply) => { const ns = clone(st); apply(ns); settle(ns); const k = key(ns); if (seen.has(k)) return; seen.add(k); kids.push({ st: ns, g: node.g + 1, f: heur(ns) + (node.g + 1) * 0.5, parent: node, move: mv }); };
+      const firstEmpty = st.cols.findIndex((c) => !c.length);
+      const empties = st.cols.filter((c) => !c.length).length, free = 4 - st.cells.length;
+      const cap = (toEmpty) => (free + 1) * Math.pow(2, Math.max(0, empties - (toEmpty ? 1 : 0)));
+      // to foundation
+      st.cells.forEach((c) => { if (canF(st, c)) add({ card: c, to: 'found' }, (ns) => { ns.found[suit(c)]++; ns.cells.splice(ns.cells.indexOf(c), 1); }); });
+      st.cols.forEach((col, i) => { if (col.length && canF(st, col[col.length - 1])) { const c = col[col.length - 1]; add({ card: c, to: 'found' }, (ns) => { ns.found[suit(c)]++; ns.cols[i].pop(); }); } });
+      // cell -> column
+      st.cells.forEach((c) => st.cols.forEach((col, j) => {
+        if ((col.length && fits2(c, col[col.length - 1])) || (!col.length && j === firstEmpty)) add({ card: c, to: 'col', j }, (ns) => { ns.cells.splice(ns.cells.indexOf(c), 1); ns.cols[j].push(c); });
+      }));
+      // column -> column, whole ordered runs as one move (within the free-cell limit)
+      st.cols.forEach((col, i) => {
+        if (!col.length) return;
+        let s = col.length - 1;
+        while (s > 0 && fits2(col[s], col[s - 1])) s--;
+        st.cols.forEach((dst, j) => {
+          if (i === j) return;
+          if (dst.length) {
+            const d = dst[dst.length - 1];
+            for (let k = s; k < col.length; k++) {
+              if (!fits2(col[k], d)) continue;
+              if (col.length - k <= cap(false)) add({ card: col[k], to: 'col', j }, (ns) => { ns.cols[j].push(...ns.cols[i].splice(k)); });
+              break;
+            }
+          } else if (j === firstEmpty) {
+            const lim = cap(true);
+            for (let k = Math.max(s, col.length - lim); k < col.length; k++) {
+              if (k === 0) continue; // moving a whole column into an empty one changes nothing
+              add({ card: col[k], to: 'col', j }, (ns) => { ns.cols[j].push(...ns.cols[i].splice(k)); });
+            }
+          }
+        });
+      });
+      // column -> free cell
+      if (st.cells.length < 4) st.cols.forEach((col, i) => { if (col.length) { const c = col[col.length - 1]; add({ card: c, to: 'cell' }, (ns) => { ns.cols[i].pop(); ns.cells.push(c); }); } });
+      kids.forEach(push);
+    }
+    return null;
+  }
+  const posSig = (cols, cells, found) => cols.map((c) => c.join(',')).join('|') + '#' + cells.filter((c) => c != null).sort((a, b) => a - b).join(',') + '#' + found.join(',');
+  // the solver runs in a worker so a hard position never blocks the page
+  let plan = null, asking = false, reqId = 0, worker = null;
+  try {
+    const src = `let G;\nconst suit = ${suit}, rank = ${rank}, red = ${red};\nconst posSig = ${posSig};\n${solve}\n` +
+      'onmessage = (e) => { G = e.data.G; postMessage({ id: e.data.id, line: solve(e.data.budget) }); };';
+    worker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+  } catch (e) { worker = null; }
+  // signature of the current position after safe auto-plays, the same form the solver records
+  function currentSig() {
+    const cols = G.cols.map((c) => c.slice()), cells = G.cells.filter((c) => c != null), found = G.found.map((f) => f.length);
+    const safe = (c) => { if (found[suit(c)] !== rank(c) - 1) return false; const r = rank(c); return r <= 2 || (red(c) ? [0, 3] : [1, 2]).every((x) => found[x] >= r - 1); };
+    for (let moved = true; moved;) {
+      moved = false;
+      for (let i = cells.length - 1; i >= 0; i--) if (safe(cells[i])) { found[suit(cells[i])]++; cells.splice(i, 1); moved = true; }
+      for (const c of cols) if (c.length && safe(c[c.length - 1])) { found[suit(c[c.length - 1])]++; c.pop(); moved = true; }
+    }
+    return posSig(cols, cells, found);
+  }
+  function planStep() {
+    if (!plan) return null;
+    const now = currentSig(), step = plan.find((x) => x.before === now);
+    return step ? step.mv : null;
+  }
+  function askSolver(done) {
+    const id = ++reqId, sig = currentSig();
+    asking = true;
+    const slowT = setTimeout(() => toast('Thinking…'), 250);
+    const finish = (line) => {
+      if (id !== reqId) return;
+      reqId++; asking = false; clearTimeout(slowT); clearTimeout(guard);
+      if (!G || G.done || currentSig() !== sig) return; // the player moved meanwhile
+      if (line) plan = line;
+      done();
+    };
+    const guard = setTimeout(() => finish(null), 2500);
+    if (worker) {
+      worker.onmessage = (e) => finish(e.data.line);
+      worker.onerror = () => { worker = null; finish(solve(260)); };
+      worker.postMessage({ id, G: { cols: G.cols, cells: G.cells, found: G.found }, budget: 1500 });
+    } else finish(solve(260));
+  }
+  const runOf = (c) => { const l = locate(c); return l && l.t === 'col' ? G.cols[l.i].slice(l.k) : [c]; };
+  function describe(mv) {
+    const nm = (c) => RANKS[rank(c)] + SUITS[suit(c)], n = runOf(mv.card).length;
+    const what = n > 1 ? `${nm(mv.card)} and the ${n - 1} card${n > 2 ? 's' : ''} below it` : nm(mv.card);
+    if (mv.to === 'found') return `Move ${what} to its foundation`;
+    if (mv.to === 'cell') return `Move ${what} to a free cell`;
+    const dst = G.cols[mv.j];
+    return dst.length ? `Move ${what} onto ${nm(top(dst))}` : `Move ${what} to the empty column`;
+  }
+  function showHint() {
+    const mv = planStep();
+    if (mv) {
+      const run = runOf(mv.card);
+      run.forEach((c) => els[c].classList.add('hint')); setTimeout(() => run.forEach((c) => els[c].classList.remove('hint')), 1300);
+      toast(describe(mv)); return;
+    }
+    const c = findHint();
+    if (c == null) { toast('No moves left. Try undo or restart the deal.'); return; }
+    els[c].classList.add('hint'); setTimeout(() => els[c].classList.remove('hint'), 1100);
+    toast(`Try moving ${RANKS[rank(c)]}${SUITS[suit(c)]}`);
+  }
+  $('hint-btn').addEventListener('click', () => {
+    if (!G || G.done || asking) return;
+    if (planStep()) showHint(); else askSolver(showHint);
+  });
+
+  // ---------- Undo, timer, win, menus ----------
+  $('undo-btn').addEventListener('click', () => {
+    if (!G || !history.length || G.done) return;
+    Object.assign(G, JSON.parse(history.pop())); G.moves++; remember(); render(); persist(); sfx.place();
+  });
+  function fmt(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  function startClock() {
+    clearInterval(timerId); tickStart = Date.now() - G.elapsed * 1000;
+    timerId = setInterval(() => { G.elapsed = Math.floor((Date.now() - tickStart) / 1000); $('time').textContent = fmt(G.elapsed); }, 500);
+    $('time').textContent = fmt(G.elapsed);
+  }
+  let toastT;
+  function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 1700); }
+  function win() {
+    G.done = true; clearInterval(timerId); stats.won++;
+    if (!stats.solved.includes(G.n)) stats.solved.push(G.n);
+    const isBest = !stats.best || G.elapsed < stats.best; if (isBest) stats.best = G.elapsed;
+    persist(); sfx.win();
+    $('win-sub').textContent = `Game #${G.n} solved in ${G.moves} moves and ${fmt(G.elapsed)}` + (isBest ? ' — a new best time!' : `. Best: ${fmt(stats.best)}.`) +
+      ` You've won ${stats.won} of ${stats.played} games.`;
+    setTimeout(() => $('win-screen').classList.add('show'), 600);
+  }
+  function begin(n) {
+    $('start-screen').classList.remove('show'); $('win-screen').classList.remove('show');
+    clearInterval(timerId); start(n); $('time').textContent = '0:00'; render(); sfx.place();
+  }
+  const randomDeal = () => 1 + Math.floor(Math.random() * 32000);
+  function showMenu() {
+    clearInterval(timerId);
+    const box = $('levels'); box.innerHTML = '';
+    if (G && !G.done) {
+      const b = document.createElement('button'); b.className = 'level continue';
+      b.innerHTML = `<b>Continue game #${G.n}</b><span>${G.moves} moves · ${fmt(G.elapsed)}</span>`;
+      b.addEventListener('click', () => { $('start-screen').classList.remove('show'); render(); if (G.started) startClock(); });
+      box.appendChild(b);
+      const r = document.createElement('button'); r.className = 'level';
+      r.innerHTML = `<b>Restart game #${G.n}</b><span>Play the same deal again from the start</span>`;
+      r.addEventListener('click', () => begin(G.n)); box.appendChild(r);
+    }
+    const nb = document.createElement('button'); nb.className = 'level';
+    nb.innerHTML = `<b>New random deal</b><span>One of the 32,000 classic numbered deals` + (stats.played ? ` · won ${stats.won} of ${stats.played}` : '') + '</span>';
+    nb.addEventListener('click', () => begin(randomDeal())); box.appendChild(nb);
+    const pick = document.createElement('div'); pick.className = 'pick';
+    pick.innerHTML = '<input id="deal-input" type="number" min="1" max="32000" inputmode="numeric" placeholder="Deal number, 1 to 32000" aria-label="Deal number" /><button id="deal-go">Play</button>';
+    box.appendChild(pick);
+    const go = () => { const v = parseInt($('deal-input').value, 10); if (v >= 1 && v <= 32000) begin(v); else toast('Enter a deal number from 1 to 32000'); };
+    pick.querySelector('#deal-go').addEventListener('click', go);
+    pick.querySelector('input').addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); e.stopPropagation(); });
+    $('start-screen').classList.add('show');
+  }
+  $('new-btn').addEventListener('click', showMenu);
+  $('again-btn').addEventListener('click', () => begin(randomDeal()));
+  $('menu-btn').addEventListener('click', () => { $('win-screen').classList.remove('show'); showMenu(); });
+  document.addEventListener('keydown', (e) => { if ((e.key === 'z' || e.key === 'Z') && (e.ctrlKey || e.metaKey)) { $('undo-btn').click(); e.preventDefault(); } });
+
+  showMenu();
+  render();
+})();
+</script>
+</body>
+</html>

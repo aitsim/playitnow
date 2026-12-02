@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkers Online — Play Free Against the Computer | PlayItNow</title>
+  <meta name="description" content="Play free checkers in your browser against the computer at three levels, or with a friend on the same device. American rules with kings and forced jumps." />
+  <link rel="canonical" href="https://playitnow.io/games/checkers" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="PlayItNow" />
+  <meta property="og:title" content="Checkers Online — Play Free Against the Computer | PlayItNow" />
+  <meta property="og:description" content="Play free checkers in your browser against the computer at three levels, or with a friend on the same device. American rules with kings and forced jumps." />
+  <meta property="og:url" content="https://playitnow.io/games/checkers" />
+  <meta property="og:image" content="https://playitnow.io/assets/screenshots/checkers-gameplay.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="800" />
+  <meta property="og:image:height" content="450" />
+  <meta property="og:image:alt" content="Checkers gameplay" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Checkers Online — Play Free Against the Computer | PlayItNow" />
+  <meta name="twitter:description" content="Play free checkers in your browser against the computer at three levels, or with a friend on the same device. American rules with kings and forced jumps." />
+  <meta name="twitter:image" content="https://playitnow.io/assets/screenshots/checkers-gameplay.jpg" />
+  <meta name="twitter:image:alt" content="Checkers gameplay" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+
+
+  <link rel="icon" type="image/svg+xml" href="../assets/checkers-icon.svg" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "VideoGame",
+      "name": "Checkers",
+      "description": "Classic American checkers against the computer at Easy, Medium or Hard, or with a friend on the same device.",
+      "genre": "Board",
+      "gamePlatform": "Web Browser",
+      "applicationCategory": "Game",
+      "operatingSystem": "Any",
+      "url": "https://playitnow.io/games/checkers",
+      "image": "https://playitnow.io/assets/screenshots/checkers-gameplay.jpg",
+      "inLanguage": "en",
+      "publisher": {
+        "@type": "Organization",
+        "name": "PlayItNow",
+        "url": "https://playitnow.io"
+      },
+      "creator": {
+        "@type": "Organization",
+        "name": "AitsimStudio"
+      },
+      "datePublished": "2026-11-29",
+      "dateModified": "2026-11-29",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "PlayItNow",
+          "item": "https://playitnow.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Classic Games",
+          "item": "https://playitnow.io/classic-games"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Checkers",
+          "item": "https://playitnow.io/games/checkers"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Who moves first?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Red always moves first. Against the computer you play red, so you start."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I have to jump?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. If any of your pieces can capture, you must make a capture that turn. If a piece cannot move because another must jump, the game will tell you."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does a piece become a king?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "By reaching the row farthest from where it started. A crowned piece shows a gold crown and can move and jump both forward and backward. If a piece is crowned during a jump, its turn ends there."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I play with a friend?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Choose 2 players on the start screen and take turns on the same device. Red moves first."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does the game end?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You win when your opponent has no pieces left or no legal move. If 40 moves go by for each side without a capture, the game is a draw."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does Undo do?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Against the computer, it takes back your last move and the computer reply. In 2-player mode, it takes back the last move."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <link rel="stylesheet" href="../css/style.css" />
+
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6530474312289669"
+       crossorigin="anonymous"></script>
+
+  <style>
+    .classic-hero h1 { display: flex; align-items: center; gap: 0.8rem; }
+    .classic-hero h1 img { width: 72px; height: 72px; display: block; border-radius: 16px; }
+    /* taller game frame on phones so the board and controls fit */
+    @media (max-width: 700px) {
+      .cabinet__screen { aspect-ratio: 3 / 4; }
+      .classic-hero h1 img { width: 56px; height: 56px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="marquee">
+    <div class="marquee__bar">
+      <a href="/" class="marquee__title">PlayItNow</a>
+      <nav class="marquee__nav">
+        <a href="/">Play</a>
+        <a href="/guides">Guides</a>
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <a href="/" class="back-link">&larr; All games</a>
+
+    <div class="classic-hero">
+      <p class="eyebrow">Free &middot; No download &middot; Play in browser</p>
+      <h1><img src="../assets/checkers-icon.svg" alt="" aria-hidden="true" width="72" height="72" /> Checkers</h1>
+      <p class="subhead">
+        Classic American checkers. Play red against the computer at three levels, or take turns with a friend on the same screen. Jumps are compulsory, and a piece that reaches the far row becomes a king.
+      </p>
+      <a class="play-cta" href="#play">&#9654; Play now</a>
+    </div>
+
+    <div class="cabinet" id="play">
+      <div class="cabinet__screen">
+        <iframe
+          src="/games/embed/checkers"
+          title="Checkers"
+          loading="lazy"
+          allow="fullscreen"
+          allowfullscreen
+        ></iframe>
+      </div>
+      <div class="cabinet__meta">
+        <span>Tap a piece, then where it should go &middot; works on mobile (touch)</span>
+        <span class="badge">Free Play</span>
+      </div>
+    </div>
+
+    <section class="related-games" aria-labelledby="related-title">
+      <h2 id="related-title">More games you might like</h2>
+      <div class="game-grid">
+        <a href="/games/solitaire" class="game-card">
+          <div class="game-card__thumb"><img src="/assets/solitaire-icon.svg" alt="Solitaire" loading="lazy" /></div>
+          <div class="game-card__body">
+            <p class="game-card__title">Solitaire</p>
+            <p class="game-card__tag">Klondike card game, Draw 1 or 3</p>
+          </div>
+        </a>
+        <a href="/games/minesweeper" class="game-card">
+          <div class="game-card__thumb"><img src="/assets/minesweeper-icon.svg" alt="Minesweeper" loading="lazy" /></div>
+          <div class="game-card__body">
+            <p class="game-card__title">Minesweeper</p>
+            <p class="game-card__tag">Classic mine-clearing logic puzzle</p>
+          </div>
+        </a>
+        <a href="/games/sudoku" class="game-card">
+          <div class="game-card__thumb"><img src="/assets/sudoku-icon.svg" alt="Sudoku" loading="lazy" /></div>
+          <div class="game-card__body">
+            <p class="game-card__title">Sudoku</p>
+            <p class="game-card__tag">Number puzzle with notes and hints</p>
+          </div>
+        </a>
+      </div>
+      <p class="related-games__more"><a href="/classic-games">Browse all classic games &rarr;</a></p>
+    </section>
+
+    <h2>How to play Checkers</h2>
+    <p>
+      You play the red pieces at the bottom of the board and move first. Tap or click one of your pieces to select it, and the squares it can move to light up. Tap one of those squares to move. Pieces move one square diagonally forward onto an empty dark square.
+    </p>
+
+    <div class="ad-slot">
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client="ca-pub-6530474312289669"
+           data-ad-slot="6370654530"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+
+    <p>
+      To capture, jump diagonally over an opponent piece onto the empty square just beyond it. Jumps are compulsory: if you can capture, you must. If a jump lands where another jump is possible, the same piece keeps jumping in the same turn. When one of your pieces reaches the far row, it is crowned a king and can then move and jump backward as well as forward. You win by capturing all of your opponent pieces, or by leaving them with no legal move.
+    </p>
+
+    <h2>Checkers screenshots</h2>
+    <div class="screenshot-gallery">
+      <figure>
+        <img class="fit" src="../assets/screenshots/checkers-gameplay.jpg" alt="Checkers gameplay — a red king on the back row, a selected red piece with its target square marked, and the last move highlighted" loading="lazy" width="800" height="450" />
+        <figcaption>A red king crowned, with a move ready to play</figcaption>
+      </figure>
+      <figure>
+        <img class="fit" src="../assets/screenshots/checkers-modes.jpg" alt="Checkers start screen — choose Easy, Medium or Hard computer, or 2 players on one device" loading="lazy" width="800" height="450" />
+        <figcaption>Play the computer at three levels, or a friend</figcaption>
+      </figure>
+    </div>
+
+    <div class="tag-list">
+      <span>American checkers rules</span>
+      <span>Computer at three levels</span>
+      <span>2 players on one device</span>
+      <span>Forced jumps and kings</span>
+      <span>Undo and hints</span>
+      <span>Saved game in progress</span>
+    </div>
+
+    <h3>Controls</h3>
+    <table class="info-table">
+      <thead>
+        <tr><th>Action</th><th>Desktop</th><th>Mobile</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Select a piece</td><td>Click it</td><td>Tap it</td></tr>
+        <tr><td>Move or jump</td><td>Click a highlighted square</td><td>Tap a highlighted square</td></tr>
+        <tr><td>Take back a move</td><td>Click Undo</td><td>Tap Undo</td></tr>
+        <tr><td>Get a suggestion</td><td>Click Hint</td><td>Tap Hint</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Tips &amp; strategies</h3>
+    <ul>
+      <li><strong>Keep your back row as long as you can.</strong> Pieces on your back row stop the computer from getting kings. Move them only when you need to.</li>
+      <li><strong>Control the center.</strong> Pieces in the middle of the board have more moves available and are harder to trap than pieces on the edges.</li>
+      <li><strong>Use forced jumps against your opponent.</strong> Because captures are compulsory, you can offer one piece to force a jump that sets up a double jump for you.</li>
+      <li><strong>Move in pairs.</strong> A piece with a friend behind it cannot be jumped from that side. Advancing pieces together keeps them safe.</li>
+      <li><strong>Get a king early in the endgame.</strong> Kings move both ways and are much stronger than normal pieces. When the board opens up, push for the far row.</li>
+    </ul>
+
+    <div class="ad-slot">
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client="ca-pub-6530474312289669"
+           data-ad-slot="6370654530"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+
+    <h2>Game features at a glance</h2>
+    <ul>
+      <li>American checkers rules on an 8 by 8 board</li>
+      <li>A computer opponent at Easy, Medium and Hard</li>
+      <li>A 2-player mode for two people on the same device</li>
+      <li>Compulsory jumps and multi-jumps in one turn</li>
+      <li>Kings that move and jump in both directions</li>
+      <li>Undo, Hint and a draw after 40 moves each without a capture</li>
+      <li>Your record for each mode saved, plus your game in progress</li>
+    </ul>
+
+    <h2>About this game</h2>
+    <table class="info-table game-facts">
+      <tbody>
+        <tr><td>Created by</td><td>AitsimStudio, for PlayItNow</td></tr>
+        <tr><td>First published</td><td><time datetime="2026-11-29">November 29, 2026</time></td></tr>
+        <tr><td>Last updated</td><td><time datetime="2026-11-29">November 29, 2026</time></td></tr>
+        <tr><td>Controls</td><td>Tap a piece, then a highlighted square</td></tr>
+        <tr><td>Progress</td><td>Game in progress and win, loss and draw record, saved in your browser</td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      Checkers is an original PlayItNow version of the classic board game, made in-house by AitsimStudio for instant browser play. The computer opponent looks ahead through possible moves and replies to choose its play: Easy looks only a little way ahead and sometimes picks a weaker move, Medium thinks a few moves deep, and Hard searches as far as it can in under a second.
+    </p>
+
+    <h3>Checkers — FAQ</h3>
+
+    <details class="faq-item">
+      <summary>Who moves first?</summary>
+      <p>Red always moves first. Against the computer you play red, so you start.</p>
+    </details>
+
+    <details class="faq-item">
+      <summary>Do I have to jump?</summary>
+      <p>Yes. If any of your pieces can capture, you must make a capture that turn. If a piece cannot move because another must jump, the game will tell you.</p>
+    </details>
+
+    <details class="faq-item">
+      <summary>How does a piece become a king?</summary>
+      <p>By reaching the row farthest from where it started. A crowned piece shows a gold crown and can move and jump both forward and backward. If a piece is crowned during a jump, its turn ends there.</p>
+    </details>
+
+    <details class="faq-item">
+      <summary>Can I play with a friend?</summary>
+      <p>Yes. Choose 2 players on the start screen and take turns on the same device. Red moves first.</p>
+    </details>
+
+    <details class="faq-item">
+      <summary>How does the game end?</summary>
+      <p>You win when your opponent has no pieces left or no legal move. If 40 moves go by for each side without a capture, the game is a draw.</p>
+    </details>
+
+    <details class="faq-item">
+      <summary>What does Undo do?</summary>
+      <p>Against the computer, it takes back your last move and the computer reply. In 2-player mode, it takes back the last move.</p>
+    </details>
+
+    <p style="margin-top:2rem;">
+      Looking for something else? Browse more <a href="/classic-games">classic games</a>, read our <a href="/guides">game guides</a>, or see <a href="/">all games on PlayItNow</a>.
+    </p>
+  </main>
+
+  <footer>
+    <div class="footer__bar">
+      <span>&copy; <span id="year"></span> PlayItNow &middot; by AitsimStudio</span>
+      <div class="footer__links">
+        <a href="/about">About</a>
+        <a href="/how-we-make-games">How we make games</a>
+        <a href="/guides">Guides</a>
+        <a href="/updates">Updates</a>
+        <a href="/contact">Contact</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Use</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/main.js"></script>
+</body>
+</html>

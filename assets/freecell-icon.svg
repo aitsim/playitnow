@@ -1,0 +1,14 @@
+<svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FreeCell icon">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2f2148"/><stop offset="100%" stop-color="#1c1533"/></linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="140" height="140" rx="28" fill="url(#bg)"/>
+  <g fill="none" stroke="#f2b134" stroke-width="2" stroke-dasharray="4 3" stroke-opacity="0.85">
+    <rect x="17" y="16" width="22" height="30" rx="4"/><rect x="73" y="16" width="22" height="30" rx="4"/><rect x="101" y="16" width="22" height="30" rx="4"/>
+  </g>
+  <g filter="url(#glow)"><rect x="45" y="16" width="22" height="30" rx="4" fill="#fbf7ff"/><text x="56" y="31" text-anchor="middle" font-size="12" font-family="Arial, Helvetica, sans-serif" font-weight="800" fill="#e0344c">A</text><text x="56" y="42" text-anchor="middle" font-size="10" fill="#e0344c">♥</text></g>
+  <rect x="45" y="54" width="50" height="56" rx="6" fill="#fbf7ff" stroke="#1d1733" stroke-opacity="0.25"/><text x="51" y="66" font-size="12" font-family="Arial, Helvetica, sans-serif" font-weight="800" fill="#1d1733">9♠</text>
+  <rect x="45" y="69" width="50" height="56" rx="6" fill="#fbf7ff" stroke="#1d1733" stroke-opacity="0.25"/><text x="51" y="81" font-size="12" font-family="Arial, Helvetica, sans-serif" font-weight="800" fill="#e0344c">8♥</text>
+  <rect x="45" y="84" width="50" height="46" rx="6" fill="#fbf7ff" stroke="#1d1733" stroke-opacity="0.25"/><text x="51" y="96" font-size="12" font-family="Arial, Helvetica, sans-serif" font-weight="800" fill="#1d1733">7♣</text><text x="77" y="124" text-anchor="middle" font-size="24" fill="#1d1733">♣</text>
+</svg>

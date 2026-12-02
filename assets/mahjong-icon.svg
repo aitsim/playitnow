@@ -1,0 +1,10 @@
+<svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mahjong Solitaire icon">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2f2148"/><stop offset="100%" stop-color="#1c1533"/></linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="140" height="140" rx="28" fill="url(#bg)"/>
+  <g><rect x="34" y="40" width="48" height="64" rx="7" fill="#8c7b55"/><rect x="30" y="36" width="48" height="64" rx="7" fill="#efe5cf"/><circle cx="42" cy="50" r="6" fill="#2a7fd4"/><circle cx="42" cy="50" r="2.6" fill="#efe5cf"/><circle cx="66" cy="50" r="6" fill="#d6334a"/><circle cx="66" cy="50" r="2.6" fill="#efe5cf"/><circle cx="54" cy="68" r="6" fill="#239a5a"/><circle cx="54" cy="68" r="2.6" fill="#efe5cf"/><circle cx="42" cy="86" r="6" fill="#d6334a"/><circle cx="42" cy="86" r="2.6" fill="#efe5cf"/><circle cx="66" cy="86" r="6" fill="#2a7fd4"/><circle cx="66" cy="86" r="2.6" fill="#efe5cf"/></g>
+  <g filter="url(#glow)"><rect x="66" y="32" width="48" height="64" rx="7" fill="#8c7b55"/><rect x="62" y="28" width="48" height="64" rx="7" fill="#fffaf0"/><text x="86" y="74" text-anchor="middle" font-size="34" font-weight="700" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#d6334a">中</text></g>
+
+</svg>

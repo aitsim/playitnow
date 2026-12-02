@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sudoku Online — Free Sudoku Puzzles, Easy to Hard | PlayItNow</title>
+  <meta name="description" content="Play free Sudoku in your browser. A new puzzle with exactly one solution every game, from Easy to Hard, with notes, hints, undo and mistake highlighting." />
+  <link rel="canonical" href="https://playitnow.io/games/sudoku" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="PlayItNow" />
+  <meta property="og:title" content="Sudoku Online — Free Sudoku Puzzles, Easy to Hard | PlayItNow" />
+  <meta property="og:description" content="Play free Sudoku in your browser. A new puzzle with exactly one solution every game, from Easy to Hard, with notes, hints, undo and mistake highlighting." />
+  <meta property="og:url" content="https://playitnow.io/games/sudoku" />
+  <meta property="og:image" content="https://playitnow.io/assets/screenshots/sudoku-gameplay.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="800" />
+  <meta property="og:image:height" content="450" />
+  <meta property="og:image:alt" content="Sudoku gameplay" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Sudoku Online — Free Sudoku Puzzles, Easy to Hard | PlayItNow" />
+  <meta name="twitter:description" content="Play free Sudoku in your browser. A new puzzle with exactly one solution every game, from Easy to Hard, with notes, hints, undo and mistake highlighting." />
+  <meta name="twitter:image" content="https://playitnow.io/assets/screenshots/sudoku-gameplay.jpg" />
+  <meta name="twitter:image:alt" content="Sudoku gameplay" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+
+
+  <link rel="icon" type="image/svg+xml" href="../assets/sudoku-icon.svg" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "VideoGame",
+      "name": "Sudoku",
+      "description": "Classic 9 by 9 Sudoku with freshly generated puzzles at three difficulty levels, each with exactly one solution, plus notes, hints and undo.",
+      "genre": "Puzzle",
+      "gamePlatform": "Web Browser",
+      "applicationCategory": "Game",
+      "operatingSystem": "Any",
+      "url": "https://playitnow.io/games/sudoku",
+      "image": "https://playitnow.io/assets/screenshots/sudoku-gameplay.jpg",
+      "inLanguage": "en",
+      "publisher": {
+        "@type": "Organization",
+        "name": "PlayItNow",
+        "url": "https://playitnow.io"
+      },
+      "creator": {
+        "@type": "Organization",
+        "name": "AitsimStudio"
+      },
+      "datePublished": "2026-11-29",
+      "dateModified": "2026-11-29",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "PlayItNow",
+          "item": "https://playitnow.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Classic Games",
+          "item": "https://playitnow.io/classic-games"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Sudoku",
+          "item": "https://playitnow.io/games/sudoku"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does every puzzle have one solution?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Each puzzle is checked as it is created, and numbers are only removed if the puzzle still has exactly one solution."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between the levels?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Easy starts with about 40 numbers filled in, Medium with about 32 and Hard with about 26. Fewer starting numbers means more steps of reasoning."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do notes work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Turn on Notes, select a square and tap numbers to pencil them in small. Tap a number again to remove it. When you place a correct number, it disappears from the notes in the same row, column and box."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What counts as a mistake?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Any number you place that does not match the solution. It turns red and adds one to the mistake counter. You can erase it or undo it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does Hint do?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It fills the selected square with the correct number, or a random empty square if nothing is selected. Hinted numbers appear in gold."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I leave and come back?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Your current puzzle is saved in your browser, and the start screen offers Continue the next time you open the game on the same device."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <link rel="stylesheet" href="../css/style.css" />
+
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6530474312289669"
+       crossorigin="anonymous"></script>
+
+  <style>
+    .classic-hero h1 { display: flex; align-items: center; gap: 0.8rem; }
+    .classic-hero h1 img { width: 72px; height: 72px; display: block; border-radius: 16px; }
+    /* taller game frame on phones so the board and controls fit */
+    @media (max-width: 700px) {
+      .cabinet__screen { aspect-ratio: 3 / 4; }
+      .classic-hero h1 img { width: 56px; height: 56px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="marquee">
+    <div class="marquee__bar">
+      <a href="/" class="marquee__title">PlayItNow</a>
+      <nav class="marquee__nav">
+        <a href="/">Play</a>
+        <a href="/guides">Guides</a>
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <a href="/" class="back-link">&larr; All games</a>
+
+    <div class="classic-hero">
+      <p class="eyebrow">Free &middot; No download &middot; Play in browser</p>
+      <h1><img src="../assets/sudoku-icon.svg" alt="" aria-hidden="true" width="72" height="72" /> Sudoku</h1>
+      <p class="subhead">
+        Fill the grid so every row, column and 3 by 3 box contains the numbers 1 to 9 exactly once. Every puzzle is new, and every puzzle has exactly one solution.
+      </p>
+      <a class="play-cta" href="#play">&#9654; Play now</a>
+    </div>
+
+    <div class="cabinet" id="play">
+      <div class="cabinet__screen">
+        <iframe
+          src="/games/embed/sudoku"
+          title="Sudoku"
+          loading="lazy"
+          allow="fullscreen"
+          allowfullscreen
+        ></iframe>
+      </div>
+      <div class="cabinet__meta">
+        <span>Tap a square, then a number &middot; keyboard supported &middot; works on mobile (touch)</span>
+        <span class="badge">Free Play</span>
+      </div>
+    </div>
+
+    <section class="related-games" aria-labelledby="related-title">
+      <h2 id="related-title">More games you might like</h2>
+      <div class="game-grid">
+        <a href="/games/minesweeper" class="game-card">
+          <div class="game-card__thumb"><img src="/assets/minesweeper-icon.svg" alt="Minesweeper" loading="lazy" /></div>
+          <div class="game-card__body">
+            <p class="game-card__title">Minesweeper</p>
+            <p class="game-card__tag">Classic mine-clearing logic puzzle</p>
+          </div>
+        </a>
+        <a href="/games/word-search" class="game-card">
+          <div class="game-card__thumb"><img src="/assets/word-search-icon.svg" alt="Word Search" loading="lazy" /></div>
+          <div class="game-card__body">
+            <p class="game-card__title">Word Search</p>
+            <p class="game-card__tag">Find hidden words in 12 topics</p>
+          </div>
+        </a>
+        <a href="/games/mahjong" class="game-card">
+          <div class="game-card__thumb"><img src="/assets/mahjong-icon.svg" alt="Mahjong Solitaire" loading="lazy" /></div>
+          <div class="game-card__body">
+            <p class="game-card__title">Mahjong Solitaire</p>
+            <p class="game-card__tag">Match tile pairs on a 3D pyramid</p>
+          </div>
+        </a>
+      </div>
+      <p class="related-games__more"><a href="/classic-games">Browse all classic games &rarr;</a></p>
+    </section>
+
+    <h2>How to play Sudoku</h2>
+    <p>
+      Choose Easy, Medium or Hard. The grid starts with some numbers already filled in, shown in white. Select an empty square, then tap a number on the pad or type it on your keyboard. Every row, every column and every 3 by 3 box must end up with each number from 1 to 9 exactly once. Fill the whole grid correctly to solve the puzzle.
+    </p>
+
+    <div class="ad-slot">
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client="ca-pub-6530474312289669"
+           data-ad-slot="6370654530"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+
+    <p>
+      If a number you enter is not the correct one, it turns red and adds to your mistake count, so you can fix it right away. Turn on Notes to pencil in small candidate numbers while you think. When you place a correct number, the game removes that number from the notes in the same row, column and box for you. Undo steps back, Erase clears a square, and Hint fills in a correct number when you are stuck.
+    </p>
+
+    <h2>Sudoku screenshots</h2>
+    <div class="screenshot-gallery">
+      <figure>
+        <img class="fit" src="../assets/screenshots/sudoku-gameplay.jpg" alt="Sudoku gameplay — a Medium puzzle with given numbers, entered numbers, pencil notes and the selected row, column and box highlighted" loading="lazy" width="800" height="450" />
+        <figcaption>A Medium puzzle with notes and highlighting</figcaption>
+      </figure>
+      <figure>
+        <img class="fit" src="../assets/screenshots/sudoku-hard.jpg" alt="Sudoku on Hard — a sparse starting grid with one wrong entry shown in red" loading="lazy" width="800" height="450" />
+        <figcaption>Hard mode, with a wrong entry shown in red</figcaption>
+      </figure>
+    </div>
+
+    <div class="tag-list">
+      <span>New puzzle every game</span>
+      <span>Exactly one solution</span>
+      <span>Easy, Medium and Hard</span>
+      <span>Pencil notes</span>
+      <span>Mistake highlighting</span>
+      <span>Saved game in progress</span>
+    </div>
+
+    <h3>Controls</h3>
+    <table class="info-table">
+      <thead>
+        <tr><th>Action</th><th>Desktop</th><th>Mobile</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Select a square</td><td>Click it, or use the arrow keys</td><td>Tap it</td></tr>
+        <tr><td>Enter a number</td><td>Click the pad or type 1 to 9</td><td>Tap the number pad</td></tr>
+        <tr><td>Erase</td><td>Click Erase or press Backspace</td><td>Tap Erase</td></tr>
+        <tr><td>Notes on or off</td><td>Click Notes or press N</td><td>Tap Notes</td></tr>
+        <tr><td>Undo</td><td>Click Undo or press Ctrl or Cmd and Z</td><td>Tap Undo</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Tips &amp; strategies</h3>
+    <ul>
+      <li><strong>Look for singles first.</strong> Check each row, column and box for a number that can only go in one square. Easy puzzles can be solved almost entirely this way.</li>
+      <li><strong>Use the highlighting.</strong> Selecting a square with a number highlights every matching number, which makes it easy to see where that number can no longer go.</li>
+      <li><strong>Pencil in candidates on harder puzzles.</strong> With Notes on, write every possible number in a tricky area. When only one candidate is left in a square, that is the answer.</li>
+      <li><strong>Watch the number pad.</strong> The small count on each number tells you how many are still missing. A number with only one or two left is often the quickest to finish.</li>
+      <li><strong>Hints cost you the best time.</strong> A hint fills in a correct number, but puzzles solved with hints do not count toward your best time.</li>
+    </ul>
+
+    <div class="ad-slot">
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client="ca-pub-6530474312289669"
+           data-ad-slot="6370654530"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+
+    <h2>Game features at a glance</h2>
+    <ul>
+      <li>A new puzzle generated every game, checked to have exactly one solution</li>
+      <li>Easy (about 40 numbers given), Medium (about 32) and Hard (about 26)</li>
+      <li>Pencil notes that tidy themselves when you place a number</li>
+      <li>Wrong entries shown in red, with a mistake counter</li>
+      <li>Row, column, box and matching-number highlighting</li>
+      <li>Undo, Erase and Hint</li>
+      <li>Full keyboard support, and your game is saved if you leave</li>
+    </ul>
+
+    <h2>About this game</h2>
+    <table class="info-table game-facts">
+      <tbody>
+        <tr><td>Created by</td><td>AitsimStudio, for PlayItNow</td></tr>
+        <tr><td>First published</td><td><time datetime="2026-11-29">November 29, 2026</time></td></tr>
+        <tr><td>Last updated</td><td><time datetime="2026-11-29">November 29, 2026</time></td></tr>
+        <tr><td>Controls</td><td>Tap a square and a number, or use the keyboard</td></tr>
+        <tr><td>Progress</td><td>Game in progress, best times and puzzles solved, saved in your browser</td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      Sudoku is an original PlayItNow version of the classic number puzzle, made in-house by AitsimStudio for instant browser play. Each puzzle is created when you start it: the game builds a complete solved grid, then removes numbers one at a time, checking after each removal that the puzzle still has only one solution. That means you can always solve it by logic, without guessing.
+    </p>
+
+    <h3>Sudoku — FAQ</h3>
+
+    <details class="faq-item">
+      <summary>Does every puzzle have one solution?</summary>
+      <p>Yes. Each puzzle is checked as it is created, and numbers are only removed if the puzzle still has exactly one solution.</p>
+    </details>
+
+    <details class="faq-item">
+      <summary>What is the difference between the levels?</summary>
+      <p>Easy starts with about 40 numbers filled in, Medium with about 32 and Hard with about 26. Fewer starting numbers means more steps of reasoning.</p>
+    </details>
+
+    <details class="faq-item">
+      <summary>How do notes work?</summary>
+      <p>Turn on Notes, select a square and tap numbers to pencil them in small. Tap a number again to remove it. When you place a correct number, it disappears from the notes in the same row, column and box.</p>
+    </details>
+
+    <details class="faq-item">
+      <summary>What counts as a mistake?</summary>
+      <p>Any number you place that does not match the solution. It turns red and adds one to the mistake counter. You can erase it or undo it.</p>
+    </details>
+
+    <details class="faq-item">
+      <summary>What does Hint do?</summary>
+      <p>It fills the selected square with the correct number, or a random empty square if nothing is selected. Hinted numbers appear in gold.</p>
+    </details>
+
+    <details class="faq-item">
+      <summary>Can I leave and come back?</summary>
+      <p>Yes. Your current puzzle is saved in your browser, and the start screen offers Continue the next time you open the game on the same device.</p>
+    </details>
+
+    <p style="margin-top:2rem;">
+      Try <a href="/games/nonogram">Nonogram: Picture Logic</a> to turn number clues into hidden pictures. Looking for something else? Browse more <a href="/classic-games">classic games</a>, read our <a href="/guides">game guides</a>, or see <a href="/">all games on PlayItNow</a>.
+    </p>
+  </main>
+
+  <footer>
+    <div class="footer__bar">
+      <span>&copy; <span id="year"></span> PlayItNow &middot; by AitsimStudio</span>
+      <div class="footer__links">
+        <a href="/about">About</a>
+        <a href="/how-we-make-games">How we make games</a>
+        <a href="/guides">Guides</a>
+        <a href="/updates">Updates</a>
+        <a href="/contact">Contact</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Use</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/main.js"></script>
+</body>
+</html>

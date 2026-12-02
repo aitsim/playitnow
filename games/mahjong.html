@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mahjong Solitaire — Free Online Tile Matching | PlayItNow</title>
+  <meta name="description" content="Play free Mahjong Solitaire in your browser. Match pairs of traditional tiles on a 112-tile pyramid. Every deal can be solved, with hints and shuffles." />
+  <link rel="canonical" href="https://playitnow.io/games/mahjong" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="PlayItNow" />
+  <meta property="og:title" content="Mahjong Solitaire — Free Online Tile Matching | PlayItNow" />
+  <meta property="og:description" content="Play free Mahjong Solitaire in your browser. Match pairs of traditional tiles on a 112-tile pyramid. Every deal can be solved, with hints and shuffles." />
+  <meta property="og:url" content="https://playitnow.io/games/mahjong" />
+  <meta property="og:image" content="https://playitnow.io/assets/screenshots/mahjong-board.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="800" />
+  <meta property="og:image:height" content="450" />
+  <meta property="og:image:alt" content="Mahjong Solitaire gameplay" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Mahjong Solitaire — Free Online Tile Matching | PlayItNow" />
+  <meta name="twitter:description" content="Play free Mahjong Solitaire in your browser. Match pairs of traditional tiles on a 112-tile pyramid. Every deal can be solved, with hints and shuffles." />
+  <meta name="twitter:image" content="https://playitnow.io/assets/screenshots/mahjong-board.jpg" />
+  <meta name="twitter:image:alt" content="Mahjong Solitaire gameplay" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+
+
+  <link rel="icon" type="image/svg+xml" href="../assets/mahjong-icon.svg" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "VideoGame",
+      "name": "Mahjong Solitaire",
+      "description": "A tile-matching puzzle with traditional Mahjong tiles on an original four-layer, 112-tile pyramid. Every deal can be solved.",
+      "genre": "Puzzle",
+      "gamePlatform": "Web Browser",
+      "applicationCategory": "Game",
+      "operatingSystem": "Any",
+      "url": "https://playitnow.io/games/mahjong",
+      "image": "https://playitnow.io/assets/screenshots/mahjong-board.jpg",
+      "inLanguage": "en",
+      "publisher": {
+        "@type": "Organization",
+        "name": "PlayItNow",
+        "url": "https://playitnow.io"
+      },
+      "creator": {
+        "@type": "Organization",
+        "name": "AitsimStudio"
+      },
+      "datePublished": "2026-11-29",
+      "dateModified": "2026-11-29",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "PlayItNow",
+          "item": "https://playitnow.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Classic Games",
+          "item": "https://playitnow.io/classic-games"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Mahjong Solitaire",
+          "item": "https://playitnow.io/games/mahjong"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Which tiles can I pick?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only open tiles: a tile with nothing on top of it and with at least its left or right side free. Blocked tiles are shown a little darker."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can every board be solved?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Each deal is created by placing tiles in pairs that can be removed in order, so there is always at least one way to clear the board. If you get stuck, it is because of the order you chose, and Shuffle or Undo will help."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does Shuffle do?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It moves the remaining tile designs to new places on the board, in an arrangement that can still be solved. Your undo history is cleared after a shuffle."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What are the tile types?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "There are 34 designs: dots, bamboo and characters numbered 1 to 9, the four winds and three dragons. Some designs appear twice on the board and others four times, so 112 tiles in all."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is this the same as Mahjong with four players?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Mahjong Solitaire is a single-player matching puzzle that uses the same tiles. You do not need to know the rules of four-player Mahjong."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is my game saved?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Your current board is saved in your browser, so you can continue later on the same device. Your best time and boards cleared are saved too."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <link rel="stylesheet" href="../css/style.css" />
+
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6530474312289669"
+       crossorigin="anonymous"></script>
+
+  <style>
+    .classic-hero h1 { display: flex; align-items: center; gap: 0.8rem; }
+    .classic-hero h1 img { width: 72px; height: 72px; display: block; border-radius: 16px; }
+    /* taller game frame on phones so the board and controls fit */
+    @media (max-width: 700px) {
+      .cabinet__screen { aspect-ratio: 3 / 4; }
+      .classic-hero h1 img { width: 56px; height: 56px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="marquee">
+    <div class="marquee__bar">
+      <a href="/" class="marquee__title">PlayItNow</a>
+      <nav class="marquee__nav">
+        <a href="/">Play</a>
+        <a href="/guides">Guides</a>
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <a href="/" class="back-link">&larr; All games</a>
+
+    <div class="classic-hero">
+      <p class="eyebrow">Free &middot; No download &middot; Play in browser</p>
+      <h1><img src="../assets/mahjong-icon.svg" alt="" aria-hidden="true" width="72" height="72" /> Mahjong Solitaire</h1>
+      <p class="subhead">
+        Clear a four-layer pyramid of 112 tiles by matching identical pairs. Only open tiles can be picked, so plan which pairs to take first. Every deal can be solved.
+      </p>
+      <a class="play-cta" href="#play">&#9654; Play now</a>
+    </div>
+
+    <div class="cabinet" id="play">
+      <div class="cabinet__screen">
+        <iframe
+          src="/games/embed/mahjong"
+          title="Mahjong Solitaire"
+          loading="lazy"
+          allow="fullscreen"
+          allowfullscreen
+        ></iframe>
+      </div>
+      <div class="cabinet__meta">
+        <span>Click or tap two matching open tiles &middot; works on mobile (touch)</span>
+        <span class="badge">Free Play</span>
+      </div>
+    </div>
+
+    <section class="related-games" aria-labelledby="related-title">
+      <h2 id="related-title">More games you might like</h2>
+      <div class="game-grid">
+        <a href="/games/solitaire" class="game-card">
+          <div class="game-card__thumb"><img src="/assets/solitaire-icon.svg" alt="Solitaire" loading="lazy" /></div>
+          <div class="game-card__body">
+            <p class="game-card__title">Solitaire</p>
+            <p class="game-card__tag">Klondike card game, Draw 1 or 3</p>
+          </div>
+        </a>
+        <a href="/games/sudoku" class="game-card">
+          <div class="game-card__thumb"><img src="/assets/sudoku-icon.svg" alt="Sudoku" loading="lazy" /></div>
+          <div class="game-card__body">
+            <p class="game-card__title">Sudoku</p>
+            <p class="game-card__tag">Number puzzle with notes and hints</p>
+          </div>
+        </a>
+        <a href="/games/word-connect" class="game-card">
+          <div class="game-card__thumb"><img class="thumb-contain" src="/assets/word-connect-thumb.webp" alt="Word Connect Online" loading="lazy" /></div>
+          <div class="game-card__body">
+            <p class="game-card__title">Word Connect Online</p>
+            <p class="game-card__tag">Swipe letters to make words and grow a garden</p>
+          </div>
+        </a>
+      </div>
+      <p class="related-games__more"><a href="/classic-games">Browse all classic games &rarr;</a></p>
+    </section>
+
+    <h2>How to play Mahjong Solitaire</h2>
+    <p>
+      The tiles are stacked in a pyramid four layers high. Click or tap an open tile to select it, then click another open tile with exactly the same picture to remove both. Keep matching pairs until the board is empty.
+    </p>
+
+    <div class="ad-slot">
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client="ca-pub-6530474312289669"
+           data-ad-slot="6370654530"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+
+    <p>
+      A tile is open only when nothing sits on top of it and its left or right side is free. Tiles that are blocked look a little darker, so you can see at a glance which ones you can pick. The Matches counter at the top shows how many pairs are open right now. If you run out of matches, use Shuffle to rearrange the remaining tiles, or Undo to take back moves and try a different order.
+    </p>
+
+    <h2>Mahjong Solitaire screenshots</h2>
+    <div class="screenshot-gallery">
+      <figure>
+        <img class="fit" src="../assets/screenshots/mahjong-board.jpg" alt="Mahjong Solitaire — the full 112-tile pyramid with dots, bamboo, characters, winds and dragons" loading="lazy" width="800" height="450" />
+        <figcaption>The full four-layer pyramid at the start of a game</figcaption>
+      </figure>
+      <figure>
+        <img class="fit" src="../assets/screenshots/mahjong-midgame.jpg" alt="Mahjong Solitaire mid-game — 72 tiles left with one tile selected and six open matches" loading="lazy" width="800" height="450" />
+        <figcaption>Halfway through, with a tile selected</figcaption>
+      </figure>
+    </div>
+
+    <div class="tag-list">
+      <span>112-tile pyramid</span>
+      <span>Traditional tile designs</span>
+      <span>Every deal can be solved</span>
+      <span>Hints and shuffles</span>
+      <span>Undo</span>
+      <span>Saved game in progress</span>
+    </div>
+
+    <h3>Controls</h3>
+    <table class="info-table">
+      <thead>
+        <tr><th>Action</th><th>Desktop</th><th>Mobile</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Select a tile</td><td>Click an open tile</td><td>Tap an open tile</td></tr>
+        <tr><td>Match a pair</td><td>Click a second identical open tile</td><td>Tap a second identical open tile</td></tr>
+        <tr><td>Show a match</td><td>Click Hint</td><td>Tap Hint</td></tr>
+        <tr><td>Rearrange tiles</td><td>Click Shuffle</td><td>Tap Shuffle</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Tips &amp; strategies</h3>
+    <ul>
+      <li><strong>Free the top layers early.</strong> Tiles on the higher layers cover several tiles below. Removing them first opens up more of the board.</li>
+      <li><strong>Work the long rows from the ends.</strong> The widest rows can only be opened from their left and right ends. Clearing them early stops them from blocking you later.</li>
+      <li><strong>Look before you match.</strong> When three or four copies of a tile are open, think about which pair to take. Taking the pair that frees the most new tiles is usually best.</li>
+      <li><strong>Watch the Matches counter.</strong> If it drops to one or two, slow down and check every option before you make the next match.</li>
+      <li><strong>Shuffle when you are stuck.</strong> Shuffle rearranges the remaining tiles into an order that can still be solved, so you can always keep going.</li>
+    </ul>
+
+    <div class="ad-slot">
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client="ca-pub-6530474312289669"
+           data-ad-slot="6370654530"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+
+    <h2>Game features at a glance</h2>
+    <ul>
+      <li>An original four-layer pyramid of 112 tiles</li>
+      <li>Traditional tile designs: dots, bamboo, characters, winds and dragons, drawn in code</li>
+      <li>Every deal is built so that it can be solved</li>
+      <li>Blocked tiles shown slightly darker</li>
+      <li>A live count of the matches available</li>
+      <li>Hint, Shuffle and Undo</li>
+      <li>Best time and boards cleared saved, plus your game in progress</li>
+    </ul>
+
+    <h2>About this game</h2>
+    <table class="info-table game-facts">
+      <tbody>
+        <tr><td>Created by</td><td>AitsimStudio, for PlayItNow</td></tr>
+        <tr><td>First published</td><td><time datetime="2026-11-29">November 29, 2026</time></td></tr>
+        <tr><td>Last updated</td><td><time datetime="2026-11-29">November 29, 2026</time></td></tr>
+        <tr><td>Controls</td><td>Click or tap two matching open tiles</td></tr>
+        <tr><td>Progress</td><td>Game in progress, best time and boards cleared, saved in your browser</td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      Mahjong Solitaire is an original PlayItNow game, made in-house by AitsimStudio for instant browser play. It is a single-player tile-matching puzzle that uses traditional Mahjong tile designs, not the four-player game of the same name. Each deal is built backward from an empty board, placing tiles in pairs that could be removed in that order, which is why every new board can be cleared.
+    </p>
+
+    <h3>Mahjong Solitaire — FAQ</h3>
+
+    <details class="faq-item">
+      <summary>Which tiles can I pick?</summary>
+      <p>Only open tiles: a tile with nothing on top of it and with at least its left or right side free. Blocked tiles are shown a little darker.</p>
+    </details>
+
+    <details class="faq-item">
+      <summary>Can every board be solved?</summary>
+      <p>Yes. Each deal is created by placing tiles in pairs that can be removed in order, so there is always at least one way to clear the board. If you get stuck, it is because of the order you chose, and Shuffle or Undo will help.</p>
+    </details>
+
+    <details class="faq-item">
+      <summary>What does Shuffle do?</summary>
+      <p>It moves the remaining tile designs to new places on the board, in an arrangement that can still be solved. Your undo history is cleared after a shuffle.</p>
+    </details>
+
+    <details class="faq-item">
+      <summary>What are the tile types?</summary>
+      <p>There are 34 designs: dots, bamboo and characters numbered 1 to 9, the four winds and three dragons. Some designs appear twice on the board and others four times, so 112 tiles in all.</p>
+    </details>
+
+    <details class="faq-item">
+      <summary>Is this the same as Mahjong with four players?</summary>
+      <p>No. Mahjong Solitaire is a single-player matching puzzle that uses the same tiles. You do not need to know the rules of four-player Mahjong.</p>
+    </details>
+
+    <details class="faq-item">
+      <summary>Is my game saved?</summary>
+      <p>Yes. Your current board is saved in your browser, so you can continue later on the same device. Your best time and boards cleared are saved too.</p>
+    </details>
+
+    <p style="margin-top:2rem;">
+      Looking for something else? Browse more <a href="/classic-games">classic games</a>, read our <a href="/guides">game guides</a>, or see <a href="/">all games on PlayItNow</a>.
+    </p>
+  </main>
+
+  <footer>
+    <div class="footer__bar">
+      <span>&copy; <span id="year"></span> PlayItNow &middot; by AitsimStudio</span>
+      <div class="footer__links">
+        <a href="/about">About</a>
+        <a href="/how-we-make-games">How we make games</a>
+        <a href="/guides">Guides</a>
+        <a href="/updates">Updates</a>
+        <a href="/contact">Contact</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Use</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/main.js"></script>
+</body>
+</html>

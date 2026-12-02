@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FreeCell Strategy: How to Win More Games | PlayItNow</title>
+  <meta name="description" content="How to win at FreeCell: where to start, how to use free cells and empty columns, how many cards you can move at once, and a move-by-move opening for game #1." />
+  <link rel="canonical" href="https://playitnow.io/guides/freecell-strategy" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="PlayItNow" />
+  <meta property="og:title" content="FreeCell Strategy: How to Win More Games | PlayItNow" />
+  <meta property="og:description" content="How to win at FreeCell: where to start, how to use free cells and empty columns, how many cards you can move at once, and a move-by-move opening for game #1." />
+  <meta property="og:url" content="https://playitnow.io/guides/freecell-strategy" />
+  <meta property="og:image" content="https://playitnow.io/assets/screenshots/freecell-gameplay.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="FreeCell Strategy: How to Win More Games | PlayItNow" />
+  <meta name="twitter:description" content="How to win at FreeCell: where to start, how to use free cells and empty columns, how many cards you can move at once, and a move-by-move opening for game #1." />
+  <meta name="twitter:image" content="https://playitnow.io/assets/screenshots/freecell-gameplay.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="/assets/playitnow-icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/playitnow-icon.png" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "FreeCell Strategy: How to Win More Games",
+      "description": "How to win at FreeCell: where to start, how to use free cells and empty columns, how many cards you can move at once, and a move-by-move opening for game #1.",
+      "url": "https://playitnow.io/guides/freecell-strategy",
+      "mainEntityOfPage": "https://playitnow.io/guides/freecell-strategy",
+      "datePublished": "2026-11-29",
+      "dateModified": "2026-11-29",
+      "author": {
+        "@type": "Organization",
+        "name": "AitsimStudio"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "PlayItNow",
+        "url": "https://playitnow.io"
+      },
+      "image": "https://playitnow.io/assets/screenshots/freecell-gameplay.jpg",
+      "inLanguage": "en",
+      "about": {
+        "@type": "VideoGame",
+        "name": "FreeCell",
+        "url": "https://playitnow.io/games/freecell"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "PlayItNow",
+          "item": "https://playitnow.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://playitnow.io/guides"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "FreeCell Strategy: How to Win More Games",
+          "item": "https://playitnow.io/guides/freecell-strategy"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6530474312289669"
+       crossorigin="anonymous"></script>
+  <style>
+    .table-caption { color: var(--ink-dim); font-size: 0.9rem; margin: 1rem 0 0.4rem; }
+    .info-table.deal-table td { white-space: nowrap; }
+    @media (max-width: 700px) { .info-table.deal-table { display: table; width: 100%; table-layout: fixed; } .info-table.deal-table th, .info-table.deal-table td { padding: 0.45rem 0.2rem; font-size: 0.85rem; } }
+    @media (max-width: 360px) { .info-table.deal-table th, .info-table.deal-table td { padding: 0.4rem 0.05rem; font-size: 0.74rem; letter-spacing: -0.02em; } }
+  </style>
+</head>
+<body>
+
+  <header class="marquee">
+    <div class="marquee__bar">
+      <a href="/" class="marquee__title">PlayItNow</a>
+      <nav class="marquee__nav">
+        <a href="/">Play</a>
+        <a href="/guides">Guides</a>
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <a href="/" class="back-link">&larr; All games</a>
+    <p class="eyebrow">Guide</p>
+    <h1>FreeCell Strategy: How to Win More Games</h1>
+    <p class="subhead">In FreeCell every card is face up from the start, so a lost game is almost always a planning problem, not bad luck. These habits will help you win more of your games.</p>
+
+<p class="byline"><small>By AitsimStudio &middot; Published <time datetime="2026-11-29">November 29, 2026</time></small></p>
+
+    <p>
+      This guide uses the rules of our free <a href="/games/freecell">FreeCell game</a>: four free
+      cells, four foundations built up by suit from Ace to King, and eight columns where you build
+      down in alternating colors. If you have never played, the
+      <a href="/games/freecell">game page</a> explains the rules in full. You can follow every
+      example below in the game, because it deals the same numbered games used by many
+      FreeCell programs.
+    </p>
+
+    <h2>Why almost every game can be won</h2>
+    <p>
+      Of the 32,000 classic numbered deals, computer searches have found a winning line for
+      every one except game #11982. That means when you get stuck, there was nearly always a
+      way through. The difference between a win and a loss is usually one or two early moves
+      that filled the free cells or buried a low card. The good news is that these mistakes are
+      easy to learn to avoid.
+    </p>
+
+    <h2>1. Look before you move: find the Aces and Twos</h2>
+    <p>
+      Before touching a card, scan the columns for the four Aces and the four Twos. Count how
+      many cards sit on top of each one. Those are the cards you will need to move first, so
+      the columns holding them are where the game begins. An Ace near the bottom of its column,
+      with only one or two cards on it, is a quick win. An Ace near the top, under five or six
+      cards, is a long project that needs space, so plan for it rather than starting on it at once.
+    </p>
+    <p>
+      In our game, Aces and Twos go to the foundations automatically as soon as they are free,
+      and so do higher cards once they can no longer be useful on the table. You only need to
+      uncover them.
+    </p>
+
+    <h2>2. Treat free cells as a loan, not storage</h2>
+    <p>
+      A free cell holds one card of any kind, which makes it tempting to drop awkward cards
+      there. But every card you park reduces your options in two ways: there is one less cell
+      for the next problem, and, as the table below shows, you can move fewer cards at a time.
+      Before you use a free cell, ask how and when that card will come back out. Good reasons to
+      use one are to free an Ace or a Two, to empty a column, or to move a card that will have a
+      home within the next few moves.
+    </p>
+
+    <h2>3. Empty columns are your most powerful tool</h2>
+    <p>
+      An empty column can hold a whole run of cards instead of a single card, and it doubles the
+      number of cards you can move at once. The game lets you move an ordered run of alternating
+      colors in one go when you have room to shift it card by card through the free cells and
+      empty columns. The limit is the number of empty free cells plus one, doubled for each
+      empty column:
+    </p>
+    <p class="table-caption">The most cards you can move as one run onto another card:</p>
+    <table class="info-table">
+      <thead><tr><th>Empty columns</th><th>0 free cells</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
+        <tr><td>1</td><td>2</td><td>4</td><td>6</td><td>8</td><td>10</td></tr>
+        <tr><td>2</td><td>4</td><td>8</td><td>12</td><td>16</td><td>20</td></tr>
+      </tbody>
+    </table>
+    <p>
+      If you are moving the run into an empty column, that column cannot also be used as
+      temporary space, so use the row above. For example, with two empty free cells and one
+      empty column you can move six cards onto another card, but only three into the empty
+      column. That is why clearing a short column early is often the strongest plan in the game.
+    </p>
+
+    <h2>4. Build ordered runs and keep low cards free</h2>
+    <p>
+      Every time you place a card on the next higher card of the other color, you create a run
+      that can later move as a unit. Long, clean runs make the end of the game easy. Two habits
+      keep runs useful:
+    </p>
+    <ul>
+      <li><strong>Do not bury low cards.</strong> Placing a long run on top of a column that still hides a Two or a Three makes that card very hard to reach later.</li>
+      <li><strong>Be careful with Kings.</strong> A King can only move into an empty column. If you empty a column, think about whether a King, with a run built on it, is the best thing to put there.</li>
+    </ul>
+
+    <h2>Worked example: the opening of game #1</h2>
+    <p>
+      Here is game #1, the deal you get by choosing New game and typing 1. Notice where the Aces
+      are: the A♣ in column 6 has only two cards on top of it, with the A♠ right underneath, while
+      the A♥ in column 7 has three cards on it and the A♦ in column 5 has four. Column 6 is the
+      obvious place to start.
+    </p>
+    <p class="table-caption">Game #1 as dealt. Each column is listed from the top card down; the last card in each column is the one you can move.</p>
+    <table class="info-table deal-table">
+      <thead><tr><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr></thead>
+      <tbody>
+        <tr><td>J♦</td><td>2♦</td><td>9♥</td><td>J♣</td><td>5♦</td><td>7♥</td><td>7♣</td><td>5♥</td></tr>
+        <tr><td>K♦</td><td>K♣</td><td>9♠</td><td>5♠</td><td>A♦</td><td>Q♣</td><td>K♥</td><td>3♥</td></tr>
+        <tr><td>2♠</td><td>K♠</td><td>9♦</td><td>Q♦</td><td>J♠</td><td>A♠</td><td>A♥</td><td>3♣</td></tr>
+        <tr><td>4♣</td><td>5♣</td><td>10♠</td><td>Q♥</td><td>4♥</td><td>A♣</td><td>4♦</td><td>7♠</td></tr>
+        <tr><td>3♠</td><td>10♦</td><td>4♠</td><td>10♥</td><td>8♥</td><td>2♣</td><td>J♥</td><td>7♦</td></tr>
+        <tr><td>6♦</td><td>8♠</td><td>8♦</td><td>Q♠</td><td>6♣</td><td>3♦</td><td>8♣</td><td>10♣</td></tr>
+        <tr><td>6♠</td><td>9♣</td><td>2♥</td><td>6♥</td><td></td><td></td><td></td><td></td></tr>
+      </tbody>
+    </table>
+    <ol>
+      <li><strong>Move the 3♦ from column 6 to a free cell.</strong> It is the only card in the way of the 2♣.</li>
+      <li><strong>Move the 2♣ to a free cell.</strong> This frees the A♣, which goes home on its own, the 2♣ follows it out of the free cell, and the A♠ goes home too. Two moves have sent three cards to the foundations and you have used only one free cell.</li>
+      <li><strong>Move the 2♥ from column 3 to a free cell.</strong> It is blocking the 8♦, which has a place to go.</li>
+      <li><strong>Move the 8♦ onto the 9♣ in column 2.</strong> This uncovers the 4♠ in column 3.</li>
+      <li><strong>Move the 3♦ from its free cell onto the 4♠.</strong> The loan is paid back and you are down to one card in the free cells.</li>
+      <li><strong>Move the Q♣ from column 6 to a free cell.</strong> Only the 7♥ is left in that column.</li>
+      <li><strong>Move the 7♥ onto the 8♣ in column 7.</strong> Column 6 is now empty.</li>
+    </ol>
+    <p>
+      After seven moves you have three cards on the foundations, an empty column and two free
+      cells still open, which is a strong position: you can now move a run of up to six
+      cards onto another card, or three into the empty column. We checked this line with the same solver that powers the game's hint,
+      and the game can still be won from here. The A♥ in column 7 is the natural next target, and
+      now you have the space to dig for it.
+    </p>
+    <div class="screenshot-gallery">
+      <figure>
+        <img class="fit" src="/assets/screenshots/freecell-gameplay.jpg" alt="FreeCell game #1 in progress — three free cells in use, an empty column, and the spade, heart and club foundations started" loading="lazy" width="800" height="450" />
+        <figcaption>Game #1 further into a game: an empty column, three free cells in use and three foundations started.</figcaption>
+      </figure>
+    </div>
+
+    <h2>Common mistakes to avoid</h2>
+    <ul>
+      <li><strong>Filling all four free cells early.</strong> With every cell full and no empty column you can move only one card at a time, and the game can lock up quickly.</li>
+      <li><strong>Moving a card just because you can.</strong> A legal move is not always a useful one. If a move does not uncover a card you need, free a column or build a run, wait.</li>
+      <li><strong>Filling an empty column with a single card.</strong> An empty column is worth far more than one parked card. Use it for a run, or to unlock a long sequence of moves.</li>
+      <li><strong>Forgetting the far side of the board.</strong> Before you commit to a plan, check that it does not bury the next Ace or Two you will need.</li>
+    </ul>
+
+    <h2>When you get stuck</h2>
+    <p>
+      Undo is unlimited in our FreeCell, so you can step back as far as you like and try a
+      different plan. If you want a nudge, the Hint button searches ahead from your exact position
+      for a sequence of moves that wins, then shows you the first one. If it cannot find a winning
+      line quickly, for example because the position can no longer be won, it suggests a sensible
+      move instead, and undoing a few moves is usually the way out.
+    </p>
+
+    <h2>Deals worth trying</h2>
+    <ul>
+      <li><strong>Game #1</strong> is a good place to practice the opening above and then finish the game on your own.</li>
+      <li><strong>Game #617</strong> is often named among the hardest deals, and is a good test once you win regularly.</li>
+      <li><strong>Game #11982</strong> is the one deal of the 32,000 that computer searches show cannot be won. Try it to see how far you get.</li>
+    </ul>
+    <p>
+      If you enjoy FreeCell, try <a href="/games/spider-solitaire">Spider Solitaire</a>, where cards
+      start face down and runs must be built in one suit, or the classic
+      <a href="/games/solitaire">Klondike Solitaire</a>. You can find all of them on our
+      <a href="/classic-games">classic games</a> page.
+    </p>
+
+    <h2>Play the games in this guide</h2>
+    <ul class="plain"><li><a href="/games/freecell">FreeCell</a></li><li><a href="/games/spider-solitaire">Spider Solitaire</a></li><li><a href="/games/solitaire">Solitaire</a></li></ul>
+    <p><a href="/guides">&larr; All guides</a></p>
+
+  </main>
+
+  <footer>
+    <div class="footer__bar">
+      <span>&copy; <span id="year"></span> PlayItNow &middot; by AitsimStudio</span>
+      <div class="footer__links">
+        <a href="/about">About</a>
+        <a href="/how-we-make-games">How we make games</a>
+        <a href="/guides">Guides</a>
+        <a href="/updates">Updates</a>
+        <a href="/contact">Contact</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Use</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

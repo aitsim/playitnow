@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="robots" content="noindex" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Sudoku</title>
+<style>
+  :root {
+    --bg: #0d0a1a; --panel: #171129; --line: rgba(244,238,253,0.12);
+    --ink: #f4eefd; --ink-dim: #9c8fc2; --gold: #f2b134; --coral: #ff6f59; --cyan: #6ee7ff; --violet: #9d7bff;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; background: var(--bg); color: var(--ink); overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-user-select: none; user-select: none;
+  }
+  #app { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; gap: 18px; padding: 10px; }
+  #app.portrait { flex-direction: column; gap: 8px; padding: 8px; }
+  #grid {
+    display: grid; grid-template-columns: repeat(9, 1fr); grid-template-rows: repeat(9, 1fr);
+    background: #120d22; border: 2px solid rgba(244,238,253,0.55); border-radius: 6px; overflow: hidden; flex: 0 0 auto;
+  }
+  .cell {
+    position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer;
+    border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    font-weight: 600; color: var(--cyan); font-variant-numeric: tabular-nums;
+  }
+  .cell.br { border-right: 2px solid rgba(244,238,253,0.55); }
+  .cell.bb { border-bottom: 2px solid rgba(244,238,253,0.55); }
+  .cell.given { color: var(--ink); font-weight: 800; }
+  .cell.peer { background: rgba(157,123,255,0.10); }
+  .cell.same { background: rgba(242,177,52,0.18); }
+  .cell.sel { background: rgba(242,177,52,0.38); }
+  .cell.wrong { color: var(--coral); }
+  .cell.hinted { color: var(--gold); }
+  .notes { position: absolute; inset: 2px; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); }
+  .notes span { display: flex; align-items: center; justify-content: center; color: var(--ink-dim); font-weight: 600; }
+  #panel { display: flex; flex-direction: column; gap: 10px; width: 210px; flex: 0 0 auto; }
+  #app.portrait #panel { width: 100%; max-width: 420px; gap: 6px; }
+  .info { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-dim); }
+  .info b { color: var(--gold); font-variant-numeric: tabular-nums; }
+  #pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  #app.portrait #pad { grid-template-columns: repeat(9, 1fr); gap: 4px; }
+  .num {
+    position: relative; font: inherit; font-size: 22px; font-weight: 700; color: var(--ink); background: var(--panel);
+    border: 1px solid var(--line); border-radius: 8px; padding: 8px 0; cursor: pointer;
+  }
+  #app.portrait .num { font-size: 18px; padding: 6px 0; }
+  .num small { position: absolute; right: 5px; bottom: 2px; font-size: 10px; color: var(--ink-dim); font-weight: 600; }
+  .num.done { opacity: 0.3; }
+  .num:hover, .tool:hover { border-color: var(--gold); }
+  #tools { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  #app.portrait #tools { grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .tool {
+    font: inherit; font-size: 13px; font-weight: 700; color: var(--ink); background: var(--panel);
+    border: 1px solid var(--line); border-radius: 8px; padding: 8px 4px; cursor: pointer;
+  }
+  #app.portrait .tool { font-size: 12px; padding: 7px 2px; }
+  .tool.on { background: var(--violet); border-color: var(--violet); color: #120d22; }
+
+  #sound-toggle {
+    flex: 0 0 28px; width: 28px; height: 28px; padding: 0;
+    background: rgba(21,15,34,0.6); border: 1px solid rgba(244,238,253,0.15); border-radius: 6px;
+    color: var(--ink); cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 6;
+  }
+  #sound-toggle svg { width: 16px; height: 16px; display: block; }
+  #sound-toggle .mute-x { opacity: 0; }
+  #sound-toggle.muted .wave { opacity: 0; }
+  #sound-toggle.muted .mute-x { opacity: 1; }
+
+  .screen {
+    position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(13,10,26,0.94); text-align: center; padding: 1.2rem; z-index: 5;
+  }
+  .screen.show { display: flex; }
+  .screen h1 {
+    font-size: 1.7rem; margin: 0 0 0.4rem;
+    background: linear-gradient(90deg, var(--gold), var(--coral)); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .screen h2 { font-size: 1.5rem; margin: 0 0 0.3rem; color: var(--gold); }
+  .screen p { color: var(--ink-dim); margin: 0 0 1rem; font-size: 0.92rem; max-width: 360px; }
+  .levels { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 280px; }
+  .level {
+    font: inherit; text-align: left; color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+    border-radius: 10px; padding: 10px 14px; cursor: pointer;
+  }
+  .level:hover { border-color: var(--gold); }
+  .level b { display: block; font-size: 15px; }
+  .level span { font-size: 12px; color: var(--ink-dim); }
+  .level.continue { border-color: var(--gold); }
+  .primary {
+    margin-top: 0.4rem; font-size: 1rem; font-weight: 700; color: #1a1226; background: var(--gold);
+    border: none; border-radius: 8px; padding: 0.75rem 1.8rem; cursor: pointer;
+  }
+  .primary:hover { background: var(--coral); }
+  .secondary { margin-top: 0.6rem; background: none; border: none; color: var(--ink-dim); font: inherit; font-size: 0.9rem; cursor: pointer; text-decoration: underline; }
+  #busy { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; color: var(--ink-dim); z-index: 7; background: rgba(13,10,26,0.8); }
+  #busy.show { display: flex; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="grid"></div>
+  <div id="panel">
+    <div class="info"><span id="level-name">Easy</span><span>Time <b id="time">0:00</b></span><span>Mistakes <b id="mistakes">0</b></span>
+      <button id="sound-toggle" aria-label="Toggle sound" title="Toggle sound">
+    <svg viewBox="0 0 24 24">
+      <path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/>
+      <path class="wave" d="M16 8a5 5 0 0 1 0 8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path class="wave" d="M18.5 5.5a9 9 0 0 1 0 13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.6"/>
+      <path class="mute-x" d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  </button></div>
+    <div id="pad"></div>
+    <div id="tools">
+      <button class="tool" id="notes-btn">Notes: off</button>
+      <button class="tool" id="erase-btn">Erase</button>
+      <button class="tool" id="undo-btn">Undo</button>
+      <button class="tool" id="hint-btn">Hint</button>
+      <button class="tool" id="new-btn">New game</button>
+    </div>
+  </div>
+
+
+  <div class="screen show" id="start-screen">
+    <h1>SUDOKU</h1>
+    <p>Fill the grid so every row, every column and every 3×3 box contains the numbers 1 to 9 exactly once.</p>
+    <div class="levels" id="levels"></div>
+  </div>
+
+  <div class="screen" id="win-screen">
+    <h2>Solved!</h2>
+    <p id="win-sub"></p>
+    <button class="primary" id="again-btn">New puzzle</button>
+    <button class="secondary" id="levels-btn">Choose a difficulty</button>
+  </div>
+  <div id="busy">Creating a puzzle…</div>
+</div>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const LEVELS = { easy: { name: 'Easy', clues: 40 }, medium: { name: 'Medium', clues: 32 }, hard: { name: 'Hard', clues: 26 } };
+  const STORE = 'sudoku_v1';
+
+  // ---------- Audio ----------
+  let audioCtx = null, soundOn = true;
+  try { soundOn = localStorage.getItem('sudoku_sound') !== 'off'; } catch (e) {}
+  function tone(freq, dur, type, vol, delay) {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const t = audioCtx.currentTime + (delay || 0);
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(vol || 0.08, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + dur);
+    } catch (e) {}
+  }
+  const sfx = {
+    tap: () => tone(600, 0.04, 'triangle', 0.04),
+    place: () => tone(740, 0.07, 'sine', 0.06),
+    wrong: () => tone(170, 0.18, 'sawtooth', 0.04),
+    unit: () => { tone(660, 0.1, 'sine', 0.06); tone(990, 0.12, 'sine', 0.05, 0.07); },
+    win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'sine', 0.08, i * 0.12)),
+  };
+  function paintSound() { $('sound-toggle').classList.toggle('muted', !soundOn); }
+  $('sound-toggle').addEventListener('click', () => {
+    soundOn = !soundOn; paintSound();
+    try { localStorage.setItem('sudoku_sound', soundOn ? 'on' : 'off'); } catch (e) {}
+  });
+  paintSound();
+
+  // ---------- Solver / generator ----------
+  const ROW = (i) => Math.floor(i / 9), COL = (i) => i % 9, BOX = (i) => Math.floor(ROW(i) / 3) * 3 + Math.floor(COL(i) / 3);
+  const PEERS = [];
+  for (let i = 0; i < 81; i++) {
+    const s = new Set();
+    for (let j = 0; j < 81; j++) if (j !== i && (ROW(j) === ROW(i) || COL(j) === COL(i) || BOX(j) === BOX(i))) s.add(j);
+    PEERS.push([...s]);
+  }
+  function candidates(g, i) {
+    let used = 0;
+    for (const p of PEERS[i]) if (g[p]) used |= 1 << g[p];
+    const out = [];
+    for (let d = 1; d <= 9; d++) if (!(used & (1 << d))) out.push(d);
+    return out;
+  }
+  function bestCell(g) {
+    let best = -1, bestC = null;
+    for (let i = 0; i < 81; i++) {
+      if (g[i]) continue;
+      const c = candidates(g, i);
+      if (!bestC || c.length < bestC.length) { best = i; bestC = c; if (c.length <= 1) break; }
+    }
+    return [best, bestC];
+  }
+  function countSolutions(g, limit) {
+    const [i, c] = bestCell(g);
+    if (i === -1) return 1;
+    let n = 0;
+    for (const d of c) { g[i] = d; n += countSolutions(g, limit - n); if (n >= limit) break; }
+    g[i] = 0; return n;
+  }
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function fill(g) {
+    const [i, c] = bestCell(g);
+    if (i === -1) return true;
+    for (const d of shuffle(c)) { g[i] = d; if (fill(g)) return true; }
+    g[i] = 0; return false;
+  }
+  function generate(target) {
+    const sol = new Array(81).fill(0); fill(sol);
+    const puz = sol.slice(); let clues = 81;
+    for (const i of shuffle([...Array(81).keys()])) {
+      if (clues <= target) break;
+      const v = puz[i]; puz[i] = 0;
+      if (countSolutions(puz.slice(), 2) !== 1) puz[i] = v; else clues--;
+    }
+    return { sol, puz };
+  }
+
+  // ---------- State ----------
+  let S = null; // { level, sol, puz, cur, notes, mistakes, hints, elapsed }
+  let sel = -1, notesMode = false, undo = [], timerId = null, tickStart = 0;
+  let stats = { best: {}, solved: {} };
+  try { const saved = JSON.parse(localStorage.getItem(STORE) || '{}'); if (saved.stats) stats = saved.stats; if (saved.game) S = saved.game; } catch (e) {}
+  function persist() { try { localStorage.setItem(STORE, JSON.stringify({ stats, game: S && !S.done ? S : null })); } catch (e) {} }
+
+  // ---------- Board ----------
+  const gridEl = $('grid'); const cells = [];
+  for (let i = 0; i < 81; i++) {
+    const d = document.createElement('div'); d.className = 'cell';
+    if (COL(i) % 3 === 2 && COL(i) < 8) d.classList.add('br');
+    if (ROW(i) % 3 === 2 && ROW(i) < 8) d.classList.add('bb');
+    d.addEventListener('pointerdown', () => { select(i); sfx.tap(); });
+    gridEl.appendChild(d); cells.push(d);
+  }
+  const pad = $('pad'); const padBtns = [];
+  for (let d = 1; d <= 9; d++) {
+    const b = document.createElement('button'); b.className = 'num'; b.innerHTML = `${d}<small></small>`;
+    b.addEventListener('click', () => input(d)); pad.appendChild(b); padBtns.push(b);
+  }
+
+  function layout() {
+    const app = $('app'), W = app.clientWidth, H = app.clientHeight;
+    const portrait = H > W * 1.05; app.classList.toggle('portrait', portrait);
+    const side = portrait ? Math.min(W - 16, H - $('panel').offsetHeight - 24) : Math.min(W - 210 - 46, H - 20);
+    const s = Math.max(180, Math.floor(side / 9) * 9);
+    gridEl.style.width = s + 'px'; gridEl.style.height = s + 'px';
+    gridEl.style.fontSize = Math.round(s / 9 * 0.56) + 'px';
+    document.documentElement.style.setProperty('--note', Math.max(7, Math.round(s / 27 * 0.8)) + 'px');
+    cells.forEach((c) => c.querySelectorAll('.notes span').forEach((n) => { n.style.fontSize = 'var(--note)'; }));
+  }
+  window.addEventListener('resize', layout);
+
+  function render() {
+    if (!S) return;
+    const selVal = sel >= 0 ? S.cur[sel] : 0;
+    const counts = Array(10).fill(0);
+    for (let i = 0; i < 81; i++) if (S.cur[i] && S.cur[i] === S.sol[i]) counts[S.cur[i]]++;
+    for (let i = 0; i < 81; i++) {
+      const c = cells[i], v = S.cur[i];
+      c.className = c.className.replace(/\b(given|peer|same|sel|wrong|hinted)\b/g, '').trim();
+      if (S.puz[i]) c.classList.add('given');
+      if (S.hinted && S.hinted.includes(i)) c.classList.add('hinted');
+      if (v && v !== S.sol[i]) c.classList.add('wrong');
+      if (sel >= 0) {
+        if (i === sel) c.classList.add('sel');
+        else if (selVal && v === selVal) c.classList.add('same');
+        else if (PEERS[sel].includes(i)) c.classList.add('peer');
+      }
+      if (v) c.textContent = v;
+      else if (S.notes[i] && S.notes[i].length) {
+        c.innerHTML = '<div class="notes">' + [1,2,3,4,5,6,7,8,9].map((d) => `<span style="font-size:var(--note)">${S.notes[i].includes(d) ? d : ''}</span>`).join('') + '</div>';
+      } else c.textContent = '';
+    }
+    padBtns.forEach((b, k) => { const d = k + 1; b.classList.toggle('done', counts[d] >= 9); b.querySelector('small').textContent = 9 - counts[d] > 0 ? 9 - counts[d] : ''; });
+    $('mistakes').textContent = S.mistakes;
+    $('level-name').textContent = LEVELS[S.level].name;
+  }
+  function select(i) { sel = i; render(); }
+
+  function snapshot() { undo.push(JSON.stringify({ cur: S.cur, notes: S.notes })); if (undo.length > 200) undo.shift(); }
+  function input(d) {
+    if (!S || S.done || sel < 0 || S.puz[sel]) { sfx.tap(); return; }
+    snapshot();
+    if (notesMode) {
+      if (S.cur[sel]) return;
+      const n = S.notes[sel] || (S.notes[sel] = []);
+      const k = n.indexOf(d); if (k >= 0) n.splice(k, 1); else n.push(d);
+      sfx.tap();
+    } else {
+      if (S.cur[sel] === d) { S.cur[sel] = 0; }
+      else {
+        S.cur[sel] = d; S.notes[sel] = [];
+        if (d !== S.sol[sel]) { S.mistakes++; sfx.wrong(); }
+        else {
+          PEERS[sel].forEach((p) => { if (S.notes[p]) S.notes[p] = S.notes[p].filter((x) => x !== d); });
+          if (unitDone(sel)) sfx.unit(); else sfx.place();
+        }
+      }
+    }
+    render(); persist(); checkWin();
+  }
+  function unitDone(i) {
+    const ok = (arr) => arr.every((j) => S.cur[j] === S.sol[j]);
+    const r = [], c = [], b = [];
+    for (let j = 0; j < 81; j++) { if (ROW(j) === ROW(i)) r.push(j); if (COL(j) === COL(i)) c.push(j); if (BOX(j) === BOX(i)) b.push(j); }
+    return ok(r) || ok(c) || ok(b);
+  }
+  function erase() {
+    if (!S || sel < 0 || S.puz[sel]) return;
+    snapshot(); S.cur[sel] = 0; S.notes[sel] = []; render(); persist(); sfx.tap();
+  }
+  function doUndo() {
+    if (!undo.length) return;
+    const u = JSON.parse(undo.pop()); S.cur = u.cur; S.notes = u.notes; render(); persist(); sfx.tap();
+  }
+  function hint() {
+    if (!S || S.done) return;
+    let i = sel;
+    if (i < 0 || S.puz[i] || S.cur[i] === S.sol[i]) {
+      const empty = []; for (let j = 0; j < 81; j++) if (S.cur[j] !== S.sol[j]) empty.push(j);
+      if (!empty.length) return; i = empty[Math.floor(Math.random() * empty.length)];
+    }
+    snapshot(); S.cur[i] = S.sol[i]; S.notes[i] = []; S.hints++; (S.hinted || (S.hinted = [])).push(i);
+    PEERS[i].forEach((p) => { if (S.notes[p]) S.notes[p] = S.notes[p].filter((x) => x !== S.sol[i]); });
+    sel = i; render(); persist(); sfx.place(); checkWin();
+  }
+
+  // ---------- Timer ----------
+  function fmt(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  function startClock() {
+    clearInterval(timerId); tickStart = Date.now() - S.elapsed * 1000;
+    timerId = setInterval(() => { S.elapsed = Math.floor((Date.now() - tickStart) / 1000); $('time').textContent = fmt(S.elapsed); if (S.elapsed % 10 === 0) persist(); }, 500);
+    $('time').textContent = fmt(S.elapsed);
+  }
+
+  function checkWin() {
+    if (!S.cur.every((v, i) => v === S.sol[i])) return;
+    S.done = true; clearInterval(timerId);
+    const k = S.level; stats.solved[k] = (stats.solved[k] || 0) + 1;
+    const clean = S.hints === 0, prev = stats.best[k], isBest = clean && (!prev || S.elapsed < prev);
+    if (isBest) stats.best[k] = S.elapsed;
+    persist();
+    let sub = `${LEVELS[k].name} puzzle solved in ${fmt(S.elapsed)} with ${S.mistakes} mistake${S.mistakes === 1 ? '' : 's'}`;
+    if (S.hints) sub += ` and ${S.hints} hint${S.hints === 1 ? '' : 's'}`;
+    sub += isBest ? ' — a new best time!' : (stats.best[k] ? `. Best without hints: ${fmt(stats.best[k])}.` : '.');
+    sub += ` Solved at this level: ${stats.solved[k]}.`;
+    $('win-sub').textContent = sub; sfx.win();
+    setTimeout(() => $('win-screen').classList.add('show'), 500);
+  }
+
+  function newGame(level) {
+    $('busy').classList.add('show');
+    setTimeout(() => {
+      const { sol, puz } = generate(LEVELS[level].clues);
+      S = { level, sol, puz, cur: puz.slice(), notes: Array.from({ length: 81 }, () => []), mistakes: 0, hints: 0, hinted: [], elapsed: 0 };
+      undo = []; sel = -1; $('busy').classList.remove('show');
+      render(); persist(); startClock();
+    }, 30);
+  }
+  function showLevels() {
+    const box = $('levels'); box.innerHTML = '';
+    if (S && !S.done) {
+      const b = document.createElement('button'); b.className = 'level continue';
+      b.innerHTML = `<b>Continue</b><span>${LEVELS[S.level].name} · ${fmt(S.elapsed)} played</span>`;
+      b.addEventListener('click', () => { $('start-screen').classList.remove('show'); render(); startClock(); });
+      box.appendChild(b);
+    }
+    Object.entries(LEVELS).forEach(([k, L]) => {
+      const b = document.createElement('button'); b.className = 'level';
+      b.innerHTML = `<b>${L.name}</b><span>About ${L.clues} numbers given` + (stats.best[k] ? ` · best ${fmt(stats.best[k])}` : '') + '</span>';
+      b.addEventListener('click', () => { $('start-screen').classList.remove('show'); newGame(k); sfx.tap(); });
+      box.appendChild(b);
+    });
+    $('start-screen').classList.add('show');
+  }
+
+  // ---------- Controls ----------
+  $('notes-btn').addEventListener('click', () => { notesMode = !notesMode; $('notes-btn').textContent = 'Notes: ' + (notesMode ? 'on' : 'off'); $('notes-btn').classList.toggle('on', notesMode); sfx.tap(); });
+  $('erase-btn').addEventListener('click', erase);
+  $('undo-btn').addEventListener('click', doUndo);
+  $('hint-btn').addEventListener('click', hint);
+  $('new-btn').addEventListener('click', () => { clearInterval(timerId); showLevels(); });
+  $('again-btn').addEventListener('click', () => { $('win-screen').classList.remove('show'); newGame(S.level); });
+  $('levels-btn').addEventListener('click', () => { $('win-screen').classList.remove('show'); showLevels(); });
+  document.addEventListener('keydown', (e) => {
+    if (!S || $('start-screen').classList.contains('show')) return;
+    if (e.key >= '1' && e.key <= '9') { input(+e.key); e.preventDefault(); }
+    else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') { erase(); e.preventDefault(); }
+    else if (e.key === 'n' || e.key === 'N') $('notes-btn').click();
+    else if ((e.key === 'z' || e.key === 'Z') && (e.ctrlKey || e.metaKey)) { doUndo(); e.preventDefault(); }
+    else if (e.key.startsWith('Arrow')) {
+      if (sel < 0) sel = 40;
+      else {
+        const r = ROW(sel), c = COL(sel);
+        if (e.key === 'ArrowUp') sel = ((r + 8) % 9) * 9 + c;
+        if (e.key === 'ArrowDown') sel = ((r + 1) % 9) * 9 + c;
+        if (e.key === 'ArrowLeft') sel = r * 9 + (c + 8) % 9;
+        if (e.key === 'ArrowRight') sel = r * 9 + (c + 1) % 9;
+      }
+      render(); e.preventDefault();
+    }
+  });
+
+  layout(); showLevels();
+  if (S) render();
+})();
+</script>
+</body>
+</html>

@@ -58,6 +58,18 @@ and a mute toggle that remembers your preference via `localStorage`.
 
 ## Adding a new game
 
+### Picture Logic / Nonogram
+
+The public page is `games/nonogram.html`; its standalone, dependency-free
+game is `games/embed/nonogram.html`. The twelve puzzle patterns, rules and
+UI live together in the embed. Run `node tests/nonogram.test.cjs` after
+changing a pattern or the hint engine. This checks that every puzzle is
+solvable by sound line deductions, rejects incorrect completed grids,
+detects contradictory marks, and checks the public FAQ/schema and links.
+The `tests` directory is excluded from deployed assets.
+
+### General checklist
+
 1. Copy the wrapper page for the most similar existing game to
    `games/your-game-slug.html` — use a descriptive slug (for example,
    `neon-something.html`), not `game-4.html`.

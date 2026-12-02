@@ -1,0 +1,24 @@
+<svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minesweeper icon">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2f2148"/><stop offset="100%" stop-color="#1c1533"/></linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="140" height="140" rx="28" fill="url(#bg)"/>
+  <g>
+    <rect x="24" y="24" width="28" height="28" rx="5" fill="#1b1430"/>
+    <rect x="56" y="24" width="28" height="28" rx="5" fill="#3a2f63"/>
+    <rect x="88" y="24" width="28" height="28" rx="5" fill="#3a2f63"/>
+    <rect x="24" y="56" width="28" height="28" rx="5" fill="#1b1430"/>
+    <rect x="56" y="56" width="28" height="28" rx="5" fill="#1b1430"/>
+    <rect x="88" y="56" width="28" height="28" rx="5" fill="#3a2f63"/>
+    <rect x="24" y="88" width="28" height="28" rx="5" fill="#1b1430"/>
+    <rect x="56" y="88" width="28" height="28" rx="5" fill="#1b1430"/>
+    <rect x="88" y="88" width="28" height="28" rx="5" fill="#3a2f63"/>
+  </g>
+  <text x="38" y="45" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="800" fill="#6ee7ff">1</text>
+  <text x="38" y="77" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="800" fill="#7dffb3">2</text>
+  <text x="70" y="109" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="800" fill="#6ee7ff">1</text>
+  <g filter="url(#glow)"><circle cx="70" cy="70" r="9" fill="#ff6f59"/><g stroke="#ff6f59" stroke-width="3" stroke-linecap="round"><line x1="70" y1="56" x2="70" y2="84"/><line x1="56" y1="70" x2="84" y2="70"/><line x1="60" y1="60" x2="80" y2="80"/><line x1="80" y1="60" x2="60" y2="80"/></g><circle cx="67" cy="67" r="3" fill="#fff"/></g>
+  <g><line x1="99" y1="30" x2="99" y2="48" stroke="#f4eefd" stroke-width="2.5"/><path d="M100 30 L112 35 L100 40 Z" fill="#f2b134"/></g>
+
+</svg>
