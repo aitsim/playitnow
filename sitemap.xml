@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://playitnow.io/</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://playitnow.io/games/neon-slither</loc>
@@ -126,11 +126,15 @@
   </url>
   <url>
     <loc>https://playitnow.io/classic-games</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://playitnow.io/word-games</loc>
     <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://playitnow.io/puzzle-games</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://playitnow.io/games/solitaire</loc>
@@ -167,6 +171,14 @@
   <url>
     <loc>https://playitnow.io/games/word-guess</loc>
     <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://playitnow.io/games/neon-merge</loc>
+    <lastmod>2026-12-02</lastmod>
+  </url>
+  <url>
+    <loc>https://playitnow.io/games/chess</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://playitnow.io/games/nonogram</loc>

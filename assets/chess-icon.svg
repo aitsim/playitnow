@@ -1,0 +1,21 @@
+<svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Chess icon">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2f2148"/><stop offset="100%" stop-color="#1c1533"/></linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffd36b"/><stop offset="100%" stop-color="#e8962a"/></linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <clipPath id="r"><rect width="140" height="140" rx="28"/></clipPath>
+  </defs>
+  <rect width="140" height="140" rx="28" fill="url(#bg)"/>
+  <g clip-path="url(#r)" opacity="0.35">
+    <rect x="0" y="96" width="35" height="44" fill="#e9dcc0"/><rect x="70" y="96" width="35" height="44" fill="#e9dcc0"/>
+    <rect x="35" y="96" width="35" height="44" fill="#7a62b0"/><rect x="105" y="96" width="35" height="44" fill="#7a62b0"/>
+  </g>
+  <g filter="url(#glow)" fill="url(#gold)" stroke="#1a1226" stroke-width="2.5" stroke-linejoin="round">
+    <rect x="66" y="14" width="8" height="24" rx="2"/>
+    <rect x="58" y="21" width="24" height="8" rx="2"/>
+    <path d="M70 38 C 54 38 46 50 50 62 L 56 80 L 84 80 L 90 62 C 94 50 86 38 70 38 Z"/>
+    <rect x="50" y="80" width="40" height="8" rx="3"/>
+    <path d="M46 88 L 94 88 L 100 104 L 40 104 Z"/>
+    <rect x="34" y="104" width="72" height="10" rx="4"/>
+  </g>
+</svg>

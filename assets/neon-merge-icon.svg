@@ -1,0 +1,8 @@
+<svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Neon Merge icon">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2f2148"/><stop offset="100%" stop-color="#1c1533"/></linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="140" height="140" rx="28" fill="url(#bg)"/>
+  <g filter="url(#glow)"><rect x="19" y="19" width="46" height="46" rx="9" fill="#17112b" stroke="#6ee7ff" stroke-width="3"/><text x="42" y="51.36" text-anchor="middle" font-size="26" font-family="Arial, Helvetica, sans-serif" font-weight="800" fill="#6ee7ff">2</text></g><g filter="url(#glow)"><rect x="75" y="19" width="46" height="46" rx="9" fill="#17112b" stroke="#4fd1c5" stroke-width="3"/><text x="98" y="51.36" text-anchor="middle" font-size="26" font-family="Arial, Helvetica, sans-serif" font-weight="800" fill="#4fd1c5">4</text></g><g filter="url(#glow)"><rect x="19" y="75" width="46" height="46" rx="9" fill="#17112b" stroke="#5ee08a" stroke-width="3"/><text x="42" y="107.36" text-anchor="middle" font-size="26" font-family="Arial, Helvetica, sans-serif" font-weight="800" fill="#5ee08a">8</text></g><g filter="url(#glow)"><rect x="75" y="75" width="46" height="46" rx="9" fill="#17112b" stroke="#f2b134" stroke-width="3"/><text x="98" y="105.92" text-anchor="middle" font-size="22" font-family="Arial, Helvetica, sans-serif" font-weight="800" fill="#f2b134">16</text></g>
+</svg>
