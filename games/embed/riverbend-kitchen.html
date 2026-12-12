@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="robots" content="noindex" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Riverbend Kitchen</title>
+<style>
+  :root { --ink: #2a2140; --cream: #fff8ec; --panel: rgba(255,248,236,0.97); --line: rgba(42,33,64,0.15); --gold: #f2b134; --coral: #ff6f59; --leaf: #4fbf60; --river: #3aa0d8; --dim: #7a6f8c; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #8fcf6a; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: var(--ink); -webkit-user-select: none; user-select: none; }
+  #app { position: relative; width: 100%; height: 100%; }
+  canvas#c { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  /* hud */
+  #hud { position: absolute; left: 0; right: 0; top: 0; display: flex; gap: 5px; padding: 6px; align-items: center; flex-wrap: wrap; z-index: 3; pointer-events: none; }
+  #hud > * { pointer-events: auto; }
+  .chip { background: var(--panel); border: 2px solid rgba(42,33,64,0.12); border-radius: 12px; padding: 4px 9px; font-weight: 800; font-size: 14px; display: flex; align-items: center; gap: 5px; box-shadow: 0 2px 0 rgba(42,33,64,0.12); }
+  .chip small { font-size: 10.5px; font-weight: 700; color: var(--dim); display: block; line-height: 1; }
+  .spacer { flex: 1; }
+  .rbtn { background: var(--panel); border: 2px solid rgba(42,33,64,0.12); border-radius: 12px; padding: 5px 10px; font-weight: 800; font-size: 14px; box-shadow: 0 2px 0 rgba(42,33,64,0.12); }
+  #goal { position: absolute; left: 8px; top: 50px; z-index: 3; background: var(--panel); border-radius: 12px; padding: 7px 11px; font-size: 12.5px; font-weight: 700; max-width: 250px; box-shadow: 0 2px 0 rgba(42,33,64,0.12); border: 2px solid rgba(42,33,64,0.1); }
+  #goal b { display: block; font-size: 10.5px; color: #c47f12; letter-spacing: 0.06em; }
+  #toasts { position: absolute; left: 50%; top: 92px; transform: translateX(-50%); display: flex; flex-direction: column; gap: 5px; align-items: center; z-index: 6; pointer-events: none; width: min(92%, 420px); }
+  .toast { background: rgba(42,33,64,0.92); color: #fff; border-radius: 12px; padding: 7px 13px; font-size: 13.5px; font-weight: 700; text-align: center; animation: tin 0.25s ease-out; }
+  .toast.good { background: rgba(46,140,70,0.95); } .toast.bad { background: rgba(200,70,50,0.95); }
+  @keyframes tin { from { opacity: 0; transform: translateY(-6px); } }
+  #actions { position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 8px; z-index: 4; align-items: flex-end; }
+  .big { background: var(--gold); border: none; border-radius: 16px; padding: 12px 18px; font-weight: 900; font-size: 16px; box-shadow: 0 4px 0 #b57f16; color: #2a2140; }
+  .big:active { transform: translateY(2px); box-shadow: 0 2px 0 #b57f16; }
+  .big.alt { background: #fff8ec; box-shadow: 0 4px 0 rgba(42,33,64,0.2); }
+  .big:disabled { opacity: 0.5; }
+  /* reel mini-game */
+  #reel { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); z-index: 5; display: none; flex-direction: column; align-items: center; gap: 6px; background: var(--panel); border-radius: 18px; padding: 10px; box-shadow: 0 4px 0 rgba(42,33,64,0.2); touch-action: none; }
+  #reel.show { display: flex; }
+  #reel canvas { display: block; }
+  #reel small { font-weight: 800; font-size: 12px; color: var(--dim); text-align: center; max-width: 120px; }
+  /* overlay panels */
+  .sheet { position: absolute; inset: 0; z-index: 7; display: none; align-items: center; justify-content: center; background: rgba(42,33,64,0.45); padding: 10px; }
+  .sheet.show { display: flex; }
+  .card { background: var(--cream); border-radius: 20px; width: min(100%, 720px); max-height: 100%; overflow-y: auto; padding: 14px; box-shadow: 0 6px 0 rgba(42,33,64,0.25); position: relative; }
+  .card h2 { margin: 0 0 4px; font-size: 22px; } .card .sub { color: var(--dim); font-size: 13px; margin-bottom: 10px; }
+  .close { position: absolute; right: 10px; top: 8px; background: none; border: none; font-size: 22px; color: var(--dim); }
+  .kgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 640px) { .kgrid { grid-template-columns: 1fr; } }
+  .box { background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 10px; }
+  .box h3 { margin: 0 0 6px; font-size: 14px; }
+  .fishrow { display: flex; flex-wrap: wrap; gap: 6px; }
+  .fishbtn { border: 2px solid var(--line); background: #f3f7fb; border-radius: 10px; padding: 5px 8px; font-weight: 800; font-size: 12px; }
+  .fishbtn.on { border-color: var(--river); background: #dff1fb; }
+  #board { width: 100%; height: auto; display: block; border-radius: 12px; touch-action: none; background: #e9c995; }
+  .hint { font-size: 12px; color: var(--dim); margin-top: 6px; min-height: 16px; font-weight: 700; }
+  .cookbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .cookbtn { border: 2px solid var(--line); background: #fff4e0; border-radius: 12px; padding: 8px; font-weight: 800; font-size: 13px; text-align: left; }
+  .cookbtn small { display: block; font-weight: 600; color: var(--dim); font-size: 11px; }
+  .cookbtn:disabled { opacity: 0.45; }
+  #gauge { width: 100%; height: 54px; display: block; margin-top: 8px; }
+  .stock { display: flex; flex-wrap: wrap; gap: 4px; font-size: 13px; font-weight: 800; }
+  .stock span { background: #fff4e0; border: 2px solid var(--line); border-radius: 9px; padding: 3px 7px; }
+  .shop { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 640px) { .shop { grid-template-columns: 1fr; } }
+  .item { border: 2px solid var(--line); background: #fff; border-radius: 14px; padding: 9px 10px; text-align: left; display: grid; grid-template-columns: 34px 1fr auto; gap: 2px 8px; align-items: center; }
+  .item .ic { font-size: 24px; grid-row: span 2; }
+  .item b { font-size: 14px; } .item .d { font-size: 11.5px; color: var(--dim); grid-column: 2; }
+  .item .price { grid-row: span 2; font-weight: 900; color: #b57f16; font-size: 14px; }
+  .item.restore { border-color: rgba(242,177,52,0.8); background: #fff8e6; }
+  .item:disabled { opacity: 0.5; }
+  .sumrow { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 12px; }
+  .sum { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 6px 12px; text-align: center; min-width: 80px; } .sum b { display: block; font-size: 20px; } .sum span { font-size: 11px; color: var(--dim); font-weight: 700; }
+  .title-screen { position: absolute; inset: 0; z-index: 10; display: none; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; padding: 18px; background: linear-gradient(180deg, rgba(143,207,106,0.25), rgba(42,33,64,0.65)); overflow-y: auto; }
+  .title-screen.show { display: flex; }
+  .title-screen > :first-child { margin-top: auto; } .title-screen > :last-child { margin-bottom: auto; }
+  .logo { font-size: 2.4rem; font-weight: 900; margin: 0; color: #fff8ec; letter-spacing: 1px; text-shadow: 0 3px 0 #2a6f9e, 0 6px 0 rgba(42,33,64,0.35); line-height: 1.05; }
+  .tag { color: #fff; font-weight: 800; margin: 8px 0 14px; text-shadow: 0 2px 0 rgba(42,33,64,0.4); max-width: 420px; }
+  .howto { background: var(--panel); border-radius: 14px; padding: 10px 14px; font-size: 13px; line-height: 1.55; max-width: 430px; margin-top: 12px; text-align: left; }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="c"></canvas>
+  <div id="hud">
+    <div class="chip" title="Coins">💰 <span id="coins">0</span></div>
+    <div class="chip" title="Fish in your basket">🧺 <span id="basket">0/6</span></div>
+    <div class="chip" title="Dishes ready on the counter">🍢 <span id="dishes">0</span></div>
+    <div class="spacer"></div>
+    <div class="chip"><span><span id="clock">Day 1 · 08:00</span><small id="phase">Fishing time</small></span></div>
+    <button class="rbtn" id="sound-btn" aria-label="Toggle sound">🔊</button>
+  </div>
+  <div id="goal"></div>
+  <div id="toasts" aria-live="polite"></div>
+  <div id="actions">
+    <button class="big alt" id="kitchen-btn">🍳 Kitchen</button>
+  </div>
+  <div id="reel"><small id="reel-tip">Hold to lift the green zone. Keep the fish inside it!</small><canvas id="reelc" width="90" height="300"></canvas><button class="big" id="reel-btn">Hold to reel</button></div>
+
+  <div class="sheet" id="kitchen"><div class="card">
+    <button class="close" data-close="kitchen" aria-label="Close">✕</button>
+    <h2>🍳 Bea's Kitchen</h2>
+    <div class="sub" id="k-sub"></div>
+    <div class="kgrid">
+      <div class="box"><h3>1 · Slice your catch</h3><div class="fishrow" id="k-fish"></div><canvas id="board" width="360" height="220"></canvas><div class="hint" id="k-hint"></div></div>
+      <div class="box"><h3>2 · Cook dishes</h3><div class="stock" id="k-fillets"></div><div class="cookbtns" id="k-cook" style="margin-top:8px"></div><canvas id="gauge" width="360" height="54"></canvas><div class="hint" id="g-hint">Tap a dish to start cooking.</div><h3 style="margin-top:10px">On the counter</h3><div class="stock" id="k-stock"></div></div>
+    </div>
+  </div></div>
+
+  <div class="sheet" id="night"><div class="card">
+    <h2 id="n-title">🌙 End of day 1</h2>
+    <div class="sub" id="n-sub"></div>
+    <div class="sumrow" id="n-sum"></div>
+    <h3 style="margin:4px 0 6px">Fix up the shack</h3><div class="shop" id="n-restore"></div>
+    <h3 style="margin:12px 0 6px">Upgrades</h3><div class="shop" id="n-shop"></div>
+    <div style="text-align:center;margin-top:14px"><button class="big" id="sleep-btn">😴 Sleep until morning</button></div>
+  </div></div>
+
+  <div class="title-screen show" id="start">
+    <h1 class="logo">RIVERBEND<br>KITCHEN</h1>
+    <div class="tag">Fish the river, slice your catch, and cook for the hungry villagers. Bring the old riverside shack back to life!</div>
+    <button class="big" id="continue-btn" style="display:none">Continue</button>
+    <button class="big" id="new-btn" style="margin-top:6px">New game</button>
+    <div class="howto"><b>Chapter 1 · The Old Riverside Shack</b><br>
+      🎣 Tap a <b>ripple</b> in the river to fish there. Tap when the bobber dips, then hold to reel.<br>
+      🔪 In the <b>kitchen</b>, drag along the dotted lines to slice, then cook with good timing.<br>
+      🛎️ From 4 pm, villagers queue at your counter. Tap them to serve.<br>
+      🛠️ Spend your coins to fix the shack and open Riverbend Kitchen!</div>
+  </div>
+  <div class="title-screen" id="done">
+    <h1 class="logo">CHAPTER 1<br>COMPLETE!</h1>
+    <div class="tag" id="done-sub">Riverbend Kitchen is open for business. The whole village came to the grand opening!</div>
+    <div class="sumrow" id="done-sum" style="justify-content:center"></div>
+    <div class="tag" style="font-size:14px">Coming in chapter 2: the old bridge is getting fixed. What's waiting across the river?</div>
+    <button class="big" id="done-btn">Keep cooking</button>
+  </div>
+</div>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const STORE = 'riverbend_v1';
+
+  // ---------- data ----------
+  const FISH = {
+    minnow:  { name: 'Minnow', fillets: 1, mult: 0.7, cuts: 1, speed: 0.55, jump: 0.25, len: 0.55, col: '#9fb8c8', belly: '#dfe9ef', weight: 40 },
+    perch:   { name: 'Perch', fillets: 2, mult: 1.0, cuts: 2, speed: 0.8, jump: 0.35, len: 0.75, col: '#8fbf5a', belly: '#f2e7a0', weight: 30, stripes: true },
+    trout:   { name: 'Trout', fillets: 2, mult: 1.3, cuts: 2, speed: 1.05, jump: 0.45, len: 0.85, col: '#8a9fb4', belly: '#f6c7c7', weight: 18, spots: true },
+    catfish: { name: 'Catfish', fillets: 3, mult: 1.5, cuts: 3, speed: 1.25, jump: 0.55, len: 0.95, col: '#6d6a60', belly: '#cfc7b0', weight: 10, whiskers: true },
+    golden:  { name: 'Golden Carp', fillets: 3, mult: 3.0, cuts: 3, speed: 1.45, jump: 0.7, len: 0.9, col: '#f2b134', belly: '#ffe08a', weight: 2, shiny: true },
+  };
+  const DISHES = {
+    skewer: { name: 'Grilled skewer', icon: '🍢', fillets: 1, base: 10, verb: 'Flip!' },
+    soup:   { name: 'River soup', icon: '🍲', fillets: 2, base: 22, verb: 'Stir!', needs: 1 },
+  };
+  const UPG = {
+    rod:    { name: 'Fishing rod', icon: '🎣', costs: [60, 150, 300], desc: ['A wider catch zone', 'Even wider, and rare fish bite more', 'The best rod on the river'] },
+    basket: { name: 'Bigger basket', icon: '🧺', costs: [50, 120, 250], desc: ['Carry 8 fish', 'Carry 10 fish', 'Carry 12 fish'] },
+    knife:  { name: 'Sharp knife', icon: '🔪', costs: [40, 110], desc: ['Cleaner cuts, easier stars', 'Slices like butter'] },
+    grill:  { name: 'Better stove', icon: '🔥', costs: [50, 130], desc: ['A wider perfect zone', 'Even wider perfect zone'] },
+  };
+  const RESTORE = [
+    { name: 'Fix the roof', icon: '🏠', cost: 100, desc: 'Patch the holes and add a stove: unlocks River soup, and more customers come.' },
+    { name: 'Build a counter', icon: '🪵', cost: 220, desc: 'A proper serving counter with room for more customers in the queue.' },
+    { name: 'Hang the sign', icon: '🪧', cost: 380, desc: 'Paint the sign, string the lanterns and hold the grand opening!' },
+  ];
+  const ANIMALS = [
+    { kind: 'rabbit', name: 'Rabbit', col: '#e9e2da', ear: 'long' },
+    { kind: 'hedgehog', name: 'Hedgehog', col: '#a9805a', ear: 'spiky' },
+    { kind: 'duck', name: 'Duck', col: '#f7f3e8', ear: 'beak' },
+    { kind: 'frog', name: 'Frog', col: '#7cc46b', ear: 'frog' },
+    { kind: 'mole', name: 'Mole', col: '#6d5c6f', ear: 'none' },
+    { kind: 'owl', name: 'Owl', col: '#b08a63', ear: 'tufts' },
+  ];
+
+  // ---------- saved progress ----------
+  let G = null;
+  function fresh() { return { v: 1, day: 1, coins: 0, upg: { rod: 0, basket: 0, knife: 0, grill: 0 }, restore: 0, basket: [], fillets: [], stock: [], stats: { caught: 0, served: 0, earned: 0, perfect: 0, golden: 0 }, firsts: {}, done: false }; }
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) {}
+  if (saved && saved.v === 1) $('continue-btn').style.display = '';
+  function save() { if (!G) return; try { localStorage.setItem(STORE, JSON.stringify(G)); } catch (e) {} }
+  const basketMax = () => 6 + G.upg.basket * 2;
+
+  // ---------- audio ----------
+  let ac = null, soundOn = true, mus = null;
+  try { soundOn = localStorage.getItem('riverbend_sound') !== 'off'; } catch (e) {}
+  function audio() { if (!soundOn) return null; try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { ac = null; } return ac; }
+  function tone(f, dur, type, vol, delay, f2) {
+    const a = audio(); if (!a) return;
+    const t = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.05, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + 0.03);
+  }
+  function noise(dur, vol, freq, type, delay) {
+    const a = audio(); if (!a) return;
+    const len = Math.floor(a.sampleRate * dur), b = a.createBuffer(1, len, a.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    f.type = type || 'bandpass'; f.frequency.value = freq || 1000; g.gain.value = vol || 0.06; s.buffer = b; s.connect(f); f.connect(g); g.connect(a.destination); s.start(a.currentTime + (delay || 0));
+  }
+  const sfx = {
+    cast: () => { noise(0.25, 0.05, 2500, 'highpass'); tone(700, 0.25, 'sine', 0.03, 0, 300); },
+    plop: () => { tone(500, 0.12, 'sine', 0.07, 0, 180); noise(0.12, 0.04, 900); },
+    bite: () => { tone(1200, 0.08, 'triangle', 0.06); tone(1500, 0.1, 'triangle', 0.06, 0.09); },
+    catch: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'triangle', 0.05, i * 0.08)),
+    lost: () => tone(400, 0.35, 'triangle', 0.05, 0, 200),
+    slice: () => { noise(0.12, 0.08, 4000, 'highpass'); tone(1800, 0.06, 'sine', 0.02); },
+    sizzle: () => noise(0.5, 0.05, 3000, 'highpass'),
+    ding: () => { tone(1320, 0.35, 'sine', 0.05); tone(1980, 0.25, 'sine', 0.025, 0.02); },
+    coin: () => { tone(988, 0.08, 'square', 0.03); tone(1319, 0.18, 'square', 0.03, 0.07); },
+    bell: () => { tone(880, 0.6, 'sine', 0.05); tone(1320, 0.5, 'sine', 0.025, 0.02); },
+    sad: () => tone(330, 0.4, 'triangle', 0.04, 0, 220),
+    click: () => tone(900, 0.04, 'triangle', 0.025),
+    fanfare: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.3, 'triangle', 0.05, i * 0.12)),
+  };
+  // a gentle plucked loop with a soft river hush underneath
+  const MEL = [67, 0, 71, 74, 72, 0, 71, 67, 69, 0, 72, 76, 74, 0, 72, 69, 67, 0, 71, 74, 76, 74, 72, 71, 69, 0, 67, 64, 67, 0, 0, 0];
+  const BASS = [43, 43, 40, 40, 45, 45, 38, 38];
+  const STEP = 60 / 96 / 2;
+  function musicStart() {
+    if (!audio() || mus) return;
+    const out = ac.createGain(); out.gain.value = 0.0001; out.connect(ac.destination); out.gain.setTargetAtTime(1, ac.currentTime, 0.8);
+    const len = ac.sampleRate * 3, b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0); let l = 0; for (let i = 0; i < len; i++) { l = l * 0.98 + (Math.random() * 2 - 1) * 0.02; d[i] = l * 5; }
+    const river = ac.createBufferSource(); river.buffer = b; river.loop = true; const rf = ac.createBiquadFilter(); rf.type = 'lowpass'; rf.frequency.value = 900; const rg = ac.createGain(); rg.gain.value = 0.02; river.connect(rf); rf.connect(rg); rg.connect(out); river.start();
+    mus = { out, river, step: 0, next: ac.currentTime + 0.1 };
+    mus.timer = setInterval(() => {
+      if (!mus) return;
+      while (mus.next < ac.currentTime + 0.25) {
+        const i = mus.step % 32, t = mus.next;
+        if (MEL[i]) pluck(MEL[i], t, 0.032);
+        if (i % 4 === 0) pluck(BASS[Math.floor(i / 4)], t, 0.05, true);
+        mus.step++; mus.next += STEP;
+      }
+    }, 80);
+  }
+  function pluck(m, t, vol, low) {
+    const o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter();
+    o.type = low ? 'triangle' : 'sawtooth'; o.frequency.value = 440 * Math.pow(2, (m - 69) / 12);
+    f.type = 'lowpass'; f.frequency.setValueAtTime(low ? 600 : 2400, t); f.frequency.exponentialRampToValueAtTime(400, t + 0.3);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + (low ? 0.6 : 0.45));
+    o.connect(f); f.connect(g); g.connect(mus.out); o.start(t); o.stop(t + 0.7);
+  }
+  function musicStop() { if (!mus) return; const m = mus; mus = null; clearInterval(m.timer); try { m.out.gain.setTargetAtTime(0.0001, ac.currentTime, 0.3); setTimeout(() => { m.river.stop(); m.out.disconnect(); }, 1200); } catch (e) {} }
+  function paintSound() { $('sound-btn').textContent = soundOn ? '🔊' : '🔇'; }
+  $('sound-btn').addEventListener('click', () => { soundOn = !soundOn; paintSound(); try { localStorage.setItem('riverbend_sound', soundOn ? 'on' : 'off'); } catch (e) {} if (soundOn && G) musicStart(); else musicStop(); });
+  paintSound();
+  document.addEventListener('visibilitychange', () => { if (document.hidden) musicStop(); else if (G && soundOn && !$('start').classList.contains('show')) musicStart(); });
+
+  // ---------- the map ----------
+  const TS = 32, MW = 40, MH = 28;
+  const riverX = (y) => 26 + 2.6 * Math.sin(y * 0.21) + 1.2 * Math.sin(y * 0.53 + 1.3);
+  const RIVER_HALF = 2.6;
+  const SHACK = { x: 8, y: 10, w: 6, h: 4 };            // tiles
+  const COUNTER = { x: 15.2, y: 14.3 };                  // where Bea stands to serve
+  const DOOR = { x: 11, y: 14.6 };
+  const DOCK_Y = 15.5;
+  const dockStart = () => Math.floor(riverX(DOCK_Y) - RIVER_HALF) - 1;
+  function isWater(x, y) { return Math.abs(x - riverX(y)) < RIVER_HALF; }
+  function onDock(x, y) { return y > DOCK_Y - 0.55 && y < DOCK_Y + 0.55 && x >= dockStart() && x <= riverX(DOCK_Y) - 0.3; }
+  function walkable(x, y) {
+    if (x < 0.5 || y < 0.5 || x > MW - 0.5 || y > MH - 0.5) return false;
+    if (onDock(x, y)) return true;
+    if (isWater(x, y)) return false;
+    if (x > riverX(y)) return false; // the far bank is for chapter 2
+    if (x > SHACK.x - 0.1 && x < SHACK.x + SHACK.w + 0.1 && y > SHACK.y - 0.1 && y < SHACK.y + SHACK.h - 0.15) return false;
+    return true;
+  }
+  // scenery, placed once with a fixed pattern so the river looks the same for everyone
+  function hash(i) { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
+  const TREES = [], FLOWERS = [], ROCKS = [], REEDS = [];
+  for (let i = 0; i < 260; i++) {
+    const x = hash(i) * MW, y = hash(i + 500) * MH, rx = riverX(y);
+    const nearPath = Math.abs(y - 15) < 1.6 && x < rx - RIVER_HALF;
+    const nearShack = x > SHACK.x - 2 && x < SHACK.x + SHACK.w + 4 && y > SHACK.y - 2 && y < SHACK.y + SHACK.h + 3;
+    if (x > rx + RIVER_HALF + 0.8) { if (hash(i + 900) < 0.75) TREES.push({ x, y, r: 0.8 + hash(i + 77) * 0.6, far: true }); }
+    else if (x < rx - RIVER_HALF - 1.2 && !nearPath && !nearShack && hash(i + 300) < 0.25 && (x < 6 || y < 8 || y > 20)) TREES.push({ x, y, r: 0.7 + hash(i + 77) * 0.5 });
+    else if (x < rx - RIVER_HALF - 0.5 && !nearPath && !nearShack && hash(i + 600) < 0.5) FLOWERS.push({ x, y, c: ['#ff8fa3', '#fff27a', '#ffffff', '#b59cff'][Math.floor(hash(i + 44) * 4)] });
+  }
+  for (let y = 0.5; y < MH; y += 0.9) { const rx = riverX(y); if (Math.abs(y - DOCK_Y) > 1.2 && hash(y * 7) < 0.55) REEDS.push({ x: rx - RIVER_HALF - 0.1 + hash(y * 3) * 0.3, y }); if (hash(y * 11) < 0.5) REEDS.push({ x: rx + RIVER_HALF + 0.1 - hash(y * 5) * 0.3, y }); if (hash(y * 13) < 0.12) ROCKS.push({ x: rx + (hash(y * 17) - 0.5) * 2.4, y, r: 0.25 + hash(y * 19) * 0.2 }); }
+
+  // ---------- canvas and camera ----------
+  const cv = $('c'), ctx = cv.getContext('2d');
+  let CW = 0, CH = 0, DPR = 1, Z = 1;
+  const cam = { x: 14 * TS, y: 15 * TS };
+  function resize() {
+    DPR = Math.min(2, window.devicePixelRatio || 1); CW = cv.clientWidth; CH = cv.clientHeight;
+    cv.width = Math.round(CW * DPR); cv.height = Math.round(CH * DPR);
+    Z = Math.max(0.7, Math.min(1.8, Math.min(CW / (CW > CH ? 24 : 11), CH / (CW > CH ? 15 : 17)) / TS));
+  }
+  window.addEventListener('resize', resize); resize();
+  const toWorld = (sx, sy) => [(sx - CW / 2) / Z + cam.x, (sy - CH / 2) / Z + cam.y];
+  const toScreen = (wx, wy) => [(wx - cam.x) * Z + CW / 2, (wy - cam.y) * Z + CH / 2];
+
+  // ---------- the day ----------
+  // 08:00 to 20:00; one game hour lasts 15 seconds. The market opens at 4 pm.
+  const HOUR = 15, MARKET = 16, CLOSE = 20;
+  let T = 8, paused = true;
+  const bea = { x: 14, y: 15.3, tx: 14, ty: 15.3, dir: 1, state: 'idle', act: null, walkT: 0 };
+  let spots = [], customers = [], floats = [], spotTimer = 0, custTimer = 0, dayLog = null, fishing = null;
+  function startDay() {
+    T = 8; paused = false; spots = []; customers = []; floats = []; spotTimer = 0; custTimer = 2; fishing = null;
+    bea.x = 14; bea.y = 15.3; bea.tx = bea.x; bea.ty = bea.y; bea.state = 'idle'; bea.act = null;
+    dayLog = { earned: 0, served: 0, missed: 0, caught: 0 };
+    for (let i = 0; i < 3; i++) addSpot();
+    toast(G.day === 1 ? '☀️ Good morning! Tap a ripple in the river to start fishing.' : `☀️ Day ${G.day}. The fish are biting!`, '', 4500);
+    paintHUD();
+  }
+  function addSpot() {
+    for (let tries = 0; tries < 40; tries++) {
+      const y = 2 + Math.random() * (MH - 4), rx = riverX(y);
+      const x = rx - RIVER_HALF + 0.7 + Math.random() * 1.0;
+      if (Math.abs(y - 4) < 1.5) continue; // not under the broken bridge
+      if (spots.some((s) => Math.hypot(s.x - x, s.y - y) < 3)) continue;
+      // where Bea will stand: the nearest dry spot on our bank, or the dock
+      let stand = null;
+      if (Math.abs(y - DOCK_Y) < 1.2) stand = { x: riverX(DOCK_Y) - 0.6, y: DOCK_Y };
+      else { const bx = rx - RIVER_HALF - 0.45; if (walkable(bx, y)) stand = { x: bx, y }; }
+      if (!stand) continue;
+      spots.push({ x, y, stand, life: 35 + Math.random() * 20, t: 0 });
+      return;
+    }
+  }
+  function pickFish() {
+    const rod = G.upg.rod, pool = Object.entries(FISH).map(([k, f]) => [k, f.weight * (k === 'golden' ? 1 + rod * 1.2 : k === 'catfish' || k === 'trout' ? 1 + rod * 0.25 : 1)]);
+    let r = Math.random() * pool.reduce((n, [, w]) => n + w, 0);
+    for (const [k, w] of pool) { r -= w; if (r <= 0) return k; } return 'minnow';
+  }
+
+  // ---------- input on the map ----------
+  let pDown = null;
+  cv.addEventListener('pointerdown', (e) => { audio(); if (soundOn) musicStart(); pDown = { x: e.clientX, y: e.clientY }; });
+  cv.addEventListener('pointerup', (e) => {
+    if (!pDown || !G || paused) return;
+    const rect = cv.getBoundingClientRect(), sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+    if (Math.hypot(e.clientX - pDown.x, e.clientY - pDown.y) > 12) { pDown = null; return; }
+    pDown = null;
+    const [wx, wy] = toWorld(sx, sy), x = wx / TS, y = wy / TS;
+    if (fishing && fishing.phase === 'bite') { hook(); return; }
+    if (fishing && (fishing.phase === 'wait' || fishing.phase === 'cast')) { toast('Wait for the bobber to dip…', '', 1400); return; }
+    if (fishing) return;
+    // a customer?
+    const c = customers.find((c) => c.state === 'queue' && Math.hypot(c.x - x, c.y - (y + 0.3)) < 0.8);
+    if (c) { goServe(c); return; }
+    // a ripple?
+    const s = spots.find((s) => Math.hypot(s.x - x, s.y - y) < 1.3);
+    if (s) { goFish(s); return; }
+    // the shack?
+    if (x > SHACK.x - 0.3 && x < SHACK.x + SHACK.w + 0.3 && y > SHACK.y - 1.5 && y < SHACK.y + SHACK.h + 0.6) { goKitchen(); return; }
+    walkTo(x, y);
+  });
+  const keys = {};
+  window.addEventListener('keydown', (e) => {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) { keys[e.code] = true; if (!fishing) { bea.act = null; } e.preventDefault(); }
+    if (e.code === 'Space') { e.preventDefault(); if (fishing && fishing.phase === 'bite') hook(); else if (fishing && fishing.phase === 'reel') reelHold = true; }
+  });
+  window.addEventListener('keyup', (e) => { keys[e.code] = false; if (e.code === 'Space') reelHold = false; });
+  function walkTo(x, y, act) {
+    // never walk into the river: stop at the last dry step on the way
+    const sx = bea.x, sy = bea.y, d = Math.hypot(x - sx, y - sy), n = Math.ceil(d / 0.1);
+    let lx = sx, ly = sy;
+    for (let i = 1; i <= n; i++) { const px = sx + (x - sx) * i / n, py = sy + (y - sy) * i / n; if (!walkable(px, py)) break; lx = px; ly = py; }
+    bea.tx = lx; bea.ty = ly; bea.act = act || null; bea.state = 'walk';
+    if (Math.hypot(lx - x, ly - y) > 0.3 && !act) { /* reached as close as we can */ }
+  }
+  function goFish(s) {
+    if (G.basket.length >= basketMax()) { toast('🧺 Your basket is full. Head to the kitchen to slice your catch!', 'bad', 3000); sfx.sad(); return; }
+    walkTo(s.stand.x, s.stand.y, { type: 'fish', spot: s });
+  }
+  function goKitchen() { walkTo(DOOR.x, DOOR.y, { type: 'kitchen' }); }
+  function goServe(c) {
+    if (Math.hypot(bea.x - COUNTER.x, bea.y - COUNTER.y) < 1.6) serve(c);
+    else walkTo(COUNTER.x, COUNTER.y, { type: 'serve', c });
+  }
+  $('kitchen-btn').addEventListener('click', () => { sfx.click(); if (fishing) { toast('Finish fishing first!', '', 1500); return; } goKitchen(); });
+
+  // ---------- fishing ----------
+  let reelHold = false;
+  function startFishing(s) {
+    fishing = { spot: s, phase: 'cast', t: 0, fish: pickFish() };
+    bea.dir = s.x > bea.x ? 1 : -1;
+    sfx.cast(); s.life = Math.max(s.life, 12);
+  }
+  function hook() {
+    if (!fishing || fishing.phase !== 'bite') return;
+    const f = FISH[fishing.fish];
+    fishing.phase = 'reel'; fishing.fy = 0.5; fishing.ftarget = 0.5; fishing.zone = 0.5; fishing.zv = 0; fishing.meter = 0.3; fishing.t = 0; fishing.f = f;
+    fishing.zoneSize = 0.24 + G.upg.rod * 0.05 - (fishing.fish === 'golden' ? 0.03 : 0);
+    $('reel').classList.add('show'); $('reel-tip').textContent = 'Hold to lift the green zone. Keep the fish inside it!';
+    sfx.plop();
+  }
+  function updateFishing(dt) {
+    const fz = fishing; if (!fz) return;
+    fz.t += dt;
+    if (fz.phase === 'cast' && fz.t > 0.5) { fz.phase = 'wait'; fz.t = 0; fz.wait = 1.2 + Math.random() * 2.6; sfx.plop(); }
+    else if (fz.phase === 'wait' && fz.t > fz.wait) { fz.phase = 'bite'; fz.t = 0; sfx.bite(); if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {} }
+    else if (fz.phase === 'bite' && fz.t > 0.95) { endFishing(false, 'Too slow! It got away.'); }
+    else if (fz.phase === 'reel') {
+      const f = fz.f;
+      // the fish darts to new places in the bar
+      if (Math.random() < dt * (1.2 + f.jump * 2)) fz.ftarget = Math.max(0.05, Math.min(0.95, fz.fy + (Math.random() - 0.5) * (0.4 + f.jump)));
+      fz.fy += (fz.ftarget - fz.fy) * Math.min(1, dt * (1.5 + f.speed * 3));
+      // holding lifts the zone, letting go lets it sink
+      fz.zv += (reelHold ? 2.6 : -2.2) * dt; fz.zv *= 1 - Math.min(1, dt * 1.6);
+      fz.zone += fz.zv * dt;
+      const h = fz.zoneSize / 2;
+      if (fz.zone < h) { fz.zone = h; fz.zv = Math.max(0, fz.zv) * 0.3; } if (fz.zone > 1 - h) { fz.zone = 1 - h; fz.zv = Math.min(0, fz.zv) * 0.3; }
+      const inside = Math.abs(fz.fy - fz.zone) < h;
+      fz.meter += (inside ? 0.38 : -0.26 - f.speed * 0.06) * dt;
+      if (fz.meter >= 1) endFishing(true);
+      else if (fz.meter <= 0) endFishing(false, 'The line went slack. It got away!');
+      drawReel();
+    }
+  }
+  function endFishing(won, msg) {
+    const fz = fishing; fishing = null; reelHold = false;
+    $('reel').classList.remove('show');
+    const s = fz.spot; spots = spots.filter((x) => x !== s);
+    if (won) {
+      G.basket.push(fz.fish); G.stats.caught++; dayLog.caught++;
+      if (fz.fish === 'golden') G.stats.golden++;
+      const f = FISH[fz.fish];
+      toast(`🎣 You caught a ${f.name}!${fz.fish === 'golden' ? ' ✨ A rare one!' : ''}`, 'good', 2600);
+      floats.push({ x: bea.x, y: bea.y - 1, text: '+' + f.name, t: 1.4, col: '#2e8c46' });
+      sfx.catch(); G.firsts.catch = true;
+      if (G.basket.length >= basketMax()) toast('🧺 Basket full! Time to head to the kitchen.', '', 3000);
+    } else { toast('💨 ' + msg, 'bad', 2200); sfx.lost(); }
+    save(); paintHUD();
+  }
+  function drawReel() {
+    const c = $('reelc').getContext('2d'), W = 90, H = 300, fz = fishing; if (!fz) return;
+    c.clearRect(0, 0, W, H);
+    c.fillStyle = '#cfe9f7'; roundRect(c, 10, 6, 36, H - 12, 12); c.fill();
+    const top = 12, bh = H - 24, y = (v) => top + (1 - v) * bh;
+    c.fillStyle = 'rgba(79,191,96,0.75)'; roundRect(c, 12, y(fz.zone + fz.zoneSize / 2), 32, fz.zoneSize * bh, 8); c.fill();
+    // fish
+    const fy = y(fz.fy);
+    c.save(); c.translate(28, fy); const rs = 15 / (24 * FISH[fz.fish].len); c.scale(rs, rs); drawFish(c, fz.fish, 0, 0, 1, Math.sin(performance.now() / 90) * 0.3); c.restore();
+    // progress
+    c.fillStyle = '#e9e2da'; roundRect(c, 56, 6, 20, H - 12, 8); c.fill();
+    const m = Math.max(0, Math.min(1, fz.meter));
+    c.fillStyle = m > 0.66 ? '#4fbf60' : m > 0.33 ? '#f2b134' : '#ff6f59'; roundRect(c, 58, 8 + (H - 16) * (1 - m), 16, (H - 16) * m, 6); c.fill();
+  }
+  const reelBtn = $('reel-btn');
+  ['pointerdown'].forEach((ev) => reelBtn.addEventListener(ev, (e) => { e.preventDefault(); reelHold = true; }));
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => reelBtn.addEventListener(ev, () => { reelHold = false; }));
+  $('reel').addEventListener('pointerdown', (e) => { if (e.target !== reelBtn) reelHold = true; });
+  $('reel').addEventListener('pointerup', () => { reelHold = false; });
+
+  // ---------- kitchen: slicing and cooking ----------
+  let kFish = -1, cut = null, slicing = null, cooking = null;
+  function openKitchen() {
+    if (T < MARKET) paused = true; // the clock waits while you prep in the morning
+    $('kitchen').classList.add('show'); sfx.click();
+    kFish = G.basket.length ? 0 : -1; startSlicing(); renderKitchen();
+  }
+  function closeKitchen() { $('kitchen').classList.remove('show'); cooking = null; paused = false; save(); }
+  document.querySelectorAll('[data-close="kitchen"]').forEach((b) => b.addEventListener('click', closeKitchen));
+  function renderKitchen() {
+    $('k-sub').textContent = T < MARKET ? 'The clock waits while you prep in the morning. Once the market opens at 4 pm, cooking takes time!' : 'The market is open, so be quick! Customers are waiting.';
+    $('k-fish').innerHTML = G.basket.length ? G.basket.map((k, i) => `<button class="fishbtn ${i === kFish ? 'on' : ''}" data-i="${i}">${FISH[k].name}</button>`).join('') : '<span class="hint">Your basket is empty. Go fishing first!</span>';
+    const fl = G.fillets.length;
+    $('k-fillets').innerHTML = `<span>🐟 ${fl} fillet${fl === 1 ? '' : 's'} ready</span>`;
+    $('k-cook').innerHTML = Object.entries(DISHES).map(([k, d]) => {
+      const locked = d.needs && G.restore < d.needs, ok = !locked && fl >= d.fillets && !cooking && G.stock.length < 10;
+      return `<button class="cookbtn" data-d="${k}" ${ok ? '' : 'disabled'}>${d.icon} ${d.name}<small>${locked ? '🔒 Fix the roof to unlock' : d.fillets + ' fillet' + (d.fillets > 1 ? 's' : '') + ' · sells for about ' + d.base + '💰'}</small></button>`;
+    }).join('');
+    const counts = {}; G.stock.forEach((s) => { counts[s.dish] = (counts[s.dish] || 0) + 1; });
+    $('k-stock').innerHTML = Object.keys(counts).length ? Object.entries(counts).map(([k, n]) => `<span>${DISHES[k].icon} ${n} × ${DISHES[k].name}</span>`).join('') : '<span>Nothing yet</span>';
+  }
+  $('k-fish').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (!b) return; kFish = +b.dataset.i; startSlicing(); renderKitchen(); sfx.click(); });
+  $('k-cook').addEventListener('click', (e) => { const b = e.target.closest('[data-d]'); if (!b || b.disabled) return; startCooking(b.dataset.d); });
+
+  // slicing board
+  const board = $('board'), bctx = board.getContext('2d');
+  function startSlicing() {
+    if (kFish < 0 || kFish >= G.basket.length) { slicing = null; drawBoard(); $('k-hint').textContent = G.basket.length ? 'Pick a fish to slice.' : ''; return; }
+    const k = G.basket[kFish], f = FISH[k];
+    // cut lines across the fish, each slightly tilted
+    const lines = [];
+    for (let i = 0; i < f.cuts; i++) { const x = 120 + (i + 1) * (170 / (f.cuts + 1)); const tilt = (Math.random() - 0.5) * 30; lines.push({ x1: x - tilt, y1: 40, x2: x + tilt, y2: 180, done: false, acc: 0 }); }
+    slicing = { k, lines, drag: null, parts: 0 };
+    $('k-hint').textContent = `Drag along each dotted line to slice the ${f.name}.`;
+    drawBoard();
+  }
+  function boardPos(e) { const r = board.getBoundingClientRect(); return [(e.clientX - r.left) * 360 / r.width, (e.clientY - r.top) * 220 / r.height]; }
+  board.addEventListener('pointerdown', (e) => { if (!slicing) return; board.setPointerCapture(e.pointerId); const [x, y] = boardPos(e); slicing.drag = { pts: [[x, y]] }; });
+  board.addEventListener('pointermove', (e) => { if (!slicing || !slicing.drag) return; const [x, y] = boardPos(e); slicing.drag.pts.push([x, y]); drawBoard(); });
+  board.addEventListener('pointerup', (e) => { if (!slicing || !slicing.drag) return; const d = slicing.drag; slicing.drag = null; judgeCut(d.pts); drawBoard(); });
+  function distToLine(px, py, L) { const dx = L.x2 - L.x1, dy = L.y2 - L.y1, t = Math.max(0, Math.min(1, ((px - L.x1) * dx + (py - L.y1) * dy) / (dx * dx + dy * dy))); return Math.hypot(px - (L.x1 + t * dx), py - (L.y1 + t * dy)); }
+  function judgeCut(pts) {
+    if (pts.length < 2) return;
+    const ys = pts.map((p) => p[1]); if (Math.max(...ys) - Math.min(...ys) < 70) { $('k-hint').textContent = 'Drag all the way across the fish, from top to bottom.'; return; }
+    // which line was this cut meant for?
+    let best = null, bd = 1e9;
+    for (const L of slicing.lines) { if (L.done) continue; const avg = pts.reduce((n, p) => n + distToLine(p[0], p[1], L), 0) / pts.length; if (avg < bd) { bd = avg; best = L; } }
+    if (!best) return;
+    const tol = 14 + G.upg.knife * 6;
+    if (bd > tol * 2.6) { $('k-hint').textContent = 'Too far from the line. Try again, follow the dots!'; sfx.sad(); return; }
+    best.done = true; best.acc = Math.max(0, 1 - bd / (tol * 2.6));
+    sfx.slice();
+    const word = best.acc > 0.75 ? 'Perfect cut!' : best.acc > 0.45 ? 'Nice cut!' : 'A bit wobbly…';
+    $('k-hint').textContent = word;
+    if (slicing.lines.every((L) => L.done)) finishSlice();
+  }
+  function finishSlice() {
+    const f = FISH[slicing.k], acc = slicing.lines.reduce((n, L) => n + L.acc, 0) / slicing.lines.length;
+    const stars = acc > 0.72 ? 3 : acc > 0.42 ? 2 : 1;
+    for (let i = 0; i < f.fillets; i++) G.fillets.push({ k: slicing.k, q: stars });
+    G.basket.splice(kFish, 1); G.firsts.slice = true;
+    $('k-hint').textContent = `${'⭐'.repeat(stars)} ${f.fillets} fillet${f.fillets > 1 ? 's' : ''} from your ${f.name}!`;
+    sfx.ding(); save();
+    const k = slicing.k; slicing = { k, lines: slicing.lines, done: true, parts: 1 };
+    setTimeout(() => { kFish = G.basket.length ? 0 : -1; startSlicing(); renderKitchen(); }, 900);
+    renderKitchen(); paintHUD();
+  }
+  function drawBoard() {
+    const c = bctx; c.clearRect(0, 0, 360, 220);
+    // wooden board
+    c.fillStyle = '#e9c995'; c.fillRect(0, 0, 360, 220); c.strokeStyle = 'rgba(160,110,60,0.25)'; c.lineWidth = 2; for (let i = 0; i < 6; i++) { c.beginPath(); c.moveTo(0, 20 + i * 36); c.bezierCurveTo(120, 14 + i * 36, 240, 28 + i * 36, 360, 20 + i * 36); c.stroke(); }
+    if (!slicing) { c.fillStyle = 'rgba(42,33,64,0.45)'; c.font = '800 16px sans-serif'; c.textAlign = 'center'; c.fillText(G && G.basket.length ? 'Pick a fish above' : 'No fish to slice', 180, 115); return; }
+    const f = FISH[slicing.k];
+    // the fish, split apart where it has been cut
+    const cuts = slicing.lines.filter((L) => L.done).map((L) => (L.x1 + L.x2) / 2).sort((a, b) => a - b);
+    const edges = [0, ...cuts, 360];
+    for (let i = 0; i < edges.length - 1; i++) {
+      c.save(); c.beginPath(); c.rect(edges[i], 0, edges[i + 1] - edges[i], 220); c.clip();
+      c.translate((i - (edges.length - 2) / 2) * 8, 0);
+      c.translate(195, 112); const fs = 108 / (24 * f.len); c.scale(fs, fs); drawFish(c, slicing.k, 0, 0, 1, 0); c.restore();
+    }
+    // dotted cut lines
+    for (const L of slicing.lines) {
+      if (L.done) continue;
+      c.setLineDash([7, 7]); c.strokeStyle = 'rgba(42,33,64,0.75)'; c.lineWidth = 3; c.beginPath(); c.moveTo(L.x1, L.y1); c.lineTo(L.x2, L.y2); c.stroke(); c.setLineDash([]);
+    }
+    if (slicing.drag && slicing.drag.pts.length > 1) { c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); slicing.drag.pts.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.stroke(); }
+  }
+  // cooking gauge
+  const gauge = $('gauge'), gctx = gauge.getContext('2d');
+  function startCooking(dish) {
+    const d = DISHES[dish];
+    if (G.fillets.length < d.fillets) return;
+    // use the best fillets first
+    G.fillets.sort((a, b) => FISH[b.k].mult * b.q - FISH[a.k].mult * a.q);
+    const used = G.fillets.splice(0, d.fillets);
+    cooking = { dish, used, t: 0, v: 0, dir: 1, speed: 0.75 + Math.random() * 0.3, zone: 0.16 + G.upg.grill * 0.05, center: 0.45 + Math.random() * 0.25 };
+    $('g-hint').textContent = `Tap the gauge (or press Space) when the marker is in the golden zone: ${d.verb}`;
+    sfx.sizzle(); renderKitchen();
+  }
+  function tapGauge() {
+    if (!cooking) return;
+    const off = Math.abs(cooking.v - cooking.center), d = DISHES[cooking.dish];
+    const res = off < cooking.zone / 2 ? 'perfect' : off < cooking.zone ? 'good' : 'charred';
+    const cookMult = res === 'perfect' ? 1.2 : res === 'good' ? 1 : 0.7;
+    const fishMult = cooking.used.reduce((n, f) => n + FISH[f.k].mult, 0) / cooking.used.length;
+    const q = cooking.used.reduce((n, f) => n + f.q, 0) / cooking.used.length;
+    const value = Math.round(d.base * fishMult * (q >= 2.5 ? 1.25 : q >= 1.5 ? 1 : 0.8) * cookMult);
+    G.stock.push({ dish: cooking.dish, value, gold: cooking.used.some((f) => f.k === 'golden') });
+    if (res === 'perfect') G.stats.perfect++;
+    G.firsts.cook = true;
+    $('g-hint').textContent = res === 'perfect' ? `✨ Perfect! ${d.name} worth about ${value}💰` : res === 'good' ? `👍 Good! ${d.name} worth about ${value}💰` : `😬 A little charred… still sellable for ${value}💰`;
+    res === 'charred' ? sfx.sad() : sfx.ding();
+    cooking = null; save(); renderKitchen(); paintHUD();
+  }
+  gauge.addEventListener('pointerdown', tapGauge);
+  window.addEventListener('keydown', (e) => { if (e.code === 'Space' && cooking && $('kitchen').classList.contains('show')) { e.preventDefault(); tapGauge(); } });
+  function drawGauge(dt) {
+    const c = gctx; c.clearRect(0, 0, 360, 54);
+    c.fillStyle = '#f3ece0'; roundRect(c, 4, 10, 352, 34, 14); c.fill();
+    if (!cooking) { c.fillStyle = 'rgba(42,33,64,0.35)'; c.font = '700 13px sans-serif'; c.textAlign = 'center'; c.fillText('Pick a dish to cook', 180, 32); return; }
+    cooking.v += cooking.dir * cooking.speed * dt; if (cooking.v > 1) { cooking.v = 1; cooking.dir = -1; } if (cooking.v < 0) { cooking.v = 0; cooking.dir = 1; }
+    const x = (v) => 10 + v * 340;
+    c.fillStyle = '#ffd27a'; c.fillRect(x(cooking.center - cooking.zone), 12, cooking.zone * 2 * 340, 30);
+    c.fillStyle = '#f2b134'; c.fillRect(x(cooking.center - cooking.zone / 2), 12, cooking.zone * 340, 30);
+    c.fillStyle = '#2a2140'; c.fillRect(x(cooking.v) - 3, 4, 6, 46);
+  }
+
+  // ---------- the market ----------
+  function spawnCustomer() {
+    const queueMax = 3 + (G.restore >= 2 ? 1 : 0);
+    if (customers.filter((c) => c.state !== 'leave').length >= queueMax + 1) return;
+    const a = ANIMALS[Math.floor(Math.random() * ANIMALS.length)];
+    const dishes = Object.keys(DISHES).filter((k) => !DISHES[k].needs || G.restore >= DISHES[k].needs);
+    const want = dishes[Math.floor(Math.random() * dishes.length)];
+    customers.push({ a, want, x: -0.5, y: 15.4 + (Math.random() - 0.5) * 0.4, state: 'walk', patience: 1, pt: 32 + Math.random() * 18, slot: -1, bob: Math.random() * 6 });
+  }
+  function queueSlots() { return [[COUNTER.x + 1.4, COUNTER.y + 1.4], [COUNTER.x + 0.2, COUNTER.y + 2.2], [COUNTER.x - 1.0, COUNTER.y + 2.6], [COUNTER.x - 2.2, COUNTER.y + 2.8]]; }
+  function updateCustomers(dt) {
+    const slots = queueSlots();
+    const queue = customers.filter((c) => c.state === 'queue' || c.state === 'walk');
+    queue.forEach((c, i) => { c.slot = Math.min(i, slots.length - 1); });
+    for (const c of customers) {
+      c.bob += dt * 8;
+      let tx, ty;
+      if (c.state === 'leave') { tx = -2; ty = 16.2; }
+      else { [tx, ty] = slots[c.slot]; }
+      const dx = tx - c.x, dy = ty - c.y, d = Math.hypot(dx, dy), sp = 2.4 * dt;
+      if (d > sp) { c.x += dx / d * sp; c.y += dy / d * sp; c.moving = true; } else { c.x = tx; c.y = ty; c.moving = false; if (c.state === 'walk') c.state = 'queue'; }
+      if (c.state === 'queue') { c.patience -= dt / c.pt; if (c.patience <= 0) { c.state = 'leave'; c.mood = 'angry'; dayLog.missed++; toast(`😤 The ${c.a.name.toLowerCase()} got tired of waiting.`, 'bad', 2200); sfx.sad(); } }
+      if (c.state === 'leave' && c.x < -1.5) c.gone = true;
+    }
+    customers = customers.filter((c) => !c.gone);
+  }
+  function serve(c) {
+    if (c.state !== 'queue') return;
+    const i = G.stock.findIndex((s) => s.dish === c.want);
+    if (i < 0) { toast(`No ${DISHES[c.want].name.toLowerCase()} ready. Cook one in the kitchen!`, 'bad', 2200); sfx.sad(); return; }
+    const dish = G.stock.splice(i, 1)[0];
+    const tip = Math.round(dish.value * 0.3 * c.patience);
+    const pay = dish.value + tip;
+    G.coins += pay; G.stats.earned += pay; G.stats.served++; dayLog.earned += pay; dayLog.served++; G.firsts.serve = true;
+    c.state = 'leave'; c.mood = 'happy';
+    floats.push({ x: c.x, y: c.y - 1.3, text: `+${pay}💰`, t: 1.5, col: '#b57f16' });
+    sfx.coin(); if (tip > dish.value * 0.2) toast(`💛 The ${c.a.name.toLowerCase()} loved it and left a ${tip}💰 tip!`, 'good', 2000);
+    save(); paintHUD();
+  }
+
+  // ---------- update loop ----------
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (G && !document.hidden) update(dt);
+    draw(now / 1000);
+    if ($('kitchen').classList.contains('show')) drawGauge(dt);
+    requestAnimationFrame(frame);
+  }
+  function update(dt) {
+    if (!paused) {
+      const was = T;
+      T += dt / HOUR;
+      if (was < MARKET && T >= MARKET) { toast('🛎️ It\'s 4 pm: the market is open! Customers are on their way.', '', 4000); sfx.bell(); custTimer = 1; }
+      if (T >= CLOSE) { endDay(); return; }
+      // ripples come and go
+      spotTimer -= dt; if (spotTimer <= 0) { spotTimer = 4 + Math.random() * 4; if (spots.length < 4) addSpot(); }
+      for (const s of spots) { s.t += dt; if (!(fishing && fishing.spot === s)) s.life -= dt; }
+      spots = spots.filter((s) => s.life > 0);
+      if (T >= MARKET && T < CLOSE - 0.4) { custTimer -= dt; if (custTimer <= 0) { custTimer = 4 + Math.random() * 3.5 - G.restore * 0.6; spawnCustomer(); } }
+      updateCustomers(dt);
+    }
+    // Bea moves
+    if (!fishing) {
+      let kx = 0, ky = 0; if (keys.ArrowLeft || keys.KeyA) kx--; if (keys.ArrowRight || keys.KeyD) kx++; if (keys.ArrowUp || keys.KeyW) ky--; if (keys.ArrowDown || keys.KeyS) ky++;
+      if (kx || ky) { const l = Math.hypot(kx, ky), nx = bea.x + kx / l * 3.4 * dt, ny = bea.y + ky / l * 3.4 * dt; if (walkable(nx, bea.y)) bea.x = nx; if (walkable(bea.x, ny)) bea.y = ny; bea.tx = bea.x; bea.ty = bea.y; bea.state = 'walk'; bea.walkT += dt; if (kx) bea.dir = kx; bea.act = null; tryKeyAct(); }
+      else if (bea.state === 'walk') {
+        const dx = bea.tx - bea.x, dy = bea.ty - bea.y, d = Math.hypot(dx, dy), sp = 3.4 * dt;
+        if (Math.abs(dx) > 0.05) bea.dir = Math.sign(dx);
+        if (d > sp) { bea.x += dx / d * sp; bea.y += dy / d * sp; bea.walkT += dt; }
+        else { bea.x = bea.tx; bea.y = bea.ty; bea.state = 'idle'; arrive(); }
+      }
+    }
+    if (fishing) updateFishing(dt);
+    for (const f of floats) { f.t -= dt; f.y -= dt * 0.7; } floats = floats.filter((f) => f.t > 0);
+    // camera follows Bea
+    const tx = bea.x * TS, ty = bea.y * TS;
+    cam.x += (tx - cam.x) * Math.min(1, dt * 4); cam.y += (ty - cam.y) * Math.min(1, dt * 4);
+    const hw = CW / 2 / Z, hh = CH / 2 / Z;
+    cam.x = Math.max(hw, Math.min(MW * TS - hw, cam.x)); cam.y = Math.max(hh, Math.min(MH * TS - hh, cam.y));
+    hudT -= dt; if (hudT <= 0) { paintHUD(); hudT = 0.3; }
+  }
+  // with the keyboard, walking next to something interesting offers it
+  function tryKeyAct() {}
+  function arrive() {
+    const a = bea.act; bea.act = null; if (!a) return;
+    if (a.type === 'fish') { if (spots.includes(a.spot)) startFishing(a.spot); else toast('The ripple is gone. Try another one!', '', 1800); }
+    else if (a.type === 'kitchen') openKitchen();
+    else if (a.type === 'serve') serve(a.c);
+  }
+  let hudT = 0;
+  function paintHUD() {
+    if (!G) return;
+    $('coins').textContent = G.coins; $('basket').textContent = G.basket.length + '/' + basketMax(); $('dishes').textContent = G.stock.length + (G.fillets.length ? ` · 🐟${G.fillets.length}` : '');
+    const hh = Math.floor(T), mm = Math.floor((T - hh) * 4) * 15;
+    $('clock').textContent = `Day ${G.day} · ${String(Math.min(hh, 20)).padStart(2, '0')}:${String(hh >= 20 ? 0 : mm).padStart(2, '0')}`;
+    $('phase').textContent = T < MARKET ? (paused ? 'Prep time (clock paused)' : 'Fishing time') : 'Market open!';
+    // the next goal
+    const goals = [
+      [!G.firsts.catch, 'Catch your first fish: tap a ripple'],
+      [!G.firsts.slice, 'Slice your catch in the kitchen'],
+      [!G.firsts.cook, 'Cook a grilled skewer'],
+      [!G.firsts.serve, 'Serve a customer after 4 pm'],
+      [G.restore < 1, `Save ${RESTORE[0].cost}💰 to fix the roof`],
+      [G.restore < 2, `Save ${RESTORE[1].cost}💰 to build a counter`],
+      [G.restore < 3, `Save ${RESTORE[2].cost}💰 to hang the sign`],
+    ];
+    const g = goals.find((x) => x[0]);
+    $('goal').innerHTML = `<b>CHAPTER 1 · THE OLD RIVERSIDE SHACK</b>${g ? g[1] : '🎉 Riverbend Kitchen is open!'}`;
+    $('goal').style.top = ($('hud').offsetHeight + 4) + 'px'; $('toasts').style.top = ($('hud').offsetHeight + $('goal').offsetHeight + 12) + 'px';
+  }
+
+  // ---------- end of the day and the shop ----------
+  function endDay() {
+    paused = true; fishing = null; $('reel').classList.remove('show'); closeKitchenQuiet();
+    customers = [];
+    $('n-title').textContent = `🌙 End of day ${G.day}`;
+    $('n-sub').textContent = dayLog.served ? 'The lanterns are lit and the villagers head home happy.' : 'A quiet day. Tomorrow, cook a few dishes before 4 pm so you are ready for the market.';
+    $('n-sum').innerHTML = `<div class="sum"><b>${dayLog.caught}</b><span>fish caught</span></div><div class="sum"><b>${dayLog.served}</b><span>customers served</span></div><div class="sum"><b>${dayLog.earned}💰</b><span>earned today</span></div><div class="sum"><b>${G.coins}💰</b><span>coins</span></div>`;
+    renderShop(); $('night').classList.add('show'); sfx.bell(); save();
+  }
+  function closeKitchenQuiet() { $('kitchen').classList.remove('show'); cooking = null; }
+  function renderShop() {
+    $('n-restore').innerHTML = RESTORE.map((r, i) => {
+      const done = G.restore > i, next = G.restore === i;
+      return `<button class="item restore" data-r="${i}" ${next && G.coins >= r.cost ? '' : 'disabled'}><span class="ic">${done ? '✅' : r.icon}</span><b>${r.name}</b><span class="price">${done ? 'Done' : r.cost + '💰'}</span><span class="d">${done ? 'Finished!' : next ? r.desc : '🔒 Finish the step before'}</span></button>`;
+    }).join('');
+    $('n-shop').innerHTML = Object.entries(UPG).map(([k, u]) => {
+      const lv = G.upg[k], max = lv >= u.costs.length, cost = u.costs[lv];
+      return `<button class="item" data-u="${k}" ${!max && G.coins >= cost ? '' : 'disabled'}><span class="ic">${u.icon}</span><b>${u.name} ${'●'.repeat(lv)}${'○'.repeat(u.costs.length - lv)}</b><span class="price">${max ? 'Max' : cost + '💰'}</span><span class="d">${max ? 'Fully upgraded' : u.desc[lv]}</span></button>`;
+    }).join('');
+  }
+  $('n-restore').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-r]'); if (!b || b.disabled) return;
+    const i = +b.dataset.r, r = RESTORE[i];
+    G.coins -= r.cost; G.restore = i + 1; sfx.fanfare(); save();
+    toast(`${r.icon} ${r.name}: done!`, 'good', 2500);
+    $('n-sum').querySelector('.sum:last-child b').textContent = G.coins + '💰';
+    renderShop();
+    if (G.restore === 3 && !G.done) { G.done = true; save(); setTimeout(showDone, 700); }
+  });
+  $('n-shop').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-u]'); if (!b || b.disabled) return;
+    const k = b.dataset.u; G.coins -= UPG[k].costs[G.upg[k]]; G.upg[k]++; sfx.coin(); save();
+    $('n-sum').querySelector('.sum:last-child b').textContent = G.coins + '💰';
+    renderShop(); paintHUD();
+  });
+  $('sleep-btn').addEventListener('click', () => { $('night').classList.remove('show'); G.day++; save(); startDay(); });
+  function showDone() {
+    $('done-sum').innerHTML = `<div class="sum"><b>${G.day}</b><span>days</span></div><div class="sum"><b>${G.stats.caught}</b><span>fish caught</span></div><div class="sum"><b>${G.stats.served}</b><span>customers served</span></div><div class="sum"><b>${G.stats.earned}💰</b><span>earned</span></div>`;
+    $('done').classList.add('show'); sfx.fanfare();
+  }
+  $('done-btn').addEventListener('click', () => $('done').classList.remove('show'));
+
+  // ---------- toasts ----------
+  function toast(text, kind, ms) {
+    const el = document.createElement('div'); el.className = 'toast ' + (kind || ''); el.textContent = text;
+    $('toasts').prepend(el); while ($('toasts').children.length > 3) $('toasts').lastChild.remove();
+    setTimeout(() => { el.style.transition = 'opacity 0.4s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 420); }, ms || 3000);
+  }
+
+  // ---------- drawing ----------
+  function roundRect(c, x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  function drawFish(c, k, x, y, s, wag) {
+    const f = FISH[k], L = 24 * f.len;
+    c.save(); c.translate(x, y); c.scale(s, s);
+    c.fillStyle = f.col; c.beginPath(); c.moveTo(-L * 0.8, 0); c.lineTo(-L * 1.35, -L * 0.42 + wag * 4); c.lineTo(-L * 1.3, L * 0.42 + wag * 4); c.closePath(); c.fill();
+    c.beginPath(); c.ellipse(0, 0, L, L * 0.45, 0, 0, 7); c.fill();
+    c.fillStyle = f.belly; c.beginPath(); c.ellipse(L * 0.05, L * 0.18, L * 0.75, L * 0.22, 0, 0, 7); c.fill();
+    if (f.stripes) { c.fillStyle = 'rgba(40,70,30,0.45)'; for (let i = -1; i <= 1; i++) c.fillRect(i * L * 0.35 - 2, -L * 0.4, 4, L * 0.5); }
+    if (f.spots) { c.fillStyle = 'rgba(60,40,60,0.45)'; [[-0.4, -0.15], [-0.1, -0.25], [0.2, -0.12], [-0.25, 0.05]].forEach(([a, b]) => { c.beginPath(); c.arc(a * L, b * L, L * 0.06, 0, 7); c.fill(); }); }
+    if (f.whiskers) { c.strokeStyle = '#3b3833'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(L * 0.85, L * 0.05); c.lineTo(L * 1.3, L * 0.25); c.moveTo(L * 0.85, L * 0.1); c.lineTo(L * 1.25, L * 0.4); c.stroke(); }
+    if (f.shiny) { c.fillStyle = 'rgba(255,255,255,0.7)'; c.beginPath(); c.ellipse(-L * 0.2, -L * 0.2, L * 0.3, L * 0.07, -0.2, 0, 7); c.fill(); }
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(L * 0.62, -L * 0.1, L * 0.12, 0, 7); c.fill(); c.fillStyle = '#2a2140'; c.beginPath(); c.arc(L * 0.65, -L * 0.1, L * 0.06, 0, 7); c.fill();
+    c.restore();
+  }
+  function draw(time) {
+    const c = ctx; c.setTransform(DPR, 0, 0, DPR, 0, 0);
+    c.fillStyle = '#8fcf6a'; c.fillRect(0, 0, CW, CH);
+    if (!G) { cam.x = 18 * TS + Math.sin(time * 0.1) * 60; cam.y = 14 * TS; }
+    c.setTransform(Z * DPR, 0, 0, Z * DPR, (CW / 2 - cam.x * Z) * DPR, (CH / 2 - cam.y * Z) * DPR);
+    const [x0w, y0w] = toWorld(0, 0), [x1w, y1w] = toWorld(CW, CH);
+    const ty0 = Math.max(0, Math.floor(y0w / TS) - 1), ty1 = Math.min(MH, Math.ceil(y1w / TS) + 1);
+    // grass texture
+    for (let ty = ty0; ty < ty1; ty++) for (let tx = Math.max(0, Math.floor(x0w / TS)); tx < Math.min(MW, Math.ceil(x1w / TS) + 1); tx++) {
+      if ((tx + ty) % 2 === 0) { c.fillStyle = 'rgba(255,255,255,0.05)'; c.fillRect(tx * TS, ty * TS, TS, TS); }
+      if (hash(tx * 31 + ty * 7) < 0.25) { c.strokeStyle = 'rgba(60,120,50,0.35)'; c.lineWidth = 1.5; const gx = tx * TS + hash(tx + ty * 9) * 26 + 3, gy = ty * TS + hash(ty + tx * 5) * 26 + 6; c.beginPath(); c.moveTo(gx, gy); c.lineTo(gx - 2, gy - 6); c.moveTo(gx + 3, gy); c.lineTo(gx + 4, gy - 7); c.stroke(); }
+    }
+    // dirt path from the village to the shack and the dock
+    c.strokeStyle = '#d9b77f'; c.lineWidth = 1.6 * TS; c.lineCap = 'round'; c.lineJoin = 'round';
+    c.beginPath(); c.moveTo(-1 * TS, 15.6 * TS); c.lineTo(7 * TS, 15.4 * TS); c.quadraticCurveTo(12 * TS, 15.6 * TS, 16 * TS, 15.6 * TS); c.lineTo(dockStart() * TS, DOCK_Y * TS); c.stroke();
+    c.strokeStyle = '#cfa86d'; c.lineWidth = 0.08 * TS; c.setLineDash([6, 10]); c.stroke(); c.setLineDash([]);
+    // river with sandy banks
+    const ry0 = Math.max(-1, ty0 - 1), ry1 = Math.min(MH + 1, ty1 + 1);
+    function riverPath(off) { c.beginPath(); for (let y = ry0; y <= ry1; y += 0.25) c.lineTo((riverX(y) - off) * TS, y * TS); for (let y = ry1; y >= ry0; y -= 0.25) c.lineTo((riverX(y) + off) * TS, y * TS); c.closePath(); }
+    c.fillStyle = '#e6d39a'; riverPath(RIVER_HALF + 0.45); c.fill();
+    c.fillStyle = '#4fb0e0'; riverPath(RIVER_HALF); c.fill();
+    c.fillStyle = '#3a95c9'; riverPath(RIVER_HALF * 0.45); c.fill();
+    // flowing ripples
+    c.strokeStyle = 'rgba(255,255,255,0.45)'; c.lineWidth = 2; c.lineCap = 'round';
+    for (let i = 0; i < 36; i++) { const y = ((i * 0.83 + time * 0.9) % (MH + 2)) - 1; if (y < ry0 || y > ry1) continue; const x = riverX(y) + Math.sin(i * 2.3) * RIVER_HALF * 0.65; c.beginPath(); c.moveTo(x * TS - 6, y * TS); c.quadraticCurveTo(x * TS, y * TS - 3, x * TS + 6, y * TS); c.stroke(); }
+    // rocks in the water
+    for (const r of ROCKS) { if (r.y < ry0 || r.y > ry1) continue; c.fillStyle = '#8f8a97'; c.beginPath(); c.ellipse(r.x * TS, r.y * TS, r.r * TS, r.r * TS * 0.75, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,0.35)'; c.beginPath(); c.ellipse(r.x * TS - 3, r.y * TS - 3, r.r * TS * 0.4, r.r * TS * 0.25, 0, 0, 7); c.fill(); }
+    // the broken bridge upriver, for chapter 2
+    drawBridge(c, time);
+    // dock
+    const dx0 = dockStart(), dx1 = riverX(DOCK_Y) - 0.2;
+    c.fillStyle = '#a8784b'; c.fillRect(dx0 * TS, (DOCK_Y - 0.5) * TS, (dx1 - dx0) * TS, TS);
+    c.strokeStyle = '#7a5434'; c.lineWidth = 1.5; for (let x = dx0; x < dx1; x += 0.35) { c.beginPath(); c.moveTo(x * TS, (DOCK_Y - 0.5) * TS); c.lineTo(x * TS, (DOCK_Y + 0.5) * TS); c.stroke(); }
+    c.fillStyle = '#6b4a2f'; [[dx1 - 0.1, DOCK_Y - 0.55], [dx1 - 0.1, DOCK_Y + 0.45]].forEach(([x, y]) => { c.beginPath(); c.arc(x * TS, y * TS, 4, 0, 7); c.fill(); });
+    // reeds and flowers
+    for (const r of REEDS) { if (r.y < ry0 || r.y > ry1) continue; c.strokeStyle = '#4f8a3a'; c.lineWidth = 2; const sw = Math.sin(time * 1.5 + r.y) * 2; c.beginPath(); c.moveTo(r.x * TS, r.y * TS); c.lineTo(r.x * TS - 3 + sw, r.y * TS - 12); c.moveTo(r.x * TS + 2, r.y * TS); c.lineTo(r.x * TS + 4 + sw, r.y * TS - 14); c.stroke(); c.fillStyle = '#7a5434'; c.fillRect(r.x * TS + 2 + sw, r.y * TS - 18, 3, 6); }
+    for (const f of FLOWERS) { if (f.y < ty0 - 1 || f.y > ty1 + 1) continue; c.fillStyle = f.c; c.beginPath(); c.arc(f.x * TS, f.y * TS, 2.6, 0, 7); c.fill(); c.fillStyle = '#ffcf4a'; c.beginPath(); c.arc(f.x * TS, f.y * TS, 1, 0, 7); c.fill(); }
+    // fishing ripples
+    for (const s of spots) { const a = Math.min(1, s.life / 4) * Math.min(1, s.t * 2); for (let k = 0; k < 3; k++) { const r = ((time * 0.8 + k / 3) % 1); c.strokeStyle = `rgba(255,255,255,${(1 - r) * 0.9 * a})`; c.lineWidth = 2; c.beginPath(); c.ellipse(s.x * TS, s.y * TS, 5 + r * 16, 3 + r * 8, 0, 0, 7); c.stroke(); } c.fillStyle = `rgba(30,70,110,${0.35 * a})`; c.beginPath(); c.ellipse(s.x * TS + Math.sin(time * 2 + s.y) * 3, s.y * TS, 9, 4, 0, 0, 7); c.fill(); }
+    // things that stand up, back to front
+    const items = [];
+    for (const t of TREES) if (t.y > ty0 - 2 && t.y < ty1 + 2) items.push({ y: t.y, f: () => drawTree(c, t, time) });
+    items.push({ y: SHACK.y + SHACK.h, f: () => drawShack(c, time) });
+    if (G) {
+      items.push({ y: bea.y, f: () => drawBea(c, time) });
+      for (const cu of customers) items.push({ y: cu.y, f: () => drawCustomer(c, cu, time) });
+    }
+    items.sort((a, b) => a.y - b.y); items.forEach((i) => i.f());
+    // fishing line and bobber
+    if (G && fishing) {
+      const s = fishing.spot, bx = s.x * TS, by = s.y * TS + (fishing.phase === 'bite' ? 4 + Math.sin(time * 30) * 2 : Math.sin(time * 3) * 1.5);
+      const hx = bea.x * TS + bea.dir * 18, hy = bea.y * TS - 34;
+      c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 1; c.beginPath(); c.moveTo(hx, hy); c.quadraticCurveTo((hx + bx) / 2, Math.min(hy, by) - 18, bx, by); c.stroke();
+      if (fishing.phase !== 'cast') { c.fillStyle = '#ff6f59'; c.beginPath(); c.arc(bx, by - 2, 4, Math.PI, 0); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(bx, by - 2, 4, 0, Math.PI); c.fill(); }
+      if (fishing.phase === 'bite') { c.fillStyle = '#ff6f59'; c.font = '900 22px sans-serif'; c.textAlign = 'center'; c.fillText('!', bx, by - 14); c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 2; c.beginPath(); c.ellipse(bx, by, 14, 6, 0, 0, 7); c.stroke(); }
+    }
+    // floating numbers
+    for (const f of floats) { c.globalAlpha = Math.min(1, f.t * 2); c.fillStyle = f.col; c.strokeStyle = '#fff'; c.lineWidth = 3; c.font = '900 14px sans-serif'; c.textAlign = 'center'; c.strokeText(f.text, f.x * TS, f.y * TS); c.fillText(f.text, f.x * TS, f.y * TS); c.globalAlpha = 1; }
+    // evening light
+    c.setTransform(DPR, 0, 0, DPR, 0, 0);
+    if (G) { const ev = Math.max(0, Math.min(1, (T - 17) / 3)); if (ev > 0) { c.fillStyle = `rgba(255,140,80,${0.16 * ev})`; c.fillRect(0, 0, CW, CH); c.fillStyle = `rgba(40,30,90,${0.22 * ev})`; c.fillRect(0, 0, CW, CH); } }
+    if (G && fishing && fishing.phase === 'bite') { c.fillStyle = 'rgba(255,111,89,0.95)'; c.font = '900 18px sans-serif'; c.textAlign = 'center'; c.fillText('Tap now!', CW / 2, CH - 90); }
+  }
+  function drawTree(c, t, time) {
+    const x = t.x * TS, y = t.y * TS, r = t.r * TS;
+    c.fillStyle = 'rgba(40,70,30,0.25)'; c.beginPath(); c.ellipse(x + 4, y + 4, r * 0.9, r * 0.45, 0, 0, 7); c.fill();
+    c.fillStyle = '#7a5434'; c.fillRect(x - 3, y - r * 0.6, 6, r * 0.6);
+    c.fillStyle = t.far ? '#3f8f4a' : '#4ea455'; c.beginPath(); c.arc(x, y - r * 0.9, r, 0, 7); c.fill();
+    c.fillStyle = t.far ? '#4fa258' : '#62b866'; c.beginPath(); c.arc(x - r * 0.3, y - r * 1.15, r * 0.55, 0, 7); c.fill();
+  }
+  function drawBridge(c, time) {
+    const y = 4, x0 = riverX(y) - RIVER_HALF - 0.6, x1 = riverX(y) + RIVER_HALF + 0.6;
+    c.fillStyle = '#a8784b';
+    for (let x = x0; x < x1; x += 0.45) { const mid = Math.abs(x - riverX(y)) < 1.1; if (mid) continue; c.fillRect(x * TS, (y - 0.55) * TS, 0.38 * TS, 1.1 * TS); }
+    c.strokeStyle = '#6b4a2f'; c.lineWidth = 3; c.beginPath(); c.moveTo(x0 * TS, (y - 0.6) * TS); c.lineTo((riverX(y) - 1.1) * TS, (y - 0.6) * TS); c.moveTo((riverX(y) + 1.1) * TS, (y - 0.6) * TS); c.lineTo(x1 * TS, (y - 0.6) * TS); c.stroke();
+    // a little sign
+    const sx = x0 - 0.6, sy = y + 0.8;
+    c.fillStyle = '#7a5434'; c.fillRect(sx * TS - 2, sy * TS - 18, 4, 18);
+    c.fillStyle = '#f3e3c0'; roundRect(c, sx * TS - 22, sy * TS - 32, 44, 16, 4); c.fill();
+    c.fillStyle = '#7a3e2a'; c.font = '800 8px sans-serif'; c.textAlign = 'center'; c.fillText('BRIDGE OUT', sx * TS, sy * TS - 21);
+  }
+  function drawShack(c, time) {
+    const x = SHACK.x * TS, y = SHACK.y * TS, w = SHACK.w * TS, h = SHACK.h * TS, R = G ? G.restore : 0;
+    c.fillStyle = 'rgba(40,70,30,0.25)'; c.beginPath(); c.ellipse(x + w / 2, y + h, w * 0.55, 10, 0, 0, 7); c.fill();
+    // walls
+    c.fillStyle = R >= 3 ? '#f2d5a0' : '#b98a5a'; c.fillRect(x + 6, y + h * 0.35, w - 12, h * 0.65);
+    c.strokeStyle = 'rgba(90,60,35,0.4)'; c.lineWidth = 1.5; for (let i = 1; i < 6; i++) { c.beginPath(); c.moveTo(x + 6, y + h * 0.35 + i * h * 0.11); c.lineTo(x + w - 6, y + h * 0.35 + i * h * 0.11); c.stroke(); }
+    // roof: holes until it is fixed
+    c.fillStyle = R >= 1 ? '#c2553c' : '#8a6a52'; c.beginPath(); c.moveTo(x - 4, y + h * 0.4); c.lineTo(x + w / 2, y - h * 0.05); c.lineTo(x + w + 4, y + h * 0.4); c.closePath(); c.fill();
+    if (R >= 1) { c.strokeStyle = 'rgba(120,40,30,0.5)'; c.lineWidth = 2; for (let i = 1; i < 4; i++) { c.beginPath(); c.moveTo(x - 4 + i * 6, y + h * 0.4 - i * 7); c.lineTo(x + w + 4 - i * 6, y + h * 0.4 - i * 7); c.stroke(); } c.fillStyle = '#6b6b6b'; c.fillRect(x + w * 0.72, y - 4, 10, 18); }
+    else { c.fillStyle = '#4a3828'; [[0.35, 0.22, 10, 6], [0.62, 0.15, 7, 5]].forEach(([a, b, rw, rh]) => { c.beginPath(); c.ellipse(x + w * a, y + h * b, rw, rh, 0.3, 0, 7); c.fill(); }); c.strokeStyle = '#d9b77f'; c.lineWidth = 3; c.beginPath(); c.moveTo(x + w * 0.2, y + h * 0.3); c.lineTo(x + w * 0.4, y + h * 0.36); c.stroke(); }
+    // door and window
+    c.fillStyle = '#5b3a29'; roundRect(c, x + w * 0.42, y + h * 0.62, w * 0.16, h * 0.38, 6); c.fill();
+    c.fillStyle = R >= 1 ? '#ffe9a8' : '#3b4a5a'; c.fillRect(x + w * 0.14, y + h * 0.55, w * 0.16, h * 0.18); c.fillRect(x + w * 0.7, y + h * 0.55, w * 0.16, h * 0.18);
+    c.strokeStyle = '#5b3a29'; c.lineWidth = 2; c.strokeRect(x + w * 0.14, y + h * 0.55, w * 0.16, h * 0.18); c.strokeRect(x + w * 0.7, y + h * 0.55, w * 0.16, h * 0.18);
+    // the counter outside, where customers line up
+    const cx = (COUNTER.x - 1.2) * TS, cy = (COUNTER.y + 0.4) * TS;
+    if (R >= 2) { c.fillStyle = '#9b6b44'; roundRect(c, cx, cy, 2.6 * TS, 0.7 * TS, 6); c.fill(); c.fillStyle = '#c99a6b'; c.fillRect(cx, cy, 2.6 * TS, 6); }
+    else { c.fillStyle = '#9b6b44'; c.fillRect(cx + 10, cy + 4, 1.4 * TS, 0.5 * TS); c.fillStyle = '#7a5434'; c.fillRect(cx + 4, cy + 16, 12, 10); c.fillRect(cx + 1.4 * TS, cy + 16, 12, 10); }
+    // dishes waiting on the counter
+    if (G) { G.stock.slice(0, 8).forEach((s, i) => { c.font = '14px sans-serif'; c.textAlign = 'center'; c.fillText(DISHES[s.dish].icon, cx + 14 + (i % 6) * 13, cy + 4 - Math.floor(i / 6) * 10); }); }
+    // the sign and lanterns for the grand opening
+    if (R >= 3) {
+      c.fillStyle = '#7a3e2a'; roundRect(c, x + w * 0.18, y + h * 0.18, w * 0.64, 18, 6); c.fill();
+      c.fillStyle = '#ffe08a'; c.font = '900 10px sans-serif'; c.textAlign = 'center'; c.fillText('RIVERBEND KITCHEN', x + w / 2, y + h * 0.18 + 12.5);
+      c.strokeStyle = '#5b3a29'; c.lineWidth = 1; c.beginPath(); c.moveTo(x, y + h * 0.42); c.quadraticCurveTo(x + w / 2, y + h * 0.55, x + w, y + h * 0.42); c.stroke();
+      for (let i = 1; i < 6; i++) { const lx = x + w * i / 6, ly = y + h * 0.42 + Math.sin(i / 6 * Math.PI) * h * 0.1; c.fillStyle = ['#ff8a3d', '#ffd27a', '#ff6f59'][i % 3]; c.beginPath(); c.arc(lx, ly + 4, 4, 0, 7); c.fill(); }
+    } else if (R < 1) { c.fillStyle = '#f3e3c0'; c.save(); c.translate(x + w * 0.2, y + h * 0.46); c.rotate(-0.25); c.fillRect(-14, -6, 28, 12); c.fillStyle = '#7a3e2a'; c.font = '800 7px sans-serif'; c.textAlign = 'center'; c.fillText('CLOSED', 0, 3); c.restore(); }
+  }
+  function drawBea(c, time) {
+    const x = bea.x * TS, y = bea.y * TS, walking = bea.state === 'walk', step = walking ? Math.sin(bea.walkT * 14) : 0, d = bea.dir;
+    c.save(); c.translate(x, y); c.scale(d, 1);
+    c.fillStyle = 'rgba(40,70,30,0.3)'; c.beginPath(); c.ellipse(0, 1, 13, 4, 0, 0, 7); c.fill();
+    // tail
+    c.fillStyle = '#5b3a29'; c.save(); c.translate(-12, -6); c.rotate(-0.5 + step * 0.1); roundRect(c, -12, -5, 16, 10, 5); c.fill(); c.strokeStyle = 'rgba(0,0,0,0.25)'; c.lineWidth = 1; for (let i = -9; i < 2; i += 3) { c.beginPath(); c.moveTo(i, -5); c.lineTo(i + 2, 5); c.stroke(); } c.restore();
+    // feet
+    c.fillStyle = '#6b4a2f'; c.beginPath(); c.ellipse(-4 + step * 3, -1, 4, 2.5, 0, 0, 7); c.ellipse(5 - step * 3, -1, 4, 2.5, 0, 0, 7); c.fill();
+    // body with apron
+    c.fillStyle = '#9a6a43'; c.beginPath(); c.ellipse(0, -13, 11, 13, 0, 0, 7); c.fill();
+    c.fillStyle = '#fff8ec'; c.beginPath(); c.ellipse(1, -10, 7, 9, 0, 0, 7); c.fill(); c.fillStyle = '#ff6f59'; c.fillRect(-2, -17, 6, 3);
+    // head
+    c.fillStyle = '#a8764c'; c.beginPath(); c.arc(2, -29, 9, 0, 7); c.fill();
+    c.beginPath(); c.arc(-4, -36, 3, 0, 7); c.arc(7, -36, 3, 0, 7); c.fill();
+    c.fillStyle = '#d9b48a'; c.beginPath(); c.ellipse(7, -26, 5, 4, 0, 0, 7); c.fill();
+    c.fillStyle = '#2a2140'; c.beginPath(); c.arc(9, -28, 1.8, 0, 7); c.arc(4, -31, 1.5, 0, 7); c.fill();
+    c.fillStyle = '#fff'; c.fillRect(7, -24, 3, 3);
+    // a little red cap
+    c.fillStyle = '#e2483a'; c.beginPath(); c.arc(1, -34, 7, Math.PI, 0); c.fill(); c.fillRect(1, -35, 11, 2.5);
+    // fishing rod
+    if (fishing) { c.strokeStyle = '#6b4a2f'; c.lineWidth = 2; c.beginPath(); c.moveTo(6, -16); c.lineTo(18, -34); c.stroke(); }
+    c.restore();
+  }
+  function drawCustomer(c, cu, time) {
+    const x = cu.x * TS, y = cu.y * TS - (cu.moving ? Math.abs(Math.sin(cu.bob)) * 2 : 0), a = cu.a;
+    c.fillStyle = 'rgba(40,70,30,0.3)'; c.beginPath(); c.ellipse(x, cu.y * TS + 1, 9, 3, 0, 0, 7); c.fill();
+    c.fillStyle = a.col; c.beginPath(); c.ellipse(x, y - 9, 8, 10, 0, 0, 7); c.fill();
+    c.beginPath(); c.arc(x, y - 22, 8, 0, 7); c.fill();
+    if (a.ear === 'long') { c.beginPath(); c.ellipse(x - 4, y - 34, 2.6, 8, -0.15, 0, 7); c.ellipse(x + 4, y - 34, 2.6, 8, 0.15, 0, 7); c.fill(); c.fillStyle = '#f7c7d1'; c.beginPath(); c.ellipse(x - 4, y - 34, 1.2, 5.5, -0.15, 0, 7); c.ellipse(x + 4, y - 34, 1.2, 5.5, 0.15, 0, 7); c.fill(); }
+    if (a.ear === 'spiky') { c.fillStyle = '#6d4c33'; for (let i = -3; i <= 3; i++) { c.beginPath(); c.moveTo(x + i * 3, y - 28); c.lineTo(x + i * 3.6, y - 34); c.lineTo(x + i * 3 + 3, y - 28); c.fill(); } }
+    if (a.ear === 'beak') { c.fillStyle = '#f2a33a'; c.beginPath(); c.ellipse(x, y - 19, 4.5, 2.4, 0, 0, 7); c.fill(); }
+    if (a.ear === 'frog') { c.fillStyle = a.col; c.beginPath(); c.arc(x - 5, y - 29, 3.5, 0, 7); c.arc(x + 5, y - 29, 3.5, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(x - 5, y - 29, 2.2, 0, 7); c.arc(x + 5, y - 29, 2.2, 0, 7); c.fill(); }
+    if (a.ear === 'tufts') { c.beginPath(); c.moveTo(x - 7, y - 26); c.lineTo(x - 6, y - 33); c.lineTo(x - 2, y - 28); c.moveTo(x + 7, y - 26); c.lineTo(x + 6, y - 33); c.lineTo(x + 2, y - 28); c.fill(); c.fillStyle = '#ffe9a8'; c.beginPath(); c.arc(x - 3, y - 23, 3, 0, 7); c.arc(x + 3, y - 23, 3, 0, 7); c.fill(); }
+    c.fillStyle = '#2a2140'; if (a.ear !== 'frog') { c.beginPath(); c.arc(x - 3, y - 23, 1.4, 0, 7); c.arc(x + 3, y - 23, 1.4, 0, 7); c.fill(); }
+    c.strokeStyle = '#2a2140'; c.lineWidth = 1.3; c.beginPath();
+    if (cu.mood === 'happy') c.arc(x, y - 19, 3, 0.2, Math.PI - 0.2); else if (cu.mood === 'angry' || (cu.state === 'queue' && cu.patience < 0.3)) c.arc(x, y - 16, 3, Math.PI + 0.3, -0.3); else { c.moveTo(x - 2, y - 18); c.lineTo(x + 2, y - 18); }
+    c.stroke();
+    // order bubble and patience ring
+    if (cu.state === 'queue' || cu.state === 'walk') {
+      const bx = x, by = y - 50;
+      c.fillStyle = '#fff'; c.strokeStyle = 'rgba(42,33,64,0.25)'; c.lineWidth = 1.5; c.beginPath(); c.arc(bx, by, 13, 0, 7); c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(bx - 4, by + 11); c.lineTo(bx, by + 18); c.lineTo(bx + 4, by + 11); c.fill();
+      c.font = '15px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(DISHES[cu.want].icon, bx, by + 1); c.textBaseline = 'alphabetic';
+      if (cu.state === 'queue') { c.strokeStyle = cu.patience > 0.5 ? '#4fbf60' : cu.patience > 0.25 ? '#f2b134' : '#ff6f59'; c.lineWidth = 3; c.beginPath(); c.arc(bx, by, 15.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * cu.patience); c.stroke(); }
+    }
+  }
+
+  // ---------- start ----------
+  function begin(g) {
+    G = g; $('start').classList.remove('show'); audio(); if (soundOn) musicStart();
+    startDay(); paintHUD();
+  }
+  $('new-btn').addEventListener('click', () => { if (saved && !confirm('Start a new game? Your saved progress will be replaced.')) return; begin(fresh()); save(); });
+  $('continue-btn').addEventListener('click', () => { const g = Object.assign(fresh(), saved); begin(g); });
+  setInterval(save, 5000);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

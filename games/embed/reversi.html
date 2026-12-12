@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="robots" content="noindex" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Reversi</title>
+<style>
+  :root {
+    --bg: #0d0a1a; --panel: #171129; --line: rgba(244,238,253,0.12);
+    --ink: #f4eefd; --ink-dim: #9c8fc2; --gold: #f2b134; --coral: #ff6f59; --cyan: #6ee7ff; --violet: #9d7bff;
+    --felt: #1d6b57; --felt2: #185c4a;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden; color: var(--ink);
+    background: radial-gradient(circle at 50% 0%, #1f1838, #0d0a1a 75%);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-user-select: none; user-select: none;
+  }
+  #app { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; gap: 18px; padding: 10px; }
+  #app.portrait { flex-direction: column; gap: 8px; padding: 8px; }
+  #board {
+    display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); gap: 2px;
+    background: #0f3b30; border: 4px solid #3b2f66; border-radius: 8px; padding: 2px; flex: 0 0 auto; touch-action: manipulation;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.45);
+  }
+  .sq { position: relative; display: flex; align-items: center; justify-content: center; background: var(--felt); border-radius: 2px; cursor: default; border: none; padding: 0; font: inherit; color: inherit; }
+  .sq:focus-visible { outline: 2px solid var(--cyan); outline-offset: -2px; z-index: 2; }
+  .sq.legal { cursor: pointer; }
+  .sq.legal::after { content: ''; width: 24%; height: 24%; border-radius: 50%; background: rgba(244,238,253,0.28); }
+  .sq.legal:hover::after { background: rgba(242,177,52,0.75); }
+  .sq.hint { box-shadow: inset 0 0 0 3px var(--gold); }
+  .sq.hint::after { background: var(--gold); box-shadow: 0 0 12px rgba(242,177,52,0.9); }
+  .sq.last .disc { box-shadow: 0 2px 0 rgba(0,0,0,0.45), 0 0 0 2px var(--coral); }
+  .coord { position: absolute; font-size: calc(var(--sq) * 0.18); font-weight: 700; color: rgba(244,238,253,0.38); pointer-events: none; line-height: 1; }
+  .coord.f { right: 3px; bottom: 2px; } .coord.r { left: 3px; top: 3px; }
+  .slot { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  .disc {
+    width: 80%; height: 80%; border-radius: 50%; position: relative; z-index: 1;
+    box-shadow: 0 2px 0 rgba(0,0,0,0.45);
+  }
+  .disc.b { background: radial-gradient(circle at 35% 30%, #5d5675, #1d1829 55%, #0b0811); }
+  .disc.w { background: radial-gradient(circle at 35% 30%, #ffffff, #e9e4f5 55%, #b9b0d0); }
+  .disc.flip { animation: flip 0.32s ease; }
+  .disc.drop { animation: drop 0.2s ease-out; }
+  @keyframes flip { 0% { transform: scaleX(1); } 50% { transform: scaleX(0.05); } 100% { transform: scaleX(1); } }
+  @keyframes drop { from { transform: scale(0.4); opacity: 0.3; } to { transform: scale(1); opacity: 1; } }
+  #panel { display: flex; flex-direction: column; gap: 10px; width: 210px; flex: 0 0 auto; }
+  #app.portrait #panel { width: 100%; max-width: 440px; gap: 6px; }
+  .row { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+  #status { font-weight: 700; font-size: 15px; min-height: 22px; }
+  .score { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .side { display: flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; }
+  .side.turn { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+  .side .chip { width: 18px; height: 18px; border-radius: 50%; flex: 0 0 auto; }
+  .side .chip.b { background: radial-gradient(circle at 35% 30%, #5d5675, #1d1829 60%); border: 1px solid #6b6286; }
+  .side .chip.w { background: radial-gradient(circle at 35% 30%, #fff, #d8d1ea 60%); }
+  .side .who { font-size: 12px; color: var(--ink-dim); line-height: 1.1; }
+  .side b { font-size: 20px; margin-left: auto; font-variant-numeric: tabular-nums; }
+  #app.portrait .side { padding: 4px 10px; }
+  #app.portrait .side b { font-size: 17px; }
+  .btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .btn {
+    font: inherit; font-size: 13px; font-weight: 700; color: var(--ink); background: var(--panel);
+    border: 1px solid var(--line); border-radius: 8px; padding: 8px 4px; cursor: pointer;
+  }
+  .btn:hover { border-color: var(--gold); }
+  .btn:disabled { opacity: 0.45; cursor: default; border-color: var(--line); }
+  #mode { font-size: 12px; color: var(--ink-dim); }
+  #sound-toggle {
+    flex: 0 0 28px; width: 28px; height: 28px; padding: 0;
+    background: rgba(21,15,34,0.6); border: 1px solid rgba(244,238,253,0.15); border-radius: 6px;
+    color: var(--ink); cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  #sound-toggle svg { width: 16px; height: 16px; display: block; }
+  #sound-toggle .mute-x { opacity: 0; }
+  #sound-toggle.muted .wave { opacity: 0; }
+  #sound-toggle.muted .mute-x { opacity: 1; }
+  .screen {
+    position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(13,10,26,0.93); text-align: center; padding: 1rem; z-index: 5; overflow-y: auto;
+  }
+  .screen.show { display: flex; }
+  .screen h1 {
+    font-size: 1.7rem; margin: 0 0 0.4rem;
+    background: linear-gradient(90deg, var(--gold), var(--coral)); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .screen h2 { font-size: 1.5rem; margin: 0 0 0.3rem; }
+  .screen p { color: var(--ink-dim); margin: 0 0 0.8rem; font-size: 0.9rem; max-width: 380px; }
+  .pick { display: flex; gap: 6px; margin-bottom: 10px; }
+  .pick button { font: inherit; font-size: 13px; font-weight: 700; color: var(--ink-dim); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .pick button.on { color: var(--ink); border-color: var(--gold); }
+  .pick .chip { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  .pick .chip.b { background: #1d1829; border: 1px solid #6b6286; } .pick .chip.w { background: #f4eefd; }
+  .levels { display: flex; flex-direction: column; gap: 7px; width: 100%; max-width: 280px; }
+  .level {
+    font: inherit; text-align: left; color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+    border-radius: 10px; padding: 8px 14px; cursor: pointer;
+  }
+  .level:hover { border-color: var(--gold); }
+  .level b { display: block; font-size: 15px; }
+  .level span { font-size: 12px; color: var(--ink-dim); }
+  .level.continue { border-color: var(--gold); }
+  .primary {
+    margin-top: 0.4rem; font-size: 1rem; font-weight: 700; color: #1a1226; background: var(--gold);
+    border: none; border-radius: 8px; padding: 0.75rem 1.8rem; cursor: pointer;
+  }
+  .primary:hover { background: var(--coral); }
+  .secondary { margin-top: 0.6rem; background: none; border: none; color: var(--ink-dim); font: inherit; font-size: 0.9rem; cursor: pointer; text-decoration: underline; }
+  #end-score { font-size: 1.1rem; font-weight: 700; margin: 0 0 0.5rem; display: flex; gap: 14px; align-items: center; justify-content: center; }
+  #end-score .chip { width: 16px; height: 16px; border-radius: 50%; display: inline-block; vertical-align: -2px; margin-right: 5px; }
+  #end-score .chip.b { background: #1d1829; border: 1px solid #6b6286; } #end-score .chip.w { background: #f4eefd; }
+  #toast {
+    position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 6; pointer-events: none;
+    background: rgba(23,17,41,0.95); border: 1px solid var(--line); border-radius: 999px;
+    padding: 6px 14px; font-size: 13px; font-weight: 700; opacity: 0; transition: opacity 0.2s; white-space: nowrap;
+  }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="board" role="grid" aria-label="Reversi board"></div>
+  <div id="panel">
+    <div class="row"><span id="status" aria-live="polite">Your move</span>
+      <button id="sound-toggle" aria-label="Toggle sound" title="Toggle sound">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/>
+          <path class="wave" d="M16 8a5 5 0 0 1 0 8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path class="wave" d="M18.5 5.5a9 9 0 0 1 0 13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.6"/>
+          <path class="mute-x" d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <div class="score">
+      <div class="side" id="side-b"><i class="chip b"></i><span class="who" id="who-b">You</span><b id="n-b">2</b></div>
+      <div class="side" id="side-w"><i class="chip w"></i><span class="who" id="who-w">Computer</span><b id="n-w">2</b></div>
+    </div>
+    <div class="row"><span id="mode">vs Computer</span><span id="mode2" class="tally"></span></div>
+    <div class="btns">
+      <button class="btn" id="undo-btn">Undo</button>
+      <button class="btn" id="hint-btn">Hint</button>
+      <button class="btn" id="new-btn">New game</button>
+    </div>
+  </div>
+  <div id="toast"></div>
+
+  <div class="screen show" id="start-screen">
+    <h1>REVERSI</h1>
+    <p>Place a disc to trap your opponent's discs in a straight line, and they flip to your colour. Black moves first. The player with more discs when the board is full wins.</p>
+    <div class="pick" id="pick-side" aria-label="Your colour">
+      <button data-side="1"><i class="chip b"></i>Black</button>
+      <button data-side="-1"><i class="chip w"></i>White</button>
+    </div>
+    <div class="levels" id="levels"></div>
+  </div>
+  <div class="screen" id="end-screen">
+    <h2 id="end-title">You win!</h2>
+    <div id="end-score"></div>
+    <p id="end-sub"></p>
+    <button class="primary" id="again-btn">Play again</button>
+    <button class="secondary" id="review-btn">See the board</button>
+    <button class="secondary" id="menu-btn">Change mode</button>
+  </div>
+</div>
+
+<script>
+function ReversiEngine() {
+  // Board: 64 squares, index = row * 8 + col, row 0 at the top. 1 = black, -1 = white, 0 = empty.
+  const RAYS = [];
+  for (let sq = 0; sq < 64; sq++) {
+    const r0 = sq >> 3, c0 = sq & 7, rays = [];
+    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+      if (!dr && !dc) continue;
+      const ray = []; let r = r0 + dr, c = c0 + dc;
+      while (r >= 0 && r < 8 && c >= 0 && c < 8) { ray.push(r * 8 + c); r += dr; c += dc; }
+      if (ray.length >= 2) rays.push(ray);
+    }
+    RAYS.push(rays);
+  }
+  const W0 = [
+    100, -20, 10, 5, 5, 10, -20, 100,
+    -20, -50, -2, -2, -2, -2, -50, -20,
+    10, -2, 1, 1, 1, 1, -2, 10,
+    5, -2, 1, 0, 0, 1, -2, 5,
+    5, -2, 1, 0, 0, 1, -2, 5,
+    10, -2, 1, 1, 1, 1, -2, 10,
+    -20, -50, -2, -2, -2, -2, -50, -20,
+    100, -20, 10, 5, 5, 10, -20, 100];
+  // squares next to each corner (X square and two C squares)
+  const CORNERS = [[0, [9, 1, 8]], [7, [14, 6, 15]], [56, [49, 57, 48]], [63, [54, 62, 55]]];
+  const ORDER = [...Array(64).keys()].sort((a, b) => W0[b] - W0[a]);
+
+  function initial() {
+    const b = new Array(64).fill(0);
+    b[27] = -1; b[28] = 1; b[35] = 1; b[36] = -1;
+    return b;
+  }
+  function canPlay(b, sq, side) {
+    if (b[sq]) return false;
+    for (const ray of RAYS[sq]) {
+      if (b[ray[0]] !== -side) continue;
+      for (let k = 1; k < ray.length; k++) { const v = b[ray[k]]; if (v === side) return true; if (v !== -side) break; }
+    }
+    return false;
+  }
+  function flips(b, sq, side) {
+    const out = [];
+    if (b[sq]) return out;
+    for (const ray of RAYS[sq]) {
+      if (b[ray[0]] !== -side) continue;
+      for (let k = 1; k < ray.length; k++) {
+        const v = b[ray[k]];
+        if (v === side) { for (let j = 0; j < k; j++) out.push(ray[j]); break; }
+        if (v !== -side) break;
+      }
+    }
+    return out;
+  }
+  function moves(b, side) { const m = []; for (const i of ORDER) if (!b[i] && canPlay(b, i, side)) m.push(i); return m; }
+  function countMoves(b, side) { let n = 0; for (let i = 0; i < 64; i++) if (!b[i] && canPlay(b, i, side)) n++; return n; }
+  function play(b, sq, side) { const f = flips(b, sq, side); b[sq] = side; for (const i of f) b[i] = side; return f; }
+  function unplay(b, sq, side, f) { b[sq] = 0; for (const i of f) b[i] = -side; }
+  function empties(b) { let n = 0; for (let i = 0; i < 64; i++) if (!b[i]) n++; return n; }
+  function diff(b) { let s = 0; for (let i = 0; i < 64; i++) s += b[i]; return s; }
+
+  // ---------- evaluation, from the point of view of `side` ----------
+  function evaluate(b, side) {
+    let pos = 0;
+    for (let i = 0; i < 64; i++) if (b[i]) pos += b[i] * W0[i];
+    // once a corner is taken, the squares beside it are no longer dangerous
+    for (const [c, near] of CORNERS) if (b[c]) for (const n of near) if (b[n]) pos -= b[n] * W0[n];
+    const mm = countMoves(b, side), om = countMoves(b, -side);
+    const mob = mm + om ? 60 * (mm - om) / (mm + om + 2) : 0;
+    return side * pos + mob;
+  }
+  function final(b, side) { const d = diff(b) * side; return d > 0 ? 10000 + d : d < 0 ? -10000 + d : 0; }
+
+  let deadline = 0, aborted = false, nodes = 0, noise = 0;
+  function search(b, side, depth, alpha, beta, passed) {
+    if ((++nodes & 1023) === 0 && deadline && Date.now() > deadline) aborted = true;
+    if (aborted) return 0;
+    if (depth <= 0) return evaluate(b, side) + (noise ? (Math.random() * 2 - 1) * noise : 0);
+    const ms = moves(b, side);
+    if (!ms.length) {
+      if (passed) return final(b, side);
+      return -search(b, -side, depth - 1, -beta, -alpha, true);
+    }
+    let best = -Infinity;
+    for (const m of ms) {
+      const f = play(b, m, side);
+      const s = -search(b, -side, depth - 1, -beta, -alpha, false);
+      unplay(b, m, side, f);
+      if (aborted) return 0;
+      if (s > best) best = s;
+      if (s > alpha) alpha = s;
+      if (alpha >= beta) break;
+    }
+    return best;
+  }
+  function rootSearch(b, side, depth, first) {
+    let ms = moves(b, side);
+    if (first != null) ms = [first, ...ms.filter((m) => m !== first)];
+    let best = null, alpha = -Infinity;
+    const scored = [];
+    for (const m of ms) {
+      const f = play(b, m, side);
+      const s = -search(b, -side, depth - 1, -Infinity, -alpha + 1e-9, false);
+      unplay(b, m, side, f);
+      if (aborted) return null;
+      scored.push({ m, s });
+      if (best == null || s > best.s) { best = { m, s }; alpha = s; }
+    }
+    return best;
+  }
+  const LEVELS = {
+    easy: { depth: 1, noise: 40, random: 0.25, exact: 0 },
+    medium: { depth: 3, noise: 0, random: 0, exact: 8 },
+    hard: { depth: 30, time: 1200, noise: 0, random: 0, exact: 14 },
+    hint: { depth: 30, time: 500, noise: 0, random: 0, exact: 12 },
+  };
+  function think(board, side, level) {
+    const b = board.slice(), L = LEVELS[level] || LEVELS.medium;
+    const ms = moves(b, side);
+    if (!ms.length) return null;
+    if (ms.length === 1) return ms[0];
+    if (L.random && Math.random() < L.random) return ms[Math.floor(Math.random() * ms.length)];
+    nodes = 0; aborted = false; noise = L.noise;
+    const e = empties(b);
+    if (L.exact && e <= L.exact) {
+      deadline = Date.now() + (L.time ? L.time * 2 : 1500);
+      const r = rootSearch(b, side, 64, null);
+      deadline = 0; noise = 0;
+      if (r) return r.m;
+      aborted = false;
+    }
+    let best = null;
+    if (!L.time) {
+      deadline = 0; best = rootSearch(b, side, L.depth, null);
+    } else {
+      deadline = Date.now() + L.time;
+      for (let d = 1; d <= Math.min(L.depth, e); d++) {
+        const r = rootSearch(b, side, d, best && best.m);
+        if (!r) break;
+        best = r;
+      }
+      deadline = 0;
+    }
+    noise = 0; aborted = false;
+    return best ? best.m : ms[0];
+  }
+  return { initial, moves, canPlay, flips, play, diff, empties, think, countMoves };
+}
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const E = ReversiEngine();
+  const STORE = 'reversi_v1';
+  const MODES = {
+    easy: { name: 'Easy', desc: 'Relaxed, and leaves you chances' },
+    medium: { name: 'Medium', desc: 'Plays for corners and mobility' },
+    hard: { name: 'Hard', desc: 'Searches deeply and calculates the ending' },
+    two: { name: '2 players', desc: 'Take turns with a friend on this device' },
+  };
+  const NAME = { 1: 'Black', '-1': 'White' };
+  const sqName = (i) => 'abcdefgh'[i & 7] + ((i >> 3) + 1);
+
+  // ---------- Audio ----------
+  let audioCtx = null, soundOn = true;
+  try { soundOn = localStorage.getItem('reversi_sound') !== 'off'; } catch (e) {}
+  function tone(freq, dur, type, vol, delay) {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const t = audioCtx.currentTime + (delay || 0);
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(vol || 0.08, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + dur);
+    } catch (e) {}
+  }
+  const sfx = {
+    place: () => tone(420, 0.07, 'triangle', 0.08),
+    flip: (n) => { for (let k = 0; k < Math.min(n, 6); k++) tone(640 + k * 60, 0.05, 'sine', 0.035, 0.08 + k * 0.045); },
+    pass: () => tone(260, 0.16, 'triangle', 0.05),
+    bad: () => tone(170, 0.12, 'sawtooth', 0.03),
+    win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'sine', 0.08, i * 0.12)),
+    lose: () => [392, 330, 262].forEach((f, i) => tone(f, 0.25, 'triangle', 0.06, i * 0.16)),
+  };
+  function paintSound() { $('sound-toggle').classList.toggle('muted', !soundOn); }
+  $('sound-toggle').addEventListener('click', () => { soundOn = !soundOn; paintSound(); try { localStorage.setItem('reversi_sound', soundOn ? 'on' : 'off'); } catch (e) {} });
+  paintSound();
+
+  // ---------- Computer player in a worker ----------
+  let worker = null, thinkId = 0;
+  try {
+    const src = ReversiEngine.toString() + '\nconst E = ReversiEngine();\nonmessage = (e) => { postMessage({ id: e.data.id, sq: E.think(e.data.b, e.data.side, e.data.level) }); };';
+    worker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+  } catch (e) { worker = null; }
+  function askEngine(level, done) {
+    const id = ++thinkId, b = G.b.slice(), side = G.turn;
+    const finish = (sq) => { if (id === thinkId) done(sq); };
+    if (worker) {
+      worker.onmessage = (e) => finish(e.data.sq);
+      worker.onerror = () => { worker = null; askEngine(level, done); };
+      worker.postMessage({ id, b, side, level });
+    } else setTimeout(() => finish(E.think(b, side, level)), 30);
+  }
+
+  // ---------- Saved data ----------
+  let record = {}, prefs = { side: 1 }, G = null;
+  try { const sv = JSON.parse(localStorage.getItem(STORE) || '{}'); record = sv.record || {}; if (sv.prefs) prefs = sv.prefs; if (sv.game && Array.isArray(sv.game.b) && sv.game.b.length === 64) G = sv.game; } catch (e) {}
+  const recOf = (k) => (record[k] = record[k] || { w: 0, l: 0, d: 0 });
+  function persist() { try { localStorage.setItem(STORE, JSON.stringify({ record, prefs, game: G && !G.over ? G : null })); } catch (e) {} }
+
+  // ---------- Board ----------
+  const boardEl = $('board'), sqs = [];
+  for (let i = 0; i < 64; i++) {
+    const d = document.createElement('button'); d.className = 'sq'; d.dataset.i = i; d.setAttribute('role', 'gridcell');
+    let html = '';
+    if ((i & 7) === 0) html += `<span class="coord r">${(i >> 3) + 1}</span>`;
+    if ((i >> 3) === 7) html += `<span class="coord f">${'abcdefgh'[i & 7]}</span>`;
+    d.innerHTML = html + '<span class="slot"></span>';
+    boardEl.appendChild(d); sqs.push(d);
+  }
+  let shown = new Array(64).fill(0), hintSq = -1, busy = false, viewOnly = false;
+  function layout() {
+    const app = $('app'), W = app.clientWidth, H = app.clientHeight;
+    const portrait = H > W * 1.05; app.classList.toggle('portrait', portrait);
+    const side = portrait ? Math.min(W - 16, H - $('panel').offsetHeight - 24) : Math.min(W - 210 - 46, H - 20);
+    const s = Math.max(200, Math.floor(side / 8) * 8);
+    boardEl.style.width = s + 'px'; boardEl.style.height = s + 'px'; boardEl.style.setProperty('--sq', (s / 8) + 'px');
+  }
+  window.addEventListener('resize', layout);
+  const humanTurn = () => G && !G.over && (G.mode === 'two' || G.turn === G.human);
+
+  function render(animate) {
+    if (!G) return;
+    const legal = humanTurn() && !busy ? new Set(E.moves(G.b, G.turn)) : new Set();
+    for (let i = 0; i < 64; i++) {
+      const d = sqs[i], v = G.b[i], slot = d.querySelector('.slot');
+      d.classList.toggle('legal', legal.has(i));
+      d.classList.toggle('hint', i === hintSq);
+      d.classList.toggle('last', G.last === i);
+      if (v !== shown[i]) {
+        slot.innerHTML = v ? `<div class="disc ${v > 0 ? 'b' : 'w'}${animate ? (shown[i] ? ' flip' : ' drop') : ''}"></div>` : '';
+        shown[i] = v;
+      }
+      d.setAttribute('aria-label', sqName(i) + ': ' + (v ? NAME[v].toLowerCase() : legal.has(i) ? 'empty, you can play here' : 'empty'));
+    }
+    let nb = 0, nw = 0; for (const v of G.b) { if (v > 0) nb++; else if (v < 0) nw++; }
+    $('n-b').textContent = nb; $('n-w').textContent = nw;
+    const two = G.mode === 'two';
+    $('who-b').textContent = two ? 'Black' : G.human === 1 ? 'You' : 'Computer';
+    $('who-w').textContent = two ? 'White' : G.human === -1 ? 'You' : 'Computer';
+    $('side-b').classList.toggle('turn', !G.over && G.turn === 1);
+    $('side-w').classList.toggle('turn', !G.over && G.turn === -1);
+    $('mode').textContent = two ? '2 players' : 'vs Computer · ' + MODES[G.mode].name;
+    $('undo-btn').disabled = !G.hist || !G.hist.length || busy;
+    $('hint-btn').disabled = !humanTurn() || busy;
+    if (!G.over) $('status').textContent = two ? NAME[G.turn] + ' to move' : G.turn !== G.human ? 'Computer is thinking…' : busy ? 'Looking for a move…' : 'Your move';
+  }
+
+  // ---------- Turns ----------
+  function doMove(sq) {
+    const side = G.turn, f = E.flips(G.b, sq, side);
+    if (!f.length) return;
+    E.play(G.b, sq, side);
+    G.last = sq; G.n = (G.n || 0) + 1; hintSq = -1;
+    sfx.place(); sfx.flip(f.length);
+    G.turn = -side;
+    render(true);
+    setTimeout(advance, 360);
+  }
+  function advance() {
+    if (!G || G.over) return;
+    if (!E.moves(G.b, G.turn).length) {
+      if (!E.moves(G.b, -G.turn).length) { endGame(); return; }
+      const who = G.mode === 'two' ? NAME[G.turn] : G.turn === G.human ? 'You have' : 'The computer has';
+      toast(G.mode === 'two' ? `${who} has no move and passes` : `${who} no move — pass`);
+      sfx.pass();
+      G.turn = -G.turn;
+    }
+    persist(); render(false);
+    if (G.mode !== 'two' && G.turn !== G.human) computerTurn();
+  }
+  function computerTurn() {
+    busy = true; render(false);
+    const t0 = performance.now();
+    askEngine(G.mode, (sq) => {
+      const wait = Math.max(0, 420 - (performance.now() - t0));
+      setTimeout(() => { busy = false; if (sq == null) { advance(); return; } doMove(sq); }, wait);
+    });
+  }
+  function endGame() {
+    G.over = true;
+    const d = E.diff(G.b);
+    let nb = 0, nw = 0; for (const v of G.b) { if (v > 0) nb++; else if (v < 0) nw++; }
+    const rec = recOf(G.mode);
+    let title, color;
+    if (G.mode === 'two') {
+      title = d > 0 ? 'Black wins!' : d < 0 ? 'White wins!' : 'Draw'; color = d ? 'var(--gold)' : 'var(--cyan)';
+      if (d > 0) rec.w++; else if (d < 0) rec.l++; else rec.d++;
+      sfx.win();
+    } else {
+      const mine = d * G.human;
+      if (mine > 0) { rec.w++; title = 'You win!'; color = 'var(--gold)'; sfx.win(); }
+      else if (mine < 0) { rec.l++; title = 'The computer wins'; color = 'var(--coral)'; sfx.lose(); }
+      else { rec.d++; title = 'Draw'; color = 'var(--cyan)'; }
+    }
+    persist();
+    $('status').textContent = title;
+    $('end-title').textContent = title; $('end-title').style.color = color;
+    $('end-score').innerHTML = `<span><i class="chip b"></i>Black ${nb}</span><span><i class="chip w"></i>White ${nw}</span>`;
+    const full = nb + nw === 64;
+    const why = full ? 'The board is full.' : 'Neither player can move, so the game is over.';
+    $('end-sub').textContent = `${why} ${G.mode === 'two' ? '2-player games' : MODES[G.mode].name + ' record'}: ${G.mode === 'two' ? `Black ${rec.w}, White ${rec.l}, drawn ${rec.d}` : `${rec.w} won, ${rec.l} lost, ${rec.d} drawn`}.`;
+    render(false);
+    setTimeout(() => { if (G.over && !viewOnly) $('end-screen').classList.add('show'); }, 900);
+  }
+
+  boardEl.addEventListener('click', (e) => {
+    const sq = e.target.closest('.sq'); if (!sq || !G || busy || !humanTurn()) return;
+    const i = +sq.dataset.i;
+    if (G.b[i] || !E.canPlay(G.b, i, G.turn)) {
+      sfx.bad();
+      if (!G.b[i]) toast('That move would not flip any discs');
+      return;
+    }
+    G.hist = G.hist || [];
+    G.hist.push({ b: G.b.slice(), turn: G.turn, last: G.last, n: G.n });
+    if (G.hist.length > 80) G.hist.shift();
+    doMove(i);
+  });
+
+  $('undo-btn').addEventListener('click', () => {
+    if (!G || busy || !G.hist || !G.hist.length) return;
+    ++thinkId;
+    const h = G.hist.pop(); G.b = h.b; G.turn = h.turn; G.last = h.last; G.n = h.n; G.over = false; hintSq = -1; viewOnly = false;
+    $('end-screen').classList.remove('show'); render(false); persist(); sfx.place();
+  });
+  $('hint-btn').addEventListener('click', () => {
+    if (!humanTurn() || busy) return;
+    busy = true; render(false); $('status').textContent = 'Looking for a move…';
+    askEngine('hint', (sq) => {
+      busy = false; hintSq = sq == null ? -1 : sq; render(false);
+      if (sq != null) toast('Try ' + sqName(sq));
+    });
+  });
+  let toastT;
+  function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 1700); }
+
+  function start(mode) {
+    ++thinkId;
+    G = { b: E.initial(), turn: 1, mode, human: mode === 'two' ? 1 : prefs.side, last: -1, n: 0, over: false, hist: [] };
+    busy = false; hintSq = -1; viewOnly = false;
+    $('start-screen').classList.remove('show'); $('end-screen').classList.remove('show');
+    layout(); render(true); persist();
+    if (mode !== 'two' && G.turn !== G.human) setTimeout(computerTurn, 300);
+  }
+  function paintPick() { document.querySelectorAll('#pick-side button').forEach((b) => b.classList.toggle('on', +b.dataset.side === prefs.side)); }
+  document.querySelectorAll('#pick-side button').forEach((b) => b.addEventListener('click', () => { prefs.side = +b.dataset.side; paintPick(); persist(); }));
+  function showMenu() {
+    const box = $('levels'); box.innerHTML = '';
+    if (G && !G.over) {
+      const b = document.createElement('button'); b.className = 'level continue';
+      b.innerHTML = `<b>Continue</b><span>${G.mode === 'two' ? '2 players' : 'vs ' + MODES[G.mode].name + ' computer, playing ' + NAME[G.human]}</span>`;
+      b.addEventListener('click', () => {
+        $('start-screen').classList.remove('show'); layout(); render(false);
+        if (G.mode !== 'two' && G.turn !== G.human && !busy) computerTurn();
+      });
+      box.appendChild(b);
+    }
+    Object.entries(MODES).forEach(([k, M]) => {
+      const b = document.createElement('button'); b.className = 'level';
+      const s = record[k]; const rec = s ? (k === 'two' ? ` · played ${s.w + s.l + s.d}` : ` · ${s.w}-${s.l}-${s.d}`) : '';
+      b.innerHTML = `<b>${M.name}</b><span>${M.desc}${rec}</span>`;
+      b.addEventListener('click', () => start(k));
+      box.appendChild(b);
+    });
+    paintPick();
+    $('start-screen').classList.add('show');
+  }
+  $('new-btn').addEventListener('click', () => { ++thinkId; busy = false; showMenu(); });
+  $('again-btn').addEventListener('click', () => start(G.mode));
+  $('review-btn').addEventListener('click', () => { viewOnly = true; $('end-screen').classList.remove('show'); });
+  $('menu-btn').addEventListener('click', () => { $('end-screen').classList.remove('show'); showMenu(); });
+  window.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); $('undo-btn').click(); }
+  });
+
+  layout(); showMenu();
+  if (G) { render(false); }
+})();
+</script>
+</body>
+</html>

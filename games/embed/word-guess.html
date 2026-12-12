@@ -174,7 +174,7 @@
     <h1>DAILY WORD GUESS</h1>
     <p>Find the hidden five-letter word in six tries. After each guess the tiles show how close you were.</p>
     <div class="demo"><span class="tile hit">C</span><span class="tile miss">R</span><span class="tile near">A</span><span class="tile miss">N</span><span class="tile miss">E</span></div>
-    <p><b>Green</b>: right letter, right spot. <b>Gold</b>: in the word, wrong spot. <b>Dark</b>: not in the word.</p>
+    <p><b>Green</b>: right letter, right spot. <b>Gold</b>: in the word, wrong spot. <b>Dark</b>: no more copies of that letter in the word.</p>
     <button class="primary" id="play-daily">Play today's word</button>
     <button class="secondary" id="play-practice">Practice with random words</button>
   </div>
@@ -340,7 +340,7 @@
         t.className = 'tile';
         const ch = g ? g[c] : (r === G.guesses.length ? typing[c] || '' : '');
         t.textContent = ch || '';
-        if (res) { t.classList.add(res[c]); t.setAttribute('aria-label', `${ch.toUpperCase()}, ${{ hit: 'correct', near: 'in the word', miss: 'not in the word' }[res[c]]}`); if (rank[res[c]] > (rank[kstate[ch]] || 0)) kstate[ch] = res[c]; }
+        if (res) { t.classList.add(res[c]); const again = res[c] === 'miss' && [...g].some((x, i) => x === ch && res[i] !== 'miss'); t.setAttribute('aria-label', `${ch.toUpperCase()}, ${{ hit: 'correct', near: 'in the word', miss: again ? 'not in the word again' : 'not in the word' }[res[c]]}`); if (rank[res[c]] > (rank[kstate[ch]] || 0)) kstate[ch] = res[c]; }
         else { if (ch) t.classList.add('filled'); t.setAttribute('aria-label', ch ? ch.toUpperCase() : 'empty'); }
       }
     }

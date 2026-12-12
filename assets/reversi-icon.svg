@@ -1,0 +1,15 @@
+<svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Reversi icon">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2f2148"/><stop offset="100%" stop-color="#1c1533"/></linearGradient>
+    <radialGradient id="blk" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#6b6286"/><stop offset="55%" stop-color="#211b30"/><stop offset="100%" stop-color="#0b0811"/></radialGradient>
+    <radialGradient id="wht" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#ece7f7"/><stop offset="100%" stop-color="#b9b0d0"/></radialGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="140" height="140" rx="28" fill="url(#bg)"/>
+  <rect x="22" y="22" width="96" height="96" rx="10" fill="#1d6b57" stroke="#f2b134" stroke-width="3" filter="url(#glow)"/>
+  <path d="M70 24v92M24 70h92" stroke="#0f3b30" stroke-width="3"/>
+  <circle cx="47" cy="47" r="18" fill="url(#wht)"/>
+  <circle cx="93" cy="47" r="18" fill="url(#blk)" stroke="#6b6286" stroke-width="1.5"/>
+  <circle cx="47" cy="93" r="18" fill="url(#blk)" stroke="#6b6286" stroke-width="1.5"/>
+  <ellipse cx="93" cy="93" rx="7" ry="18" fill="url(#wht)"/>
+</svg>

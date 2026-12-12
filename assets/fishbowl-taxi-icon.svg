@@ -1,0 +1,30 @@
+<svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fishbowl Taxi icon">
+  <defs>
+    <linearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#6cc4ff"/><stop offset="100%" stop-color="#ffe2c4"/></linearGradient>
+    <clipPath id="r"><rect width="140" height="140" rx="28"/></clipPath>
+    <clipPath id="bowl"><path d="M58 30 A26 26 0 1 0 82 30 Z"/></clipPath>
+  </defs>
+  <g clip-path="url(#r)">
+    <rect width="140" height="140" fill="url(#sky)"/>
+    <path d="M0 118 Q35 100 70 112 T140 104 V140 H0 Z" fill="#b98352"/>
+    <path d="M0 118 Q35 100 70 112 T140 104" fill="none" stroke="#4fbf60" stroke-width="6"/>
+  </g>
+  <g stroke="#2a1f45" stroke-width="3" stroke-linejoin="round">
+    <path d="M22 98 L118 98 Q124 98 123 90 L121 82 L102 80 L92 70 L50 70 L40 80 L22 82 Q17 84 18 92 Z" fill="#ffcc33"/>
+    <circle cx="44" cy="100" r="11" fill="#231b33"/><circle cx="44" cy="100" r="5" fill="#c9c3d9" stroke-width="2"/>
+    <circle cx="98" cy="100" r="11" fill="#231b33"/><circle cx="98" cy="100" r="5" fill="#c9c3d9" stroke-width="2"/>
+  </g>
+  <path d="M52 73 L68 73 L68 80 L45 80 Z M72 73 L90 73 L97 80 L72 80 Z" fill="#bfeaff"/>
+  <g fill="#2a1f45"><rect x="30" y="85" width="7" height="5"/><rect x="44" y="85" width="7" height="5"/><rect x="58" y="85" width="7" height="5"/><rect x="72" y="85" width="7" height="5"/><rect x="86" y="85" width="7" height="5"/><rect x="100" y="85" width="7" height="5"/></g>
+  <path d="M58 30 A26 26 0 1 0 82 30 Z" fill="rgba(220,245,255,0.45)"/>
+  <g clip-path="url(#bowl)"><path d="M30 44 Q50 38 70 44 T112 42 V90 H30 Z" fill="#40aaff" opacity="0.75"/></g>
+  <g transform="translate(70 52)">
+    <path d="M-14 0 L-24 -8 L-23 8 Z" fill="#ff7a2f"/>
+    <ellipse cx="0" cy="0" rx="15" ry="10" fill="#ff9a3d" stroke="#c4521a" stroke-width="1.5"/>
+    <circle cx="6" cy="-2" r="4.5" fill="#fff" stroke="#2a1f45" stroke-width="1.2"/><circle cx="7" cy="-2" r="2" fill="#2a1f45"/>
+    <ellipse cx="12" cy="4" rx="2" ry="2.6" fill="#7a1f1f"/>
+  </g>
+  <path d="M58 30 A26 26 0 1 0 82 30" fill="none" stroke="#fff" stroke-width="3"/>
+  <ellipse cx="70" cy="30" rx="13" ry="3" fill="none" stroke="#fff" stroke-width="2.5"/>
+  <g fill="#4fb8ff"><circle cx="96" cy="26" r="4"/><circle cx="104" cy="18" r="3"/><circle cx="44" cy="24" r="3.5"/></g>
+</svg>

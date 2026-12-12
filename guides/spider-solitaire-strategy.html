@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spider Solitaire Strategy: How to Win at 1, 2 and 4 Suits | PlayItNow</title>
+  <meta name="description" content="How to win at Spider Solitaire: why same-suit runs matter, when to deal, how to use empty columns, and how to repair a mixed column, with a worked example." />
+  <link rel="canonical" href="https://playitnow.io/guides/spider-solitaire-strategy" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="PlayItNow" />
+  <meta property="og:title" content="Spider Solitaire Strategy: How to Win at 1, 2 and 4 Suits | PlayItNow" />
+  <meta property="og:description" content="How to win at Spider Solitaire: why same-suit runs matter, when to deal, how to use empty columns, and how to repair a mixed column, with a worked example." />
+  <meta property="og:url" content="https://playitnow.io/guides/spider-solitaire-strategy" />
+  <meta property="og:image" content="https://playitnow.io/assets/screenshots/spider-solitaire-2suits.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Spider Solitaire Strategy: How to Win at 1, 2 and 4 Suits | PlayItNow" />
+  <meta name="twitter:description" content="How to win at Spider Solitaire: why same-suit runs matter, when to deal, how to use empty columns, and how to repair a mixed column, with a worked example." />
+  <meta name="twitter:image" content="https://playitnow.io/assets/screenshots/spider-solitaire-2suits.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="/assets/playitnow-icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/playitnow-icon.png" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "Spider Solitaire Strategy: How to Win at 1, 2 and 4 Suits",
+      "description": "How to win at Spider Solitaire: why same-suit runs matter, when to deal, how to use empty columns, and how to repair a mixed column, with a worked example.",
+      "url": "https://playitnow.io/guides/spider-solitaire-strategy",
+      "mainEntityOfPage": "https://playitnow.io/guides/spider-solitaire-strategy",
+      "datePublished": "2026-12-05",
+      "dateModified": "2026-12-05",
+      "author": {
+        "@type": "Organization",
+        "name": "AitsimStudio"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "PlayItNow",
+        "url": "https://playitnow.io"
+      },
+      "image": "https://playitnow.io/assets/screenshots/spider-solitaire-2suits.jpg",
+      "inLanguage": "en",
+      "about": {
+        "@type": "VideoGame",
+        "name": "Spider Solitaire",
+        "url": "https://playitnow.io/games/spider-solitaire"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "PlayItNow",
+          "item": "https://playitnow.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://playitnow.io/guides"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Spider Solitaire Strategy: How to Win at 1, 2 and 4 Suits",
+          "item": "https://playitnow.io/guides/spider-solitaire-strategy"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6530474312289669"
+       crossorigin="anonymous"></script>
+</head>
+<body>
+
+  <header class="marquee">
+    <div class="marquee__bar">
+      <a href="/" class="marquee__title">PlayItNow</a>
+      <nav class="marquee__nav">
+        <a href="/">Play</a>
+        <a href="/guides">Guides</a>
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <a href="/" class="back-link">&larr; All games</a>
+    <p class="eyebrow">Guide</p>
+    <h1>Spider Solitaire Strategy: How to Win at 1, 2 and 4 Suits</h1>
+    <p class="subhead">Spider Solitaire rewards patience more than speed. These habits, based on the exact rules of our game, will help you clear more runs and win more often, whichever number of suits you choose.</p>
+
+<p class="byline"><small>By AitsimStudio &middot; Published <time datetime="2026-12-05">December 5, 2026</time></small></p>
+
+    <p>
+      This guide uses the rules of our free <a href="/games/spider-solitaire">Spider Solitaire game</a>:
+      two decks, ten columns, five deals from the stock, and the goal of building eight complete runs
+      from King down to Ace in one suit. If you have never played, the
+      <a href="/games/spider-solitaire">game page</a> explains the rules in full. Everything below
+      applies to all three modes, and the last sections explain what changes as you add suits.
+    </p>
+
+    <h2>Know what you are working with</h2>
+    <p>
+      Most of the deck is hidden at the start, so it helps to know the numbers. Of the 104 cards,
+      54 are dealt to the table and only 10 of them are face up. The other 50 wait in the stock,
+      and each deal puts one card on every column, so the stock gives you exactly five deals.
+    </p>
+    <table class="info-table">
+      <thead><tr><th>At the start of every game</th><th>Cards</th></tr></thead>
+      <tbody>
+        <tr><td>Columns 1 to 4</td><td>6 each</td></tr>
+        <tr><td>Columns 5 to 10</td><td>5 each</td></tr>
+        <tr><td>Face-up cards on the table</td><td>10</td></tr>
+        <tr><td>Face-down cards on the table</td><td>44</td></tr>
+        <tr><td>Cards in the stock</td><td>50 (five deals of 10)</td></tr>
+      </tbody>
+    </table>
+    <p>
+      Those 44 face-down cards are the real opponent. Every move that turns one over gives you new
+      information and new options, while a move that only shuffles face-up cards around rarely
+      changes much. The four columns that start with six cards hold one more hidden card each, so
+      they take a little longer to clear.
+    </p>
+
+    <h2>1. Understand the two kinds of moves</h2>
+    <p>
+      Spider has one rule that shapes every decision. You may place a single card on any card one
+      rank higher, whatever its suit, so a 6♥ can go on a 7♠. But cards only move together as a
+      group when they form a run of the same suit in order, such as 9♠ 8♠ 7♠. That gives you two
+      very different kinds of moves:
+    </p>
+    <ul>
+      <li><strong>Same-suit moves</strong> build runs that can move as a unit and, once they reach King to Ace, clear off the table. These are almost always good.</li>
+      <li><strong>Mixed-suit moves</strong> are allowed, but they create a break. The cards above the break can no longer travel with the cards below it, and the column becomes harder to take apart later.</li>
+    </ul>
+    <p>
+      When you have a choice, put a card on a card of its own suit. In our game, tapping a card
+      does this for you: it sends the card or run to a column where the top card is the same suit
+      if there is one, otherwise to any column where it fits, and only then to an empty column.
+    </p>
+
+    <h2>2. Turn over face-down cards first</h2>
+    <p>
+      If two moves look equally useful, choose the one that uncovers a hidden card. A newly turned
+      card might be the one you need to finish a run or to empty a column. The Hint button in our
+      game follows the same idea: it prefers same-suit moves, and after that it prefers moves that
+      reveal a face-down card or clear a column.
+    </p>
+    <p>
+      Short columns deserve extra attention. A column with only one or two hidden cards left is
+      close to becoming empty, and an empty column is the most valuable thing you can have.
+    </p>
+
+    <h2>3. Use empty columns well</h2>
+    <p>
+      An empty column accepts any card or any same-suit run, which makes it a workspace for
+      untangling the rest of the table. Good uses for an empty column are:
+    </p>
+    <ul>
+      <li><strong>Splitting a mixed column.</strong> Move the top same-suit run into the empty column, deal with the card that was underneath, then bring the run back or onto a better card.</li>
+      <li><strong>Reaching a hidden card.</strong> Park a run in the empty column for a moment so you can turn over the card below it.</li>
+      <li><strong>Holding a King.</strong> A King can only move into an empty column, and a column that starts with a King is the natural place to build a complete run.</li>
+    </ul>
+    <p>
+      Remember that our game, like classic Spider, does not let you deal while any column is
+      empty. Do the useful work first, then fill the column with the card or run that does the
+      least harm there before you deal. If you press Hint with nothing else to do, it will suggest
+      a card to put in the empty column for exactly this reason.
+    </p>
+
+    <h2>4. Deal only when you are truly stuck</h2>
+    <p>
+      A deal drops a new card on top of every column at once. That can bury a run you were about
+      to move, or cover the face-down card you were trying to reach. Before you deal, check every
+      column for a move that turns a card over, builds in suit, or empties a column. Deal when
+      none of those are left, not as soon as the first easy moves run out.
+    </p>
+    <p>
+      Just before a deal, it also pays to tidy up: if you can rearrange cards so that each column
+      ends in a high card or a long run, the ten new cards are more likely to land somewhere they
+      can be used. Any run that a deal happens to complete, King to Ace in one suit, still clears
+      automatically.
+    </p>
+
+    <h2>Worked example: repairing a mixed column</h2>
+    <p>
+      Mixed columns are the main reason games of 2 and 4 suits get stuck, so it is worth knowing
+      how to fix them. Here is a typical position from a 2-suit game, showing only the face-up
+      cards at the end of four columns:
+    </p>
+    <p class="table-caption">Face-up cards at the end of four columns, top card last.</p>
+    <table class="info-table">
+      <thead><tr><th>Column</th><th>Face-up cards</th></tr></thead>
+      <tbody>
+        <tr><td>A</td><td>9♠ 8♥ 7♥ 6♥</td></tr>
+        <tr><td>B</td><td>9♥</td></tr>
+        <tr><td>C</td><td>10♠</td></tr>
+        <tr><td>D</td><td>8♠ 7♠</td></tr>
+      </tbody>
+    </table>
+    <p>
+      Column A has a break: the 8♥ 7♥ 6♥ run sits on a 9♠. Because it is a same-suit run, it can
+      move as one group, and column B ends in exactly the card it needs.
+    </p>
+    <ol>
+      <li><strong>Move 8♥ 7♥ 6♥ from column A onto the 9♥ in column B.</strong> Column B now holds a clean heart run from 9 down to 6, and column A ends in the 9♠.</li>
+      <li><strong>Move the 9♠ from column A onto the 10♠ in column C.</strong> If there was a face-down card under it, it turns over now.</li>
+      <li><strong>Move 8♠ 7♠ from column D onto the 9♠ in column C.</strong> Column C becomes a spade run from 10 down to 7, and column D moves one step closer to being empty.</li>
+    </ol>
+    <p>
+      Three moves have turned two mixed columns into two clean runs of four cards each, and they
+      may have uncovered new cards in columns A and D. The pattern to look for is the same in every
+      game: when a same-suit run sits on a card of another suit, look for a card of its own suit,
+      one rank higher, to move it onto.
+    </p>
+    <div class="screenshot-gallery">
+      <figure>
+        <img class="fit" src="/assets/screenshots/spider-solitaire-2suits.jpg" alt="Spider Solitaire 2-suit game in progress, with hearts and spades mixed across the ten columns" loading="lazy" width="800" height="450" />
+        <figcaption>A 2-suit game in progress. Each break between hearts and spades is a place where a run cannot move as one group.</figcaption>
+      </figure>
+    </div>
+
+    <h2>What changes with 1, 2 and 4 suits</h2>
+    <p>
+      The rules are the same in every mode. What changes is how often a card fits on its own suit.
+    </p>
+    <table class="info-table">
+      <thead><tr><th>Mode</th><th>Suits in play</th><th>Copies of each card</th></tr></thead>
+      <tbody>
+        <tr><td>1 suit</td><td>Spades only</td><td>8</td></tr>
+        <tr><td>2 suits</td><td>Spades and hearts</td><td>4 of each suit</td></tr>
+        <tr><td>4 suits</td><td>All four suits</td><td>2 of each suit</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li><strong>1 suit.</strong> Every card is a spade, so every ordered run is a same-suit run and can move as a group. The game is about order and timing: keep turning over cards, keep columns short, and deal as late as you can. It is the best mode for learning.</li>
+      <li><strong>2 suits.</strong> Each card has four copies in its suit, so a same-suit home usually turns up before long. Be patient with mixed moves, and repair breaks as in the example above whenever a matching card appears.</li>
+      <li><strong>4 suits.</strong> Each card has only two copies in its suit, so mixed moves are often unavoidable. Empty columns become even more important, because they are the main way to sort mixed columns, and it is worth spending several moves to create one. Expect to use Undo often, and to lose some games however well you play.</li>
+    </ul>
+
+    <h2>Common mistakes to avoid</h2>
+    <ul>
+      <li><strong>Building on the wrong suit when the right one is available.</strong> Check every column before you settle for a mixed move.</li>
+      <li><strong>Filling an empty column with a single low card.</strong> A lone 3 in an empty column is hard to move again. Use the space for a King, a long run, or as temporary storage you will clear again.</li>
+      <li><strong>Dealing too early.</strong> Ten new cards can cover the runs you were building. Make every useful move first.</li>
+      <li><strong>Moving cards back and forth.</strong> A move that does not reveal a card, build in suit or empty a column usually gains nothing, and each move costs a point.</li>
+    </ul>
+
+    <h2>Scoring and undo</h2>
+    <p>
+      Our game uses the classic Spider scoring: you start with 500 points, every move, deal or undo
+      costs one point, and every completed run adds 100. Winning a game therefore always adds 800
+      points for the runs, and the rest of your score depends on how few moves you needed. If you
+      want a high score, plan a few moves ahead instead of trying ideas and undoing them. If you
+      just want to win, use Undo freely: losing a few points is better than losing the game.
+    </p>
+    <p>
+      If you enjoy Spider, try <a href="/games/freecell">FreeCell</a>, where every card is face up
+      from the start and the challenge is pure planning, or the classic
+      <a href="/games/solitaire">Klondike Solitaire</a>. Our
+      <a href="/guides/freecell-strategy">FreeCell strategy guide</a> explains how free cells and
+      empty columns work there. You can find all of these games on our
+      <a href="/classic-games">classic games</a> page.
+    </p>
+
+    <h2>Play the games in this guide</h2>
+    <ul class="plain"><li><a href="/games/spider-solitaire">Spider Solitaire</a></li><li><a href="/games/freecell">FreeCell</a></li><li><a href="/games/solitaire">Solitaire</a></li></ul>
+    <p><a href="/guides">&larr; All guides</a></p>
+
+  </main>
+
+  <footer>
+    <div class="footer__bar">
+      <span>&copy; <span id="year"></span> PlayItNow &middot; by AitsimStudio</span>
+      <div class="footer__links">
+        <a href="/about">About</a>
+        <a href="/how-we-make-games">How we make games</a>
+        <a href="/guides">Guides</a>
+        <a href="/updates">Updates</a>
+        <a href="/contact">Contact</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Use</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

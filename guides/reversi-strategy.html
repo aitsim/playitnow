@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reversi Strategy: Corners, Mobility and How to Beat the Computer | PlayItNow</title>
+  <meta name="description" content="How to win at Reversi: why corners matter, which squares to avoid, how to limit your opponent's moves, and a worked example checked with our game's computer player." />
+  <link rel="canonical" href="https://playitnow.io/guides/reversi-strategy" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="PlayItNow" />
+  <meta property="og:title" content="Reversi Strategy: Corners, Mobility and How to Beat the Computer | PlayItNow" />
+  <meta property="og:description" content="How to win at Reversi: why corners matter, which squares to avoid, how to limit your opponent's moves, and a worked example checked with our game's computer player." />
+  <meta property="og:url" content="https://playitnow.io/guides/reversi-strategy" />
+  <meta property="og:image" content="https://playitnow.io/assets/screenshots/reversi-hint.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Reversi Strategy: Corners, Mobility and How to Beat the Computer | PlayItNow" />
+  <meta name="twitter:description" content="How to win at Reversi: why corners matter, which squares to avoid, how to limit your opponent's moves, and a worked example checked with our game's computer player." />
+  <meta name="twitter:image" content="https://playitnow.io/assets/screenshots/reversi-hint.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="/assets/playitnow-icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/playitnow-icon.png" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "Reversi Strategy: Corners, Mobility and How to Beat the Computer",
+      "description": "How to win at Reversi: why corners matter, which squares to avoid, how to limit your opponent's moves, and a worked example checked with our game's computer player.",
+      "url": "https://playitnow.io/guides/reversi-strategy",
+      "mainEntityOfPage": "https://playitnow.io/guides/reversi-strategy",
+      "datePublished": "2026-12-05",
+      "dateModified": "2026-12-05",
+      "author": {
+        "@type": "Organization",
+        "name": "AitsimStudio"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "PlayItNow",
+        "url": "https://playitnow.io"
+      },
+      "image": "https://playitnow.io/assets/screenshots/reversi-hint.jpg",
+      "inLanguage": "en",
+      "about": {
+        "@type": "VideoGame",
+        "name": "Reversi",
+        "url": "https://playitnow.io/games/reversi"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "PlayItNow",
+          "item": "https://playitnow.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://playitnow.io/guides"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Reversi Strategy: Corners, Mobility and How to Beat the Computer",
+          "item": "https://playitnow.io/guides/reversi-strategy"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6530474312289669"
+       crossorigin="anonymous"></script>
+  <style>
+    .board-wrap { overflow-x: auto; margin: 0.6rem 0 1rem; }
+    table.rboard { border-collapse: collapse; margin: 0 auto; background: #1d6b57; border: 3px solid #3b2f66; }
+    table.rboard th { color: var(--ink-dim); font-size: 0.8rem; font-weight: 600; padding: 2px 6px; background: transparent; border: none; }
+    table.rboard td { width: 2.1rem; height: 2.1rem; text-align: center; vertical-align: middle; border: 1px solid #0f3b30; font-size: 1.35rem; line-height: 1; padding: 0; color: #fff; }
+    table.rboard td.b { color: #111; text-shadow: 0 0 1px #888; } table.rboard td.w { color: #fff; }
+    table.rboard td.x { background: #7a2e3a; font-size: 0.9rem; font-weight: 700; } table.rboard td.c { background: #6b5a2a; font-size: 0.9rem; font-weight: 700; } table.rboard td.k { background: #2f7d4e; font-size: 0.9rem; font-weight: 700; }
+    @media (max-width: 400px) { table.rboard td { width: 1.85rem; height: 1.85rem; font-size: 1.15rem; } }
+  </style>
+</head>
+<body>
+
+  <header class="marquee">
+    <div class="marquee__bar">
+      <a href="/" class="marquee__title">PlayItNow</a>
+      <nav class="marquee__nav">
+        <a href="/">Play</a>
+        <a href="/guides">Guides</a>
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <a href="/" class="back-link">&larr; All games</a>
+    <p class="eyebrow">Guide</p>
+    <h1>Reversi Strategy: Corners, Mobility and How to Beat the Computer</h1>
+    <p class="subhead">In Reversi the score can swing wildly until the very last move, so the player with the most discs in the middle of the game is often the one who loses. These ideas explain why, and how to use them against our computer opponent.</p>
+
+<p class="byline"><small>By AitsimStudio &middot; Published <time datetime="2026-12-05">December 5, 2026</time></small></p>
+
+    <p>
+      This guide uses the rules and board of our free <a href="/games/reversi">Reversi game</a>: an
+      8 by 8 board, Black moves first, and every move must trap and flip at least one of your
+      opponent&rsquo;s discs. Squares are named the same way as in the game, with columns a to h from
+      left to right and rows 1 to 8 from top to bottom. If you have never played, the
+      <a href="/games/reversi">game page</a> explains the rules in full.
+    </p>
+
+    <h2>1. The disc count only matters at the end</h2>
+    <p>
+      Because one move can flip a whole line, a big lead can vanish in a few turns. What decides
+      the game is not how many discs you have now, but how many you will have when the board is
+      full. In the middle of the game, having fewer discs is often an advantage: your opponent has
+      fewer of your discs to flip, so they have fewer legal moves, and you get to choose where the
+      game goes. Strong players are happy to trail on the disc count until the last dozen moves.
+    </p>
+
+    <h2>2. Corners are permanent</h2>
+    <p>
+      A disc in a corner can never be flipped, because no line can run through it and come out the
+      other side. A corner disc also protects its neighbours: once you own a corner, you can build
+      along both edges from it, and those discs become safe too. Over a whole game, the player who
+      takes more corners usually wins, so a lot of good Reversi is about getting corners and not
+      giving them away.
+    </p>
+
+    <h2>3. Know the X-squares and C-squares</h2>
+    <p>
+      The squares next to each corner are where corners are lost. Players give them names:
+    </p>
+    <div class="board-wrap"><table class="rboard"><thead><tr><th></th><th>a</th><th>b</th><th>c</th><th>d</th><th>e</th><th>f</th><th>g</th><th>h</th></tr></thead><tbody><tr><th>1</th><td class="k">★</td><td class="c">C</td><td></td><td></td><td></td><td></td><td class="c">C</td><td class="k">★</td></tr><tr><th>2</th><td class="c">C</td><td class="x">X</td><td></td><td></td><td></td><td></td><td class="x">X</td><td class="c">C</td></tr><tr><th>3</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><th>4</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><th>5</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><th>6</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><th>7</th><td class="c">C</td><td class="x">X</td><td></td><td></td><td></td><td></td><td class="x">X</td><td class="c">C</td></tr><tr><th>8</th><td class="k">★</td><td class="c">C</td><td></td><td></td><td></td><td></td><td class="c">C</td><td class="k">★</td></tr></tbody></table></div>
+    <ul>
+      <li><strong>X-squares</strong> (b2, g2, b7 and g7) sit diagonally next to a corner. A disc on an X-square often lets your opponent take the corner along the diagonal straight away.</li>
+      <li><strong>C-squares</strong> (a2, b1, g1, h2, a7, b8, g8 and h7) sit next to a corner along the edge. They are less dangerous than X-squares, but they can also hand over a corner, especially later in the game.</li>
+    </ul>
+    <p>
+      While a corner is still empty, avoid its X-square unless you have a very good reason, and be
+      careful with its C-squares. Once a corner is taken, the squares beside it are no longer
+      dangerous, and our game&rsquo;s computer player stops treating them as risky too.
+    </p>
+
+    <h2>4. Mobility: count your opponent&rsquo;s moves</h2>
+    <p>
+      Mobility means the number of legal moves a player has. If your opponent has only a few
+      moves, and some of them are bad ones such as X-squares, they will eventually be forced to
+      play one. That is how most corners are won: not by grabbing them, but by leaving the opponent
+      with nothing else to play. Two habits help:
+    </p>
+    <ul>
+      <li><strong>Prefer quiet moves.</strong> A move that flips one or two discs in the middle of your own discs changes little for your opponent. A move that flips a long line usually opens new squares for them.</li>
+      <li><strong>Avoid frontier discs.</strong> Discs next to empty squares give your opponent places to play. Moves that keep your discs on the inside, surrounded by other discs, take options away from them.</li>
+    </ul>
+
+    <h2>Worked example: choosing a move for Black</h2>
+    <p>
+      Here is a real position from a game against our Medium computer. Black (●) has 17 discs and
+      White (○) has 13, and it is Black&rsquo;s turn.
+    </p>
+    <div class="board-wrap"><table class="rboard"><thead><tr><th></th><th>a</th><th>b</th><th>c</th><th>d</th><th>e</th><th>f</th><th>g</th><th>h</th></tr></thead><tbody><tr><th>1</th><td></td><td></td><td class="w" aria-label="white">○</td><td class="w" aria-label="white">○</td><td></td><td></td><td></td><td></td></tr><tr><th>2</th><td></td><td></td><td class="b" aria-label="black">●</td><td class="b" aria-label="black">●</td><td class="b" aria-label="black">●</td><td class="b" aria-label="black">●</td><td></td><td></td></tr><tr><th>3</th><td class="w" aria-label="white">○</td><td class="w" aria-label="white">○</td><td class="b" aria-label="black">●</td><td class="b" aria-label="black">●</td><td class="w" aria-label="white">○</td><td class="w" aria-label="white">○</td><td class="b" aria-label="black">●</td><td class="b" aria-label="black">●</td></tr><tr><th>4</th><td class="w" aria-label="white">○</td><td></td><td class="b" aria-label="black">●</td><td class="w" aria-label="white">○</td><td class="b" aria-label="black">●</td><td class="b" aria-label="black">●</td><td class="b" aria-label="black">●</td><td class="b" aria-label="black">●</td></tr><tr><th>5</th><td></td><td class="w" aria-label="white">○</td><td class="w" aria-label="white">○</td><td class="b" aria-label="black">●</td><td class="b" aria-label="black">●</td><td class="b" aria-label="black">●</td><td></td><td></td></tr><tr><th>6</th><td></td><td class="w" aria-label="white">○</td><td class="w" aria-label="white">○</td><td class="w" aria-label="white">○</td><td></td><td class="b" aria-label="black">●</td><td></td><td></td></tr><tr><th>7</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><th>8</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table></div>
+    <p>
+      Black has eight legal moves. We checked every one with our game&rsquo;s own rules engine, counting
+      how many discs it flips, how many moves White has afterwards, and whether it lets White take
+      a corner straight away:
+    </p>
+    <table class="info-table">
+      <thead><tr><th>Black plays</th><th>Discs flipped</th><th>White&rsquo;s moves after</th><th>Gives White a corner?</th></tr></thead>
+      <tbody>
+        <tr><td>a6</td><td>1</td><td>12</td><td>No</td></tr>
+        <tr><td>a5</td><td>2</td><td>12</td><td>No</td></tr>
+        <tr><td>c7</td><td>3</td><td>14</td><td>No</td></tr>
+        <tr><td>d7</td><td>1</td><td>13</td><td>No</td></tr>
+        <tr><td>a7 (C-square)</td><td>4</td><td>9</td><td>No, but it sits next to the empty a8 corner</td></tr>
+        <tr><td>a2 (C-square)</td><td>1</td><td>12</td><td>Yes, a1</td></tr>
+        <tr><td>g2 (X-square)</td><td>1</td><td>11</td><td>Yes, h1</td></tr>
+        <tr><td>b7 (X-square)</td><td>1</td><td>15</td><td>Yes, a8</td></tr>
+      </tbody>
+    </table>
+    <p>
+      Three moves can be ruled out at once, because each hands White a corner on the next turn:
+      a2, g2 and b7. The move that flips the most discs, c7, also gives White the most choices. The
+      C-square a7 looks tempting because it leaves White only nine moves, but it puts a Black disc
+      right beside the empty a8 corner, which can cost that corner later. Our Hard computer, given
+      this position five times, chose <strong>a6</strong> every time: a quiet move that flips a
+      single disc, gives nothing away and keeps the edge under control. It is also the move the
+      Hint button suggests in this position.
+    </p>
+    <div class="screenshot-gallery">
+      <figure>
+        <img class="fit" src="/assets/screenshots/reversi-hint.jpg" alt="Reversi hint highlighting the square a6 in gold, with the message Try a6" loading="lazy" width="800" height="450" />
+        <figcaption>The same position in our game, with the Hint button pointing to a6.</figcaption>
+      </figure>
+    </div>
+
+    <h2>5. Openings: the first replies</h2>
+    <p>
+      Black has four first moves, d3, c4, f5 and e6, and they are all the same move turned
+      around the board. After Black plays f5, White has three replies, and each has a name:
+    </p>
+    <ul>
+      <li><strong>d6, the perpendicular opening.</strong> The most common reply, and a solid choice.</li>
+      <li><strong>f6, the diagonal opening.</strong> Also popular. In our game it leaves Black with only four moves, one fewer than the other replies.</li>
+      <li><strong>f4, the parallel opening.</strong> Many players consider it the weakest of the three for White.</li>
+    </ul>
+    <p>
+      You do not need to memorise long opening lines to play well. In the first ten or so moves,
+      keep your discs near the centre, make quiet moves, and avoid the edges unless a move there is
+      clearly safe.
+    </p>
+
+    <h2>6. Edges and the end of the game</h2>
+    <p>
+      Edges are safer than the middle, because discs on an edge can only be flipped along that
+      edge. But filling an edge too early can give your opponent a way in, and a single disc
+      squeezed between two of your opponent&rsquo;s on an edge is easy to attack. Take edge squares
+      when they are safe or when they force your opponent into a bad move.
+    </p>
+    <p>
+      Near the end, the board breaks up into small empty regions. A useful rule of thumb is
+      parity: try to be the player who makes the last move in each region, because the last move
+      flips discs that can no longer be flipped back. If you can make your opponent pass, you get
+      two moves in a row, which is often worth more than any single move.
+    </p>
+
+    <h2>How our computer opponent plays</h2>
+    <p>
+      Knowing how the computer thinks helps you plan against it. Easy looks only one move ahead and
+      sometimes plays a random move, so it often walks into the X-square trap. Medium looks three
+      moves ahead and weighs corners, the squares beside them and mobility, much like the ideas in
+      this guide. Hard searches several moves deeper for about a second per move, and once around
+      14 squares are left it calculates the rest of the game exactly, so you need to be ahead in
+      corners and position before the ending starts. In our own test games, Medium beat Easy in all
+      40 games and Hard beat Medium in all 12.
+    </p>
+
+    <h2>Common mistakes to avoid</h2>
+    <ul>
+      <li><strong>Flipping as many discs as possible.</strong> Big flips feel good, but they usually open up new moves for your opponent.</li>
+      <li><strong>Playing an X-square early.</strong> It is the quickest way to lose a corner.</li>
+      <li><strong>Grabbing edges for their own sake.</strong> An edge move is only good if it is safe and does not open a way into the corner.</li>
+      <li><strong>Panicking about the score.</strong> Being behind on discs in the middle game is normal, and often good.</li>
+    </ul>
+
+    <h2>Practise with hints and undo</h2>
+    <p>
+      Our game shows every legal move as a dot, so you can quickly count both your options and your
+      opponent&rsquo;s. Try a few games against Medium, and before each move ask: does this give away a
+      corner, and how many moves will my opponent have? If a move goes badly, press Undo to take it
+      back together with the computer&rsquo;s reply, then press Hint and compare its suggestion with your
+      idea.
+    </p>
+    <p>
+      If you enjoy Reversi, try <a href="/games/chess">Chess</a> or <a href="/games/checkers">Checkers</a>,
+      both against the computer at three levels or with a friend. You can find all of them on our
+      <a href="/classic-games">classic games</a> page.
+    </p>
+
+    <h2>Play the games in this guide</h2>
+    <ul class="plain"><li><a href="/games/reversi">Reversi</a></li><li><a href="/games/chess">Chess</a></li><li><a href="/games/checkers">Checkers</a></li></ul>
+    <p><a href="/guides">&larr; All guides</a></p>
+
+  </main>
+
+  <footer>
+    <div class="footer__bar">
+      <span>&copy; <span id="year"></span> PlayItNow &middot; by AitsimStudio</span>
+      <div class="footer__links">
+        <a href="/about">About</a>
+        <a href="/how-we-make-games">How we make games</a>
+        <a href="/guides">Guides</a>
+        <a href="/updates">Updates</a>
+        <a href="/contact">Contact</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Use</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

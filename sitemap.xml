@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://playitnow.io/</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
   </url>
   <url>
     <loc>https://playitnow.io/games/neon-slither</loc>
@@ -54,7 +54,7 @@
   </url>
   <url>
     <loc>https://playitnow.io/arcade-games</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-05</lastmod>
   </url>
   <url>
     <loc>https://playitnow.io/shop-games</loc>
@@ -62,7 +62,7 @@
   </url>
   <url>
     <loc>https://playitnow.io/about</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-05</lastmod>
   </url>
   <url>
     <loc>https://playitnow.io/contact</loc>
@@ -78,7 +78,7 @@
   </url>
   <url>
     <loc>https://playitnow.io/guides</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-05</lastmod>
   </url>
   <url>
     <loc>https://playitnow.io/guides/hangman-strategy</loc>
@@ -110,7 +110,7 @@
   </url>
   <url>
     <loc>https://playitnow.io/updates</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-05</lastmod>
   </url>
   <url>
     <loc>https://playitnow.io/guides/neon-pop-strategy</loc>
@@ -121,12 +121,20 @@
     <lastmod>2026-11-28</lastmod>
   </url>
   <url>
+    <loc>https://playitnow.io/guides/reversi-strategy</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://playitnow.io/guides/spider-solitaire-strategy</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
     <loc>https://playitnow.io/guides/freecell-strategy</loc>
     <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://playitnow.io/classic-games</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
   </url>
   <url>
     <loc>https://playitnow.io/word-games</loc>
@@ -162,7 +170,7 @@
   </url>
   <url>
     <loc>https://playitnow.io/games/spider-solitaire</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-05</lastmod>
   </url>
   <url>
     <loc>https://playitnow.io/games/freecell</loc>
@@ -175,6 +183,14 @@
   <url>
     <loc>https://playitnow.io/games/neon-merge</loc>
     <lastmod>2026-12-02</lastmod>
+  </url>
+  <url>
+    <loc>https://playitnow.io/games/fishbowl-taxi</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://playitnow.io/games/reversi</loc>
+    <lastmod>2026-12-05</lastmod>
   </url>
   <url>
     <loc>https://playitnow.io/games/chess</loc>

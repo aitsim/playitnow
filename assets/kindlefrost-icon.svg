@@ -1,0 +1,34 @@
+<svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kindlefrost icon">
+  <defs>
+    <linearGradient id="kfSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1838"/><stop offset="1" stop-color="#2f2a52"/></linearGradient>
+    <radialGradient id="kfWarm" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffb347" stop-opacity="0.9"/><stop offset="0.55" stop-color="#ff8a3d" stop-opacity="0.35"/><stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/></radialGradient>
+    <radialGradient id="kfGround" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#9a9a5c"/><stop offset="0.75" stop-color="#8f8a57"/><stop offset="1" stop-color="#8f8a57" stop-opacity="0"/></radialGradient>
+    <clipPath id="kfR"><rect width="140" height="140" rx="28"/></clipPath>
+  </defs>
+  <g clip-path="url(#kfR)">
+    <rect width="140" height="140" fill="url(#kfSky)"/>
+    <ellipse cx="70" cy="112" rx="90" ry="40" fill="#e8f0f8"/>
+    <ellipse cx="70" cy="108" rx="48" ry="20" fill="url(#kfGround)"/>
+    <circle cx="70" cy="62" r="62" fill="url(#kfWarm)"/>
+    <!-- pines in the snow -->
+    <g fill="#2f6b55"><path d="M14 112 l9 -24 l9 24z"/><path d="M118 114 l8 -22 l8 22z"/></g>
+    <g fill="#f4f8fc"><path d="M23 88 l-4 10 l4 -2 l4 2z"/><path d="M126 92 l-3 9 l3 -2 l3 2z"/></g>
+    <!-- tent -->
+    <path d="M96 112 l12 -20 l12 20z" fill="#c9a36b"/><path d="M104 112 l4 -12 l4 12z" fill="#3b2a20"/>
+    <!-- the Ember Tree -->
+    <path d="M65 112 q2 -18 3 -30 h6 q1 12 3 30z" fill="#4a3426"/>
+    <path d="M70 108 l1 -22" stroke="#ffcf7a" stroke-width="2"/>
+    <g>
+      <circle cx="71" cy="58" r="20" fill="#ff8a3d"/>
+      <circle cx="55" cy="68" r="14" fill="#ffb347"/>
+      <circle cx="87" cy="68" r="14" fill="#ff6a3d"/>
+      <circle cx="61" cy="45" r="12" fill="#ffb347"/>
+      <circle cx="81" cy="45" r="12" fill="#ff8a3d"/>
+      <circle cx="71" cy="36" r="10" fill="#ffc861"/>
+    </g>
+    <g fill="#fff3c4"><circle cx="64" cy="52" r="3"/><circle cx="80" cy="60" r="2.6"/><circle cx="58" cy="66" r="2.2"/><circle cx="74" cy="40" r="2.2"/></g>
+    <!-- rising embers and snow -->
+    <g fill="#ffcf7a"><rect x="88" y="26" width="3" height="3"/><rect x="52" y="22" width="2.5" height="2.5"/><rect x="96" y="40" width="2" height="2"/></g>
+    <g fill="#ffffff" opacity="0.9"><circle cx="20" cy="22" r="2"/><circle cx="118" cy="18" r="2.2"/><circle cx="30" cy="54" r="1.6"/><circle cx="112" cy="64" r="1.6"/><circle cx="40" cy="12" r="1.4"/></g>
+  </g>
+</svg>

@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="robots" content="noindex" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Kindlefrost</title>
+<style>
+  :root { --ink: #f4eefd; --dim: #b9b0d6; --gold: #f2b134; --ember: #ff8a3d; --coral: #ff6f59; --cyan: #6ee7ff; --ok: #7dffb3; --panel: rgba(18,14,32,0.94); --line: rgba(244,238,253,0.14); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0a1a; color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; -webkit-user-select: none; user-select: none; }
+  #app { position: relative; width: 100%; height: 100%; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  button { font: inherit; color: inherit; }
+  /* top bar */
+  #top { position: absolute; left: 0; right: 0; top: 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; padding: 6px; background: linear-gradient(rgba(13,10,26,0.88), rgba(13,10,26,0.55)); pointer-events: none; z-index: 3; }
+  #top > * { pointer-events: auto; }
+  .chip { display: flex; align-items: center; gap: 4px; background: rgba(23,17,41,0.85); border: 1px solid var(--line); border-radius: 9px; padding: 3px 7px; font-size: 13px; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+  .chip small { display: block; font-size: 10px; font-weight: 600; color: var(--dim); }
+  .chip small.bad { color: var(--coral); } .chip small.good { color: var(--ok); }
+  .chip .ico { font-size: 15px; }
+  .spacer { flex: 1; }
+  #clock { font-variant-numeric: tabular-nums; }
+  .speed { display: flex; gap: 2px; }
+  .speed button, .iconbtn { background: rgba(23,17,41,0.85); border: 1px solid var(--line); border-radius: 8px; padding: 4px 7px; font-size: 13px; font-weight: 800; cursor: pointer; min-width: 30px; }
+  .speed button.on { background: var(--gold); color: #1a1226; border-color: var(--gold); }
+  #sound-toggle.muted { opacity: 0.5; }
+  /* goals */
+  #goals { position: absolute; left: 8px; top: 78px; z-index: 2; background: rgba(18,14,32,0.82); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; font-size: 12px; max-width: 220px; pointer-events: auto; }
+  #goals b { display: block; font-size: 11px; color: var(--gold); letter-spacing: 0.06em; margin-bottom: 3px; }
+  #goals div { padding: 1px 0; } #goals .done { color: var(--dim); text-decoration: line-through; }
+  #goals .now::before { content: '▸ '; color: var(--gold); }
+  #goals.min div:not(.now) { display: none; }
+  /* bottom buttons */
+  #dock { position: absolute; left: 8px; bottom: 8px; display: flex; gap: 6px; z-index: 3; }
+  .dockbtn { background: rgba(18,14,32,0.92); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; font-size: 14px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .dockbtn:hover, .dockbtn.on { border-color: var(--gold); }
+  .dockbtn .ico { font-size: 18px; }
+  #zoom { position: absolute; right: 8px; bottom: 8px; display: flex; flex-direction: column; gap: 4px; z-index: 3; }
+  #zoom button { width: 36px; height: 36px; border-radius: 10px; background: rgba(18,14,32,0.92); border: 1px solid var(--line); font-size: 18px; font-weight: 800; cursor: pointer; }
+  /* side panel / bottom sheet */
+  #panel { position: absolute; right: 8px; top: 84px; bottom: 98px; width: 310px; z-index: 4; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px; overflow-y: auto; display: none; }
+  #panel.show { display: block; }
+  #panel h3 { margin: 0 0 2px; font-size: 18px; } #panel .sub { color: var(--dim); font-size: 12px; margin-bottom: 8px; }
+  #panel .close { position: absolute; right: 8px; top: 8px; background: none; border: none; font-size: 20px; cursor: pointer; color: var(--dim); }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0; font-size: 13px; }
+  .pill { display: inline-block; padding: 2px 7px; border-radius: 99px; font-size: 11px; font-weight: 700; background: rgba(255,255,255,0.08); }
+  .warm { color: var(--ok); } .chill { color: var(--gold); } .cold { color: var(--coral); }
+  .btn { background: var(--gold); color: #1a1226; border: none; border-radius: 9px; padding: 8px 12px; font-weight: 800; font-size: 13px; cursor: pointer; }
+  .btn:disabled { opacity: 0.45; cursor: default; }
+  .btn.ghost { background: rgba(255,255,255,0.08); color: var(--ink); border: 1px solid var(--line); }
+  .btn.danger { background: rgba(255,111,89,0.18); color: var(--coral); border: 1px solid rgba(255,111,89,0.4); }
+  .wk { display: flex; align-items: center; gap: 8px; } .wk button { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--line); background: rgba(255,255,255,0.08); font-size: 18px; font-weight: 800; cursor: pointer; }
+  .wk b { min-width: 44px; text-align: center; font-size: 16px; }
+  .names { font-size: 12px; color: var(--dim); line-height: 1.5; }
+  .card { width: 100%; text-align: left; background: rgba(255,255,255,0.05); border: 1px solid var(--line); border-radius: 11px; padding: 9px 10px; margin-bottom: 7px; cursor: pointer; display: grid; grid-template-columns: 34px 1fr; gap: 2px 8px; }
+  .card:hover { border-color: var(--gold); } .card.locked { opacity: 0.5; cursor: default; }
+  .card .ic { grid-row: span 3; font-size: 26px; display: flex; align-items: center; }
+  .card b { font-size: 14px; } .card .cost { font-size: 12px; color: var(--gold); font-weight: 700; } .card .cost.short { color: var(--coral); } .card .d { font-size: 11.5px; color: var(--dim); line-height: 1.35; }
+  .heatbtns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .heatbtns button { padding: 7px 2px; border-radius: 9px; border: 1px solid var(--line); background: rgba(255,255,255,0.06); font-weight: 800; font-size: 12px; cursor: pointer; }
+  .heatbtns button.on { background: var(--ember); color: #1a1226; border-color: var(--ember); }
+  .person { display: grid; grid-template-columns: 1fr auto; gap: 1px 6px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; }
+  .person .meta { color: var(--dim); font-size: 11px; }
+  .hbar { grid-column: span 2; height: 4px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; } .hbar i { display: block; height: 100%; background: var(--ok); }
+  .hbar i.mid { background: var(--gold); } .hbar i.low { background: var(--coral); }
+  /* placement bar */
+  #place { position: absolute; left: 50%; bottom: 60px; transform: translateX(-50%); z-index: 5; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; display: none; align-items: center; gap: 8px; font-size: 13px; max-width: calc(100% - 16px); }
+  #place.show { display: flex; }
+  #place-msg { flex: 1; min-width: 0; } #place-msg small { display: block; color: var(--dim); } #place-msg small.bad { color: var(--coral); }
+  /* toasts */
+  #toasts { position: absolute; left: 50%; top: 82px; transform: translateX(-50%); z-index: 6; display: flex; flex-direction: column; gap: 5px; align-items: center; pointer-events: none; width: min(92%, 440px); }
+  .toast { background: rgba(18,14,32,0.95); border: 1px solid var(--line); border-radius: 12px; padding: 7px 12px; font-size: 13px; font-weight: 600; text-align: center; animation: tin 0.25s ease-out; }
+  .toast.bad { border-color: rgba(255,111,89,0.6); } .toast.good { border-color: rgba(125,255,179,0.5); } .toast.ember { border-color: rgba(255,138,61,0.7); }
+  @keyframes tin { from { opacity: 0; transform: translateY(-6px); } }
+  /* screens */
+  .screen { position: absolute; inset: 0; z-index: 10; display: none; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; padding: 18px; background: radial-gradient(circle at 50% 30%, rgba(60,30,20,0.85), rgba(10,8,20,0.95) 70%); overflow-y: auto; }
+  .screen.show { display: flex; }
+  .screen > :first-child { margin-top: auto; } .screen > :last-child { margin-bottom: auto; }
+  .logo { font-size: 2.4rem; font-weight: 900; margin: 0; letter-spacing: 2px; background: linear-gradient(180deg, #ffd58a, #ff8a3d 55%, #ff5a3d); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 14px rgba(255,138,61,0.45)); }
+  .screen p { color: var(--dim); max-width: 420px; line-height: 1.45; margin: 0.6rem 0 1rem; font-size: 0.95rem; }
+  .screen .btn { font-size: 1rem; padding: 0.75rem 1.4rem; min-width: 220px; margin: 4px; }
+  .howto { font-size: 0.82rem; color: var(--dim); max-width: 430px; line-height: 1.55; margin-top: 0.8rem; } .howto b { color: var(--ink); }
+  .stats { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 0.6rem 0 1rem; }
+  .stat { background: rgba(255,255,255,0.06); border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; min-width: 80px; } .stat b { display: block; font-size: 1.3rem; } .stat span { font-size: 0.72rem; color: var(--dim); }
+  @media (max-width: 700px) {
+    #top { gap: 3px; padding: 4px; }
+    #panel { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 56%; border-radius: 16px 16px 0 0; }
+    .chip { font-size: 11.5px; padding: 2px 5px; gap: 3px; } .chip .ico { font-size: 12px; } .chip small { font-size: 9px; }
+    .speed button, .iconbtn { min-width: 0; padding: 3px 6px; font-size: 12px; }
+    .spacer { display: none; }
+    #goals { font-size: 11px; max-width: 210px; }
+    .dockbtn { padding: 7px 10px; font-size: 13px; } .dockbtn .lbl { display: none; }
+    #place { left: 8px; right: 8px; transform: none; max-width: none; bottom: 58px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="c"></canvas>
+  <div id="top">
+    <div class="chip" title="Wood"><span class="ico">🪵</span><span><span id="r-wood">0</span><small id="t-wood"></small></span></div>
+    <div class="chip" title="Coal"><span class="ico">🪨</span><span><span id="r-coal">0</span><small id="t-coal"></small></span></div>
+    <div class="chip" title="Food: raw fish and cooked meals"><span class="ico">🐟</span><span><span id="r-food">0</span><small id="t-food"></small></span></div>
+    <div class="chip" title="Survivors"><span class="ico">👥</span><span><span id="r-pop">0</span><small id="t-pop"></small></span></div>
+    <div class="chip" title="Hope: how the town feels. High hope means faster work and more newcomers."><span class="ico">💛</span><span><span id="r-hope">0</span><small id="t-hope">hope</small></span></div>
+    <div class="spacer"></div>
+    <div class="chip" title="Outside temperature"><span class="ico">🌡️</span><span><span id="r-temp">0</span><small id="t-temp">outside</small></span></div>
+    <div class="chip"><span><span id="clock">Day 1 · 06:00</span><small id="t-phase">Morning</small></span></div>
+    <div class="speed" role="group" aria-label="Game speed">
+      <button data-s="0" title="Pause" aria-label="Pause">⏸</button><button data-s="1" title="Normal speed" aria-label="Normal speed">1×</button><button data-s="2" title="Fast" aria-label="Fast">2×</button><button data-s="4" title="Very fast" aria-label="Very fast">4×</button>
+    </div>
+    <button class="iconbtn" id="menu-btn" aria-label="Menu" title="Menu">☰</button>
+  </div>
+  <div id="goals"></div>
+  <div id="toasts" aria-live="polite"></div>
+  <div id="dock">
+    <button class="dockbtn" id="build-btn"><span class="ico">🔨</span><span class="lbl">Build</span></button>
+    <button class="dockbtn" id="tree-btn"><span class="ico">🔥</span><span class="lbl">Ember Tree</span></button>
+    <button class="dockbtn" id="people-btn"><span class="ico">👥</span><span class="lbl">People</span></button>
+  </div>
+  <div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+  <div id="panel"></div>
+  <div id="place"><div id="place-msg"></div><button class="btn" id="place-ok">✓ Build</button><button class="btn ghost" id="place-cancel">✕</button></div>
+
+  <div class="screen show" id="start">
+    <h1 class="logo">KINDLEFROST</h1>
+    <p>The world froze overnight. A handful of survivors found a strange tree that glows with warmth when it is fed. Build a town around the Ember Tree and keep everyone alive through the deepening winter.</p>
+    <button class="btn" id="continue-btn" style="display:none">Continue</button>
+    <button class="btn" id="new-btn">New town</button>
+    <div class="howto">
+      <b>Feed the Ember Tree</b> with coal: its warm circle melts the snow, and everyone inside it stays warm.<br>
+      <b>Build</b> a lumber camp by the forest, a coal pit on a coal seam and a fishing hut on the frozen lake.<br>
+      <b>Assign survivors</b> to jobs, give them tents, and feed them every evening.<br>
+      Drag to look around, scroll or pinch to zoom. Survive the first <b>15 days</b>.
+    </div>
+  </div>
+  <div class="screen" id="over">
+    <h2 class="logo" style="font-size:2rem">THE LIGHT WENT OUT</h2>
+    <p id="over-sub">Nobody is left in the town.</p>
+    <div class="stats" id="over-stats"></div>
+    <button class="btn" id="over-new">Start a new town</button>
+  </div>
+  <div class="screen" id="win">
+    <h2 class="logo" style="font-size:2rem">THE FIRST FROST IS OVER</h2>
+    <p id="win-sub"></p>
+    <div class="stats" id="win-stats"></div>
+    <button class="btn" id="win-go">Keep going</button>
+  </div>
+  <div class="screen" id="menu">
+    <h2 class="logo" style="font-size:2rem">PAUSED</h2>
+    <p>Your town saves automatically in this browser.</p>
+    <button class="btn" id="menu-resume">Resume</button>
+    <button class="btn ghost" id="sound-toggle" aria-label="Toggle sound">🔊 Sound on</button>
+    <button class="btn ghost" id="menu-new">Start a new town</button>
+  </div>
+</div>
+<script>
+function KindleSim() {
+  // ---------- map ----------
+  const N = 48, C = 24;                       // map is N x N tiles; the Ember Tree covers C-1..C+1
+  const TILE = { SNOW: 0, PINE: 1, COAL: 2, ICE: 3 };
+  const TREE_X = C + 0.5, TREE_Y = C + 0.5;    // centre of the tree in tile units
+  function rngFrom(seed) { let s = seed | 0; return function () { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function rand(S) { const r = rngFrom(S.rs)(); S.rs = (S.rs + 0x9E3779B1) | 0; return r; }
+
+  // ---------- buildings ----------
+  const B = {
+    tent:      { name: 'Tent', up: 'Cabin', w: 1, h: 1, req: 1, cost: [[12, 0], [25, 3]], time: [1.5, 3], beds: [3, 4], shelter: [8, 16], workers: [0, 0],
+                 desc: 'Sleeps 3 survivors out of the wind. Upgrade to a cabin for 4 beds and much more warmth.' },
+    lumber:    { name: 'Lumber Camp', w: 2, h: 2, req: 1, cost: [[15, 0], [30, 0], [60, 10]], time: [3, 4, 5], workers: [2, 3, 4], rate: 1.2, shelter: [3, 3, 3],
+                 desc: 'Cuts wood from the pines around it. Build it next to a forest.' },
+    coal:      { name: 'Coal Pit', w: 2, h: 2, req: 1, cost: [[25, 0], [40, 5], [80, 15]], time: [3, 4, 5], workers: [2, 3, 4], rate: 0.8, shelter: [3, 3, 3],
+                 desc: 'Digs coal to feed the Ember Tree. Must be built on a dark coal seam.' },
+    fish:      { name: 'Ice-Fishing Hut', w: 2, h: 2, req: 1, cost: [[20, 0], [35, 0], [70, 10]], time: [3, 4, 5], workers: [2, 3, 4], rate: 0.6, shelter: [5, 5, 5],
+                 desc: 'Catches fish through holes in the frozen lake. Must be built on the ice.' },
+    kitchen:   { name: 'Kitchen', w: 2, h: 2, req: 2, cost: [[40, 8], [50, 10], [90, 20]], time: [4, 4, 5], workers: [1, 2, 3], rate: 2, shelter: [12, 12, 12],
+                 desc: 'Cooks raw fish into hot meals. One fish makes two meals, and hot meals keep spirits up.' },
+    infirmary: { name: 'Infirmary', w: 2, h: 2, req: 3, cost: [[50, 15], [70, 20]], time: [5, 6], workers: [1, 2], beds: [3, 6], shelter: [14, 14],
+                 desc: 'Sick and frostbitten survivors rest and heal here, faster with a healer on duty.' },
+  };
+  const TREE = { cost: [null, null, [50, 30], [110, 70], [200, 130], [320, 220]], radius: [0, 4.5, 5.5, 6.5, 7.5, 8.5], time: [0, 0, 4, 6, 8, 10], MAX: 5 };
+  const HEAT = { name: ['Off', 'Low', 'Normal', 'High'], heat: [0, 14, 24, 34], radius: [0.25, 0.75, 1, 1.25], burn: [0, 0.4, 0.7, 1.1] };
+  const TRAITS = {
+    hardy: { name: 'Hardy', desc: 'Feels the cold half as much' },
+    quick: { name: 'Quick', desc: 'Works 25% faster' },
+    cheerful: { name: 'Cheerful', desc: 'Lifts the town\'s hope every day' },
+    sickly: { name: 'Sickly', desc: 'Feels the cold more' },
+    glutton: { name: 'Big eater', desc: 'Eats two meals a day' },
+    steady: { name: 'Steady', desc: 'No special trait' },
+  };
+  const TRAIT_KEYS = ['hardy', 'quick', 'cheerful', 'sickly', 'glutton', 'steady', 'steady', 'steady'];
+  const NAMES = ['Mira', 'Tomas', 'Elin', 'Oskar', 'Noor', 'Ada', 'Bram', 'Lena', 'Ivo', 'Sofi', 'Jonah', 'Kaja', 'Ravi', 'Tilde', 'Emil', 'Yara', 'Pavel', 'Hana', 'Leo', 'Zara', 'Otto', 'Freya', 'Milo', 'Ines', 'Sami', 'Vera', 'Nils', 'Anya', 'Kofi', 'Greta', 'Luca', 'Maren', 'Teo', 'Wren', 'Arlo', 'Esme', 'Finn', 'Juno', 'Kai', 'Lior', 'Mae', 'Niko', 'Petra', 'Rune', 'Saga', 'Ugo', 'Vida', 'Yusuf'];
+
+  // ---------- new game ----------
+  function create(seed) {
+    const S = {
+      v: 1, seed, rs: seed * 7 + 3, time: 0, // time 0 = 06:00 on day 1, in game hours
+      tiles: new Array(N * N).fill(TILE.SNOW), occ: new Array(N * N).fill(0),
+      res: { wood: 70, coal: 30, fish: 16, meals: 0 },
+      tree: { level: 1, heat: 2, out: false, upg: null, burnWood: true },
+      buildings: [], people: [], nextId: 1, hope: 60, hopeDelta: 0,
+      dayLog: { meals: 0, raw: 0, hungry: 0, outside: 0, deaths: 0, arrived: 0, prod: { wood: 0, coal: 0, fish: 0, meals: 0 } },
+      stats: { maxPop: 0, deaths: 0, arrivals: 0, built: 0 }, over: null, milestone: false, events: [],
+    };
+    genMap(S);
+    // the tree's footprint
+    // the tree and the space its glowing crown needs
+    for (let y = C - 4; y <= C + 1; y++) for (let x = C - 2; x <= C + 2; x++) S.occ[y * N + x] = -1;
+    for (let i = 0; i < 8; i++) addPerson(S, true);
+    // two tents to start with
+    const t1 = { x: C - 3, y: C + 1 }, t2 = { x: C + 3, y: C + 1 };
+    [t1, t2].forEach((p) => { const b = addBuilding(S, 'tent', p.x, p.y); b.done = true; b.progress = 1; });
+    houseEveryone(S);
+    S.stats.maxPop = S.people.length;
+    return S;
+  }
+  function genMap(S) {
+    const r = () => rand(S);
+    const ang0 = r() * Math.PI * 2;
+    // forests: one close, others further out
+    const forests = [];
+    for (let i = 0; i < 6; i++) {
+      const a = ang0 + i * (Math.PI * 2 / 6) + (r() - 0.5) * 0.6, d = i === 0 ? 7.5 : 9 + r() * 9;
+      forests.push({ x: TREE_X + Math.cos(a) * d, y: TREE_Y + Math.sin(a) * d, r: 2.4 + r() * 2.2 });
+    }
+    // the frozen lake
+    const la = ang0 + Math.PI + (r() - 0.5) * 0.8, ld = 10 + r() * 2;
+    const lake = { x: TREE_X + Math.cos(la) * ld, y: TREE_Y + Math.sin(la) * ld, rx: 4 + r() * 1.5, ry: 3 + r() * 1.2 };
+    // coal seams: one fairly close
+    const seams = [];
+    for (let i = 0; i < 3; i++) {
+      const a = ang0 + Math.PI / 2 + i * (Math.PI * 2 / 3) + (r() - 0.5) * 0.5, d = i === 0 ? 8 : 11 + r() * 5;
+      seams.push({ x: Math.round(TREE_X + Math.cos(a) * d - 1), y: Math.round(TREE_Y + Math.sin(a) * d - 1) });
+    }
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const cx = x + 0.5, cy = y + 0.5, i = y * N + x;
+      const dt = Math.hypot(cx - TREE_X, cy - TREE_Y);
+      if (dt < 3.2) continue;
+      const lx = (cx - lake.x) / lake.rx, ly = (cy - lake.y) / lake.ry;
+      if (lx * lx + ly * ly < 1) { S.tiles[i] = TILE.ICE; continue; }
+      for (const f of forests) { const d = Math.hypot(cx - f.x, cy - f.y); if (d < f.r && r() < 0.78 - d / f.r * 0.35) { S.tiles[i] = TILE.PINE; break; } }
+      if (S.tiles[i] === TILE.SNOW && dt > 14 && r() < 0.06) S.tiles[i] = TILE.PINE; // scattered pines further out
+    }
+    for (const s of seams) for (let y = s.y - 1; y <= s.y + 2; y++) for (let x = s.x - 1; x <= s.x + 2; x++) {
+      if (x < 1 || y < 1 || x >= N - 1 || y >= N - 1) continue;
+      const core = x >= s.x && x <= s.x + 1 && y >= s.y && y <= s.y + 1;
+      if (core || r() < 0.35) S.tiles[y * N + x] = TILE.COAL;
+    }
+    S.lake = lake;
+  }
+  function addPerson(S, start) {
+    const used = new Set(S.people.map((p) => p.name));
+    const free = NAMES.filter((n) => !used.has(n));
+    const name = free.length ? free[Math.floor(rand(S) * free.length)] : 'Survivor ' + S.nextId;
+    const trait = TRAIT_KEYS[Math.floor(rand(S) * TRAIT_KEYS.length)];
+    const p = { id: S.nextId++, name, trait, health: start ? 90 : 70, sick: false, hungry: false, job: 0, home: 0, alive: true };
+    S.people.push(p);
+    return p;
+  }
+  function addBuilding(S, type, x, y) {
+    const d = B[type];
+    const b = { id: S.nextId++, type, x, y, level: 1, done: false, progress: 0, upg: 0, upgProgress: 0, workers: [] };
+    S.buildings.push(b);
+    for (let j = 0; j < d.h; j++) for (let i = 0; i < d.w; i++) S.occ[(y + j) * N + x + i] = b.id;
+    return b;
+  }
+  const byId = (S, id) => S.buildings.find((b) => b.id === id);
+  const personById = (S, id) => S.people.find((p) => p.id === id);
+  const living = (S) => S.people.filter((p) => p.alive);
+  const centre = (b) => ({ x: b.x + B[b.type].w / 2, y: b.y + B[b.type].h / 2 });
+
+  // ---------- clock and weather ----------
+  const day = (S) => Math.floor(S.time / 24) + 1;
+  const hour = (S) => (6 + S.time) % 24;
+  const isWork = (S) => { const h = hour(S); return h >= 8 && h < 18; };
+  function outsideTemp(S, t) {
+    const tt = t == null ? S.time : t;
+    const d = Math.floor(tt / 24) + 1, h = (6 + tt) % 24;
+    const base = -8 - Math.min(26, (d - 1) * 1.25);
+    const night = h >= 20 || h < 6 ? 8 : h >= 18 || h < 8 ? 4 : 0;
+    return Math.round((base - night) * 10) / 10;
+  }
+  function treeRadius(S) { const t = S.tree; if (t.out) return 1; return TREE.radius[t.level] * HEAT.radius[t.heat]; }
+  function treeHeat(S) { const t = S.tree; if (t.out || t.heat === 0) return 0; return HEAT.heat[t.heat] + 2 * (t.level - 1); }
+  function heatAt(S, x, y) {
+    const H = treeHeat(S); if (!H) return 0;
+    const R = treeRadius(S), d = Math.hypot(x - TREE_X, y - TREE_Y);
+    if (d <= R) return H * (1 - 0.4 * (d / R) * (d / R));
+    return H * 0.6 * Math.exp(-(d - R) / 1.5);
+  }
+  function burnRate(S) { const t = S.tree; return HEAT.burn[t.heat] * (1 + 0.25 * (t.level - 1)); }
+
+  // where is a survivor right now, and how warm is it there?
+  function spot(S, p) {
+    if (p.sick) { const inf = S.buildings.find((b) => b.type === 'infirmary' && b.done && (b.patients || []).includes(p.id)); if (inf) return { b: inf, ...centre(inf), shelter: B.infirmary.shelter[inf.level - 1] }; }
+    if (isWork(S) && p.job && !p.sick) { const b = byId(S, p.job); if (b && b.done) return { b, ...centre(b), shelter: B[b.type].shelter[b.level - 1], working: true }; }
+    if (!isWork(S) && p.home) { const b = byId(S, p.home); if (b && b.done) return { b, ...centre(b), shelter: B.tent.shelter[b.level - 1], home: true }; }
+    return { b: null, x: TREE_X, y: TREE_Y + 2.2, shelter: 0, byTree: true };
+  }
+  function feltTemp(S, p) { const s = spot(S, p); return outsideTemp(S) + heatAt(S, s.x, s.y) + s.shelter; }
+
+  // ---------- placement ----------
+  function treesNear(S, x, y, w, h, r) {
+    let n = 0;
+    for (let j = y - r; j < y + h + r; j++) for (let i = x - r; i < x + w + r; i++) {
+      if (i < 0 || j < 0 || i >= N || j >= N) continue;
+      if (S.tiles[j * N + i] === TILE.PINE) n++;
+    }
+    return n;
+  }
+  function canPlace(S, type, x, y) {
+    const d = B[type];
+    if (d.req > S.tree.level) return { ok: false, why: 'Needs Ember Tree level ' + d.req };
+    let coal = 0, ice = 0;
+    for (let j = 0; j < d.h; j++) for (let i = 0; i < d.w; i++) {
+      const tx = x + i, ty = y + j;
+      if (tx < 1 || ty < 1 || tx >= N - 1 || ty >= N - 1) return { ok: false, why: 'Too close to the edge' };
+      const k = ty * N + tx;
+      if (S.occ[k]) return { ok: false, why: 'Something is already here' };
+      const t = S.tiles[k];
+      if (t === TILE.PINE) return { ok: false, why: 'Trees are in the way' };
+      if (t === TILE.COAL) coal++; if (t === TILE.ICE) ice++;
+    }
+    const cells = d.w * d.h;
+    if (type === 'coal') { if (coal < 2) return { ok: false, why: 'Build it on a coal seam' }; }
+    else if (coal) return { ok: false, why: 'Keep the coal seams free for coal pits' };
+    if (type === 'fish') { if (ice < cells) return { ok: false, why: 'Build it on the frozen lake' }; }
+    else if (ice) return { ok: false, why: 'The ice is too thin for this' };
+    if (type === 'lumber' && treesNear(S, x, y, d.w, d.h, 2) < 4) return { ok: false, why: 'Build it next to a forest' };
+    return { ok: true };
+  }
+  function costOf(type, level) { return B[type].cost[level - 1]; }
+  function afford(S, c) { return S.res.wood >= c[0] && S.res.coal >= c[1]; }
+  function pay(S, c) { S.res.wood -= c[0]; S.res.coal -= c[1]; }
+  function build(S, type, x, y) {
+    const c = costOf(type, 1);
+    if (!afford(S, c)) return { ok: false, why: 'Not enough materials' };
+    const v = canPlace(S, type, x, y); if (!v.ok) return v;
+    pay(S, c);
+    const b = addBuilding(S, type, x, y);
+    S.events.push({ type: 'placed', b: b.id });
+    return { ok: true, b };
+  }
+  function upgrade(S, b) {
+    const d = B[b.type];
+    if (!b.done || b.upg || b.level >= d.cost.length) return { ok: false, why: 'Cannot upgrade now' };
+    const c = d.cost[b.level];
+    if (!afford(S, c)) return { ok: false, why: 'Not enough materials' };
+    pay(S, c); b.upg = b.level + 1; b.upgProgress = 0;
+    return { ok: true };
+  }
+  function demolish(S, b) {
+    b.workers.forEach((id) => { const p = personById(S, id); if (p) p.job = 0; });
+    S.people.forEach((p) => { if (p.home === b.id) p.home = 0; });
+    const d = B[b.type];
+    for (let j = 0; j < d.h; j++) for (let i = 0; i < d.w; i++) S.occ[(b.y + j) * N + b.x + i] = 0;
+    // give back half of what it cost to build
+    const c = costOf(b.type, 1); S.res.wood += Math.floor(c[0] / 2); S.res.coal += Math.floor(c[1] / 2);
+    S.buildings = S.buildings.filter((x) => x !== b);
+    houseEveryone(S);
+  }
+  // nearest valid spot to the tree, used for hints and by the test player
+  function suggest(S, type) {
+    let best = null, bd = 1e9;
+    const d = B[type];
+    for (let y = 1; y < N - d.h; y++) for (let x = 1; x < N - d.w; x++) {
+      const dist = Math.hypot(x + d.w / 2 - TREE_X, y + d.h / 2 - TREE_Y);
+      if (dist >= bd) continue;
+      if (canPlace(S, type, x, y).ok) { best = { x, y }; bd = dist; }
+    }
+    return best;
+  }
+
+  // ---------- jobs and homes ----------
+  const slots = (b) => (b.done ? B[b.type].workers[b.level - 1] : 0);
+  function idlePeople(S) { return living(S).filter((p) => !p.job && !p.sick); }
+  function assign(S, b, delta) {
+    if (delta > 0) {
+      if (b.workers.length >= slots(b)) return false;
+      const idle = idlePeople(S); if (!idle.length) return false;
+      // prefer quick workers, and hardy ones for buildings out in the cold
+      const cold = heatAt(S, centre(b).x, centre(b).y) < 10;
+      idle.sort((a, c) => score(c) - score(a));
+      function score(p) { return (p.trait === 'quick' ? 2 : 0) + (cold && p.trait === 'hardy' ? 3 : 0) + (cold && p.trait === 'sickly' ? -3 : 0); }
+      const p = idle[0]; p.job = b.id; b.workers.push(p.id); return true;
+    }
+    const id = b.workers.pop(); if (!id) return false;
+    const p = personById(S, id); if (p) p.job = 0; return true;
+  }
+  function autoAssign(S) {
+    const order = ['fish', 'coal', 'kitchen', 'lumber', 'infirmary'];
+    let moved = true;
+    while (moved && idlePeople(S).length) {
+      moved = false;
+      for (const t of order) for (const b of S.buildings) if (b.type === t && b.workers.length < slots(b)) { if (assign(S, b, 1)) moved = true; if (!idlePeople(S).length) return; }
+    }
+  }
+  function houseEveryone(S) {
+    const tents = S.buildings.filter((b) => b.type === 'tent' && b.done);
+    const used = {}; tents.forEach((t) => { used[t.id] = 0; });
+    living(S).forEach((p) => { if (p.home && used[p.home] != null && used[p.home] < B.tent.beds[byId(S, p.home).level - 1]) used[p.home]++; else p.home = 0; });
+    living(S).filter((p) => !p.home).forEach((p) => {
+      const t = tents.find((tt) => used[tt.id] < B.tent.beds[tt.level - 1]);
+      if (t) { p.home = t.id; used[t.id]++; }
+    });
+  }
+  function beds(S) { return S.buildings.filter((b) => b.type === 'tent' && b.done).reduce((n, b) => n + B.tent.beds[b.level - 1], 0); }
+
+  // ---------- the Ember Tree ----------
+  function setHeat(S, h) { S.tree.heat = h; if (h > 0 && S.tree.out && (S.res.coal > 0 || (S.tree.burnWood && S.res.wood >= 3))) { S.tree.out = false; S.events.push({ type: 'relit' }); } }
+  function levelTree(S) {
+    const t = S.tree;
+    if (t.upg || t.level >= TREE.MAX) return { ok: false, why: 'Cannot grow now' };
+    const c = TREE.cost[t.level + 1];
+    if (!afford(S, c)) return { ok: false, why: 'Not enough materials' };
+    pay(S, c); t.upg = { to: t.level + 1, progress: 0 };
+    return { ok: true };
+  }
+
+  // ---------- simulation ----------
+  const STEP = 0.05; // game hours per tick
+  function step(S, hours) {
+    if (S.over) return;
+    let left = hours;
+    while (left > 1e-9 && !S.over) { const dt = Math.min(STEP, left); tick(S, dt); left -= dt; }
+  }
+  function workEff(S, p, b) {
+    let e = 0.8 + 0.4 * (S.hope / 100);
+    if (p.trait === 'quick') e *= 1.25;
+    if (p.hungry) e *= 0.8;
+    const c = centre(b); const T = outsideTemp(S) + heatAt(S, c.x, c.y) + B[b.type].shelter[b.level - 1];
+    if (T < -10) e *= 0.7;
+    return e;
+  }
+  function tick(S, dt) {
+    const t0 = S.time;
+    S.time += dt;
+    // fuel
+    const t = S.tree;
+    if (!t.out && t.heat > 0) {
+      const need = burnRate(S) * dt;
+      if (S.res.coal >= need) S.res.coal -= need;
+      else if (t.burnWood && S.res.wood >= need * 3) S.res.wood -= need * 3;
+      else { t.out = true; S.res.coal = Math.max(0, S.res.coal); S.events.push({ type: 'out' }); }
+    }
+    if (t.upg) { t.upg.progress += dt / TREE.time[t.upg.to]; if (t.upg.progress >= 1) { t.level = t.upg.to; t.upg = null; S.hopeDelta += 6; S.events.push({ type: 'treeUp', level: t.level }); } }
+    // construction
+    for (const b of S.buildings) {
+      if (!b.done) { b.progress += dt / B[b.type].time[0]; if (b.progress >= 1) { b.done = true; b.progress = 1; S.stats.built++; S.hopeDelta += 1; S.events.push({ type: 'built', b: b.id }); if (b.type === 'tent') houseEveryone(S); } }
+      else if (b.upg) { b.upgProgress += dt / B[b.type].time[b.upg - 1]; if (b.upgProgress >= 1) { b.level = b.upg; b.upg = 0; S.events.push({ type: 'upgraded', b: b.id }); if (b.type === 'tent') houseEveryone(S); } }
+    }
+    // work
+    if (isWork(S)) {
+      for (const b of S.buildings) {
+        if (!b.done || !b.workers.length) continue;
+        const d = B[b.type];
+        for (const id of b.workers) {
+          const p = personById(S, id); if (!p || p.sick || !p.alive) continue;
+          const e = workEff(S, p, b) * dt;
+          if (b.type === 'lumber') { const g = d.rate * e * Math.min(1, treesNear(S, b.x, b.y, 2, 2, 2) / 8); S.res.wood += g; S.dayLog.prod.wood += g; }
+          else if (b.type === 'coal') { const g = d.rate * e; S.res.coal += g; S.dayLog.prod.coal += g; }
+          else if (b.type === 'fish') { const g = d.rate * e; S.res.fish += g; S.dayLog.prod.fish += g; }
+          else if (b.type === 'kitchen') { const f = Math.min(S.res.fish, d.rate * e); S.res.fish -= f; S.res.meals += f * 2; S.dayLog.prod.meals += f * 2; }
+        }
+      }
+    }
+    // the infirmary takes in sick people
+    for (const inf of S.buildings.filter((b) => b.type === 'infirmary' && b.done)) {
+      inf.patients = (inf.patients || []).filter((id) => { const p = personById(S, id); return p && p.alive && p.sick; });
+      const cap = B.infirmary.beds[inf.level - 1];
+      for (const p of living(S)) { if (inf.patients.length >= cap) break; if (p.sick && !S.buildings.some((b) => (b.patients || []).includes(p.id))) inf.patients.push(p.id); }
+    }
+    // health
+    const To = outsideTemp(S);
+    for (const p of living(S)) {
+      const s = spot(S, p), T = To + heatAt(S, s.x, s.y) + s.shelter;
+      p.temp = T;
+      let loss = T >= 0 ? 0 : T >= -10 ? 1 : T >= -20 ? 3 : 6;
+      if (p.trait === 'hardy') loss *= 0.5; else if (p.trait === 'sickly') loss *= 1.5;
+      let gain = T >= 0 && !p.hungry ? 0.6 : 0;
+      if (s.b && s.b.type === 'infirmary' && T >= -5) {
+        const healers = s.b.workers.filter((id) => { const q = personById(S, id); return q && !q.sick; }).length;
+        gain += healers ? 3 + healers : 1.2;
+      }
+      if (p.hungry) loss += 1;
+      p.health = Math.max(0, Math.min(100, p.health + (gain - loss) * dt));
+      if (!p.sick && p.health < 35) { p.sick = true; if (p.job) { const b = byId(S, p.job); if (b) b.workers = b.workers.filter((id) => id !== p.id); p.job = 0; } S.events.push({ type: 'sick', p: p.id }); }
+      else if (p.sick && p.health > 60) { p.sick = false; S.events.push({ type: 'recovered', p: p.id }); }
+      if (p.health <= 0) die(S, p, T < 0 ? 'cold' : 'hunger');
+      if (!isWork(S) && !p.home && hour(S) >= 22 && p.sleptOutDay !== day(S)) { p.sleptOutDay = day(S); S.dayLog.outside++; }
+    }
+    // dinner at six in the evening
+    if (Math.floor((t0 - 12) / 24) !== Math.floor((S.time - 12) / 24)) dinner(S);
+    // dawn at six in the morning: a new day
+    if (Math.floor(t0 / 24) !== Math.floor(S.time / 24)) dawn(S);
+    if (!living(S).length) { S.over = 'lost'; S.events.push({ type: 'over' }); }
+  }
+  function die(S, p, why) {
+    p.alive = false; p.health = 0;
+    if (p.job) { const b = byId(S, p.job); if (b) b.workers = b.workers.filter((id) => id !== p.id); p.job = 0; }
+    p.home = 0; S.hopeDelta -= 6; S.dayLog.deaths++; S.stats.deaths++;
+    S.events.push({ type: 'death', p: p.id, why });
+  }
+  function dinner(S) {
+    let meals = 0, raw = 0, hungry = 0;
+    for (const p of living(S)) {
+      const need = p.trait === 'glutton' ? 2 : 1;
+      if (S.res.meals >= need) { S.res.meals -= need; meals++; p.hungry = false; }
+      else if (S.res.fish >= need) { S.res.fish -= need; raw++; p.hungry = false; }
+      else { hungry++; p.hungry = true; }
+    }
+    S.dayLog.meals += meals; S.dayLog.raw += raw; S.dayLog.hungry += hungry;
+    const n = Math.max(1, meals + raw + hungry);
+    S.hopeDelta += -12 * hungry / n - 3 * raw / n + (meals && !hungry && !raw ? 2 : 0);
+    S.events.push({ type: 'dinner', meals, raw, hungry });
+  }
+  function dawn(S) {
+    const L = S.dayLog, alive = living(S);
+    const cheer = alive.filter((p) => p.trait === 'cheerful').length;
+    S.hopeDelta += cheer * 1 - L.outside * 1.2 + (S.tree.out ? -6 : 0);
+    S.hopeDelta = Math.max(-25, S.hopeDelta); // a terrible day hurts, but never wipes out all hope at once
+    S.hope = Math.max(0, Math.min(100, S.hope + S.hopeDelta));
+    const summary = { day: day(S) - 1, ...JSON.parse(JSON.stringify(L)), hope: S.hope, hopeDelta: S.hopeDelta };
+    S.hopeDelta = 0;
+    S.dayLog = { meals: 0, raw: 0, hungry: 0, outside: 0, deaths: 0, arrived: 0, prod: { wood: 0, coal: 0, fish: 0, meals: 0 } };
+    // very low hope: someone gives up and walks into the snow
+    if (S.hope < 15 && alive.length > 1) { const p = alive[Math.floor(rand(S) * alive.length)]; die(S, p, 'left'); S.stats.deaths--; summary.left = p.name; }
+    // newcomers follow the light
+    const d = day(S);
+    // they come when there is room: free beds and food in store
+    const freeBeds = beds(S) - alive.length, food = S.res.fish + S.res.meals / 2;
+    if (d >= 2 && S.hope >= 35 && alive.length < 45 && food >= alive.length * 0.5 && rand(S) < (freeBeds > 0 ? 0.75 : 0.25)) {
+      const n = Math.max(1, Math.min(2 + Math.floor(rand(S) * 3), freeBeds + 1));
+      const names = [];
+      for (let i = 0; i < n; i++) { const p = addPerson(S, false); names.push(p.name); }
+      S.stats.arrivals += n; summary.arrived = names;
+      houseEveryone(S);
+      S.events.push({ type: 'arrival', names });
+    }
+    S.stats.maxPop = Math.max(S.stats.maxPop, living(S).length);
+    if (d === 16 && !S.milestone) { S.milestone = true; S.events.push({ type: 'milestone' }); }
+    S.events.push({ type: 'dawn', summary });
+  }
+
+  // ---------- coming back after a while ----------
+  function awayGift(S, seconds) {
+    if (seconds < 600 || S.over) return null;
+    const workHours = Math.min(10, (seconds / 3600) * 2.5); // at most one full working day
+    const g = { wood: 0, coal: 0, fish: 0 };
+    for (const b of S.buildings) {
+      if (!b.done) continue;
+      for (const id of b.workers) {
+        const p = personById(S, id); if (!p || p.sick) continue;
+        const r = B[b.type].rate || 0;
+        if (b.type === 'lumber') g.wood += r * workHours * Math.min(1, treesNear(S, b.x, b.y, 2, 2, 2) / 8);
+        if (b.type === 'coal') g.coal += r * workHours;
+        if (b.type === 'fish') g.fish += r * workHours;
+      }
+    }
+    for (const k in g) { g[k] = Math.floor(g[k]); S.res[k] += g[k]; }
+    return g.wood + g.coal + g.fish > 0 ? g : null;
+  }
+
+  return { N, C, TILE, TREE_X, TREE_Y, B, TREE, HEAT, TRAITS, create, step, day, hour, isWork, outsideTemp, treeRadius, treeHeat, heatAt, burnRate, spot, feltTemp,
+           canPlace, build, upgrade, demolish, suggest, assign, autoAssign, slots, beds, living, byId, personById, centre, setHeat, levelTree, awayGift, costOf, afford, treesNear, idlePeople, houseEveryone };
+}
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const K = KindleSim();
+  const N = K.N, TS = 32;
+  const STORE = 'kindlefrost_v1';
+  const HOUR_SECONDS = 7.5; // one game hour at 1x speed: a full day takes three minutes
+  let S = null, speed = 1, saved = null;
+  try { saved = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) {}
+  if (saved && saved.S && saved.S.v === 1 && !saved.S.over) $('continue-btn').style.display = '';
+
+  // ---------- audio ----------
+  let ac = null, soundOn = true, amb = null;
+  try { soundOn = localStorage.getItem('kindlefrost_sound') !== 'off'; } catch (e) {}
+  function audio() { if (!soundOn) return null; try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { ac = null; } return ac; }
+  function tone(f, dur, type, vol, delay, f2) {
+    const a = audio(); if (!a) return;
+    const t = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.05, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + 0.03);
+  }
+  function noiseBuf(a, secs) { const len = Math.floor(a.sampleRate * secs), b = a.createBuffer(1, len, a.sampleRate), d = b.getChannelData(0); let last = 0; for (let i = 0; i < len; i++) { last = last * 0.97 + (Math.random() * 2 - 1) * 0.03; d[i] = last * 6; } return b; }
+  const sfx = {
+    click: () => tone(900, 0.05, 'triangle', 0.025),
+    place: () => { tone(160, 0.14, 'triangle', 0.08, 0, 90); },
+    built: () => { [523, 659, 784].forEach((f, i) => tone(f, 0.28, 'sine', 0.045, i * 0.09)); },
+    warn: () => { tone(330, 0.2, 'triangle', 0.06); tone(262, 0.3, 'triangle', 0.06, 0.2); },
+    death: () => { tone(196, 1.6, 'sine', 0.06); tone(294, 1.4, 'sine', 0.03, 0.05); },
+    arrive: () => { [392, 494, 587, 784].forEach((f, i) => tone(f, 0.3, 'sine', 0.04, i * 0.1)); },
+    dawn: () => { tone(660, 0.8, 'sine', 0.035); tone(990, 0.6, 'sine', 0.02, 0.12); },
+    grow: () => { [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, 0.4, 'sine', 0.045, i * 0.11)); },
+  };
+  function startAmbient() {
+    const a = audio(); if (!a || amb) return;
+    const src = a.createBufferSource(); src.buffer = noiseBuf(a, 4); src.loop = true;
+    const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 500;
+    const g = a.createGain(); g.gain.value = 0.0001;
+    const lfo = a.createOscillator(), lg = a.createGain(); lfo.frequency.value = 0.09; lg.gain.value = 250; lfo.connect(lg); lg.connect(f.frequency);
+    src.connect(f); f.connect(g); g.connect(a.destination); src.start(); lfo.start();
+    const music = a.createGain(); music.gain.value = 0.0001; music.connect(a.destination);
+    amb = { g, music, next: a.currentTime + 1, chord: 0, crackle: 0 };
+    amb.timer = setInterval(ambientTick, 250);
+  }
+  const CHORDS = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]];
+  const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  function ambientTick() {
+    if (!amb || !ac) return;
+    const t = ac.currentTime, on = soundOn && S && !document.hidden && !$('start').classList.contains('show');
+    const night = S ? nightness() : 0;
+    amb.g.gain.setTargetAtTime(on ? 0.018 + night * 0.02 : 0.0001, t, 0.6);
+    amb.music.gain.setTargetAtTime(on ? 1 : 0.0001, t, 0.6);
+    if (!on) return;
+    // a slow, gentle chord every few seconds, with an occasional bell note on top
+    if (t >= amb.next) {
+      const ch = CHORDS[amb.chord++ % CHORDS.length];
+      ch.forEach((m, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = hz(m); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.018, t + 1.6); g.gain.linearRampToValueAtTime(0.0001, t + 5.5); o.connect(g); g.connect(amb.music); o.start(t + i * 0.05); o.stop(t + 6); });
+      if (Math.random() < 0.7) { const m = ch[Math.floor(Math.random() * 3)] + 24; const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = hz(m); g.gain.setValueAtTime(0.0001, t + 2); g.gain.exponentialRampToValueAtTime(0.02, t + 2.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 3.8); o.connect(g); g.connect(amb.music); o.start(t + 2); o.stop(t + 4); }
+      amb.next = t + 5;
+    }
+    // the fire crackles when the tree is lit
+    if (S && !S.tree.out && S.tree.heat > 0 && Math.random() < 0.35) { const b = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); b.buffer = noiseBuf(ac, 0.05); f.type = 'highpass'; f.frequency.value = 2500; g.gain.value = 0.02 + Math.random() * 0.02; b.connect(f); f.connect(g); g.connect(ac.destination); b.start(); }
+  }
+  function paintSound() { $('sound-toggle').textContent = soundOn ? '🔊 Sound on' : '🔇 Sound off'; }
+  $('sound-toggle').addEventListener('click', () => { soundOn = !soundOn; paintSound(); try { localStorage.setItem('kindlefrost_sound', soundOn ? 'on' : 'off'); } catch (e) {} if (soundOn) startAmbient(); });
+  paintSound();
+
+  // ---------- ground art, drawn once ----------
+  let snowCv, thawCv, pineSnow, pineBare;
+  function hashf(x, y, k) { const s = Math.sin(x * 127.1 + y * 311.7 + k * 74.7) * 43758.5453; return s - Math.floor(s); }
+  function buildGround() {
+    const W = N * TS;
+    snowCv = document.createElement('canvas'); snowCv.width = snowCv.height = W;
+    thawCv = document.createElement('canvas'); thawCv.width = thawCv.height = W;
+    const sc = snowCv.getContext('2d'), tc = thawCv.getContext('2d');
+    sc.fillStyle = '#e8f0f8'; sc.fillRect(0, 0, W, W);
+    tc.fillStyle = '#8f8a57'; tc.fillRect(0, 0, W, W);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const px = x * TS, py = y * TS;
+      // snow drifts and sparkle
+      sc.fillStyle = hashf(x, y, 1) < 0.5 ? '#dde8f3' : '#f2f7fc';
+      sc.beginPath(); sc.ellipse(px + hashf(x, y, 2) * TS, py + hashf(x, y, 3) * TS, 10 + hashf(x, y, 4) * 12, 5 + hashf(x, y, 5) * 5, 0, 0, 7); sc.fill();
+      if (hashf(x, y, 6) < 0.3) { sc.fillStyle = '#ffffff'; sc.fillRect(px + hashf(x, y, 7) * TS, py + hashf(x, y, 8) * TS, 2, 2); }
+      // thawed earth with grass tufts
+      tc.fillStyle = hashf(x, y, 9) < 0.5 ? '#7f8a4e' : '#9a8e5e';
+      tc.beginPath(); tc.ellipse(px + hashf(x, y, 10) * TS, py + hashf(x, y, 11) * TS, 9 + hashf(x, y, 12) * 10, 5 + hashf(x, y, 13) * 4, 0, 0, 7); tc.fill();
+      if (hashf(x, y, 14) < 0.6) { tc.strokeStyle = hashf(x, y, 15) < 0.5 ? '#6f9a45' : '#8fb15a'; tc.lineWidth = 2; const gx = px + hashf(x, y, 16) * TS, gy = py + hashf(x, y, 17) * TS; tc.beginPath(); tc.moveTo(gx, gy); tc.lineTo(gx - 2, gy - 6); tc.moveTo(gx + 2, gy); tc.lineTo(gx + 3, gy - 7); tc.moveTo(gx + 4, gy); tc.lineTo(gx + 7, gy - 5); tc.stroke(); }
+    }
+    // ice and coal on both layers
+    const LK = S.lake;
+    for (const ctx of [sc, tc]) { ctx.fillStyle = '#bfe0f2'; ctx.beginPath(); ctx.ellipse(LK.x * TS, LK.y * TS, (LK.rx + 0.45) * TS, (LK.ry + 0.45) * TS, 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.ellipse((LK.x - LK.rx * 0.3) * TS, (LK.y - LK.ry * 0.35) * TS, LK.rx * 0.5 * TS, LK.ry * 0.25 * TS, -0.2, 0, 7); ctx.fill(); }
+    for (const ctx of [sc, tc]) {
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        const t = S.tiles[y * N + x], px = x * TS, py = y * TS;
+        if (t === K.TILE.ICE) {
+          ctx.fillStyle = 'rgba(255,255,255,0.55)'; if (hashf(x, y, 20) < 0.4) ctx.fillRect(px + hashf(x, y, 21) * 20, py + hashf(x, y, 22) * 24, 10, 2);
+          ctx.strokeStyle = 'rgba(120,170,205,0.6)'; ctx.lineWidth = 1; if (hashf(x, y, 23) < 0.35) { ctx.beginPath(); ctx.moveTo(px + 4, py + hashf(x, y, 24) * TS); ctx.lineTo(px + 16, py + hashf(x, y, 25) * TS); ctx.lineTo(px + 28, py + hashf(x, y, 26) * TS); ctx.stroke(); }
+        } else if (t === K.TILE.COAL) {
+          ctx.fillStyle = '#a9a6b2'; ctx.beginPath(); ctx.ellipse(px + 16, py + 16, 17, 15, 0, 0, 7); ctx.fill();
+          for (let k = 0; k < 3; k++) { ctx.fillStyle = k % 2 ? '#8d8a97' : '#bcb9c4'; ctx.beginPath(); ctx.ellipse(px + 6 + hashf(x, y, 30 + k) * 20, py + 6 + hashf(x, y, 40 + k) * 20, 6 + hashf(x, y, 50 + k) * 4, 4 + hashf(x, y, 60 + k) * 3, hashf(x, y, 70 + k) * 3, 0, 7); ctx.fill(); }
+          for (let k = 0; k < 4; k++) { ctx.fillStyle = '#26232c'; ctx.beginPath(); ctx.moveTo(px + 6 + hashf(x, y, 81 + k) * 20, py + 8 + hashf(x, y, 91 + k) * 18); ctx.lineTo(px + 10 + hashf(x, y, 81 + k) * 20, py + 5 + hashf(x, y, 91 + k) * 18); ctx.lineTo(px + 13 + hashf(x, y, 81 + k) * 20, py + 10 + hashf(x, y, 91 + k) * 18); ctx.lineTo(px + 8 + hashf(x, y, 81 + k) * 20, py + 13 + hashf(x, y, 91 + k) * 18); ctx.closePath(); ctx.fill(); }
+          ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fillRect(px + 9 + hashf(x, y, 99) * 12, py + 6, 6, 2);
+        }
+      }
+    }
+    // soften the lake edge with a rim
+    const L = S.lake;
+    for (const ctx of [sc, tc]) { ctx.strokeStyle = 'rgba(150,195,225,0.8)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(L.x * TS, L.y * TS, (L.rx + 0.45) * TS, (L.ry + 0.45) * TS, 0, 0, 7); ctx.stroke(); }
+    pineSnow = makePine(true); pineBare = makePine(false);
+  }
+  function makePine(snowy) {
+    const c = document.createElement('canvas'); c.width = 40; c.height = 52; const x = c.getContext('2d');
+    x.fillStyle = 'rgba(40,50,70,0.18)'; x.beginPath(); x.ellipse(20, 47, 14, 4, 0, 0, 7); x.fill();
+    x.fillStyle = '#5b4030'; x.fillRect(17, 38, 6, 9);
+    const layers = [[20, 4, 9, 18], [20, 12, 13, 28], [20, 21, 16, 40]];
+    layers.forEach(([cx, top, hw, bot], i) => {
+      x.fillStyle = i % 2 ? '#2f6b55' : '#3a7d62'; x.beginPath(); x.moveTo(cx, top); x.lineTo(cx + hw, bot); x.lineTo(cx - hw, bot); x.closePath(); x.fill();
+      if (snowy) { x.fillStyle = '#f4f8fc'; x.beginPath(); x.moveTo(cx, top); x.lineTo(cx + hw * 0.55, top + (bot - top) * 0.5); x.lineTo(cx + 2, top + (bot - top) * 0.42); x.lineTo(cx - hw * 0.5, top + (bot - top) * 0.55); x.closePath(); x.fill(); }
+    });
+    return c;
+  }
+
+  // ---------- camera ----------
+  const cam = { x: 0, y: 0, z: 1 };
+  let CW = 0, CH = 0, DPR = 1, maskCv = null, mctx = null;
+  const ctx = $('c').getContext('2d');
+  function resize() {
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    CW = $('c').clientWidth; CH = $('c').clientHeight;
+    $('c').width = Math.round(CW * DPR); $('c').height = Math.round(CH * DPR);
+    if (!maskCv) { maskCv = document.createElement('canvas'); mctx = maskCv.getContext('2d'); }
+    maskCv.width = $('c').width; maskCv.height = $('c').height;
+  }
+  window.addEventListener('resize', resize); resize();
+  function fitCamera() { cam.x = K.TREE_X * TS; cam.y = (K.TREE_Y + 0.5) * TS; cam.z = Math.max(0.6, Math.min(1.6, Math.min(CW, CH) / (15 * TS))); }
+  function clampCam() { const W = N * TS; cam.x = Math.max(0, Math.min(W, cam.x)); cam.y = Math.max(0, Math.min(W, cam.y)); cam.z = Math.max(0.45, Math.min(2.6, cam.z)); }
+  const toScreen = (wx, wy) => [(wx - cam.x) * cam.z + CW / 2, (wy - cam.y) * cam.z + CH / 2];
+  const toWorld = (sx, sy) => [(sx - CW / 2) / cam.z + cam.x, (sy - CH / 2) / cam.z + cam.y];
+  function worldTransform(c) { c.setTransform(cam.z * DPR, 0, 0, cam.z * DPR, (CW / 2 - cam.x * cam.z) * DPR, (CH / 2 - cam.y * cam.z) * DPR); }
+  function zoomAt(f, sx, sy) { const [wx, wy] = toWorld(sx, sy); cam.z *= f; clampCam(); const [nx, ny] = toWorld(sx, sy); cam.x += wx - nx; cam.y += wy - ny; clampCam(); }
+  $('zin').addEventListener('click', () => zoomAt(1.25, CW / 2, CH / 2));
+  $('zout').addEventListener('click', () => zoomAt(0.8, CW / 2, CH / 2));
+
+  // ---------- input on the map ----------
+  const pointers = new Map(); let drag = null, pinch = null;
+  let placing = null; // { type, x, y, has }
+  const cv = $('c');
+  cv.addEventListener('pointerdown', (e) => {
+    audio(); startAmbient();
+    cv.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: cam.z }; drag = null; return; }
+    drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false, mouse: e.pointerType === 'mouse' };
+  });
+  cv.addEventListener('pointermove', (e) => {
+    const rect = cv.getBoundingClientRect();
+    if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && pointers.size === 2) { const [a, b] = [...pointers.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); const mx = (a.x + b.x) / 2 - rect.left, my = (a.y + b.y) / 2 - rect.top; zoomAt((pinch.z * d / pinch.d) / cam.z, mx, my); return; }
+    if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(dx, dy) > 6) drag.moved = true; if (drag.moved) { cam.x = drag.cx - dx / cam.z; cam.y = drag.cy - dy / cam.z; clampCam(); } }
+    else if (placing && e.pointerType === 'mouse') setGhost(e.clientX - rect.left, e.clientY - rect.top);
+  });
+  function endPointer(e) {
+    const rect = cv.getBoundingClientRect();
+    pointers.delete(e.pointerId);
+    if (pinch) { if (pointers.size < 2) pinch = null; drag = null; return; }
+    if (drag && !drag.moved) tap(e.clientX - rect.left, e.clientY - rect.top, drag.mouse);
+    drag = null;
+  }
+  cv.addEventListener('pointerup', endPointer); cv.addEventListener('pointercancel', (e) => { pointers.delete(e.pointerId); drag = null; pinch = null; });
+  cv.addEventListener('wheel', (e) => { e.preventDefault(); const rect = cv.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.12 : 0.89, e.clientX - rect.left, e.clientY - rect.top); }, { passive: false });
+  function tileAt(sx, sy) { const [wx, wy] = toWorld(sx, sy); return [Math.floor(wx / TS), Math.floor(wy / TS)]; }
+  function setGhost(sx, sy) {
+    const d = K.B[placing.type], [tx, ty] = tileAt(sx, sy);
+    placing.x = tx - Math.floor((d.w - 1) / 2); placing.y = ty - Math.floor((d.h - 1) / 2); placing.has = true;
+    paintPlace();
+  }
+  function tap(sx, sy, mouse) {
+    if (!S) return;
+    if (placing) {
+      setGhost(sx, sy);
+      if (mouse) confirmPlace();
+      return;
+    }
+    const [tx, ty] = tileAt(sx, sy);
+    if (tx < 0 || ty < 0 || tx >= N || ty >= N) { closePanel(); return; }
+    const id = S.occ[ty * N + tx];
+    if (id === -1) { openPanel('tree'); sfx.click(); }
+    else if (id > 0) { openPanel('building', id); sfx.click(); }
+    else closePanel();
+  }
+
+  // ---------- placing buildings ----------
+  function startPlacing(type) {
+    placing = { type, x: 0, y: 0, has: false };
+    const s = K.suggest(S, type);
+    if (s) { placing.x = s.x; placing.y = s.y; placing.has = true; const d = K.B[type]; cam.x = (s.x + d.w / 2) * TS; cam.y = (s.y + d.h / 2) * TS; clampCam(); }
+    closePanel(); $('place').classList.add('show'); paintPlace();
+  }
+  function paintPlace() {
+    if (!placing) return;
+    const d = K.B[placing.type], c = K.costOf(placing.type, 1);
+    const v = placing.has ? K.canPlace(S, placing.type, placing.x, placing.y) : { ok: false, why: 'Tap a spot on the map' };
+    const money = K.afford(S, c);
+    $('place-msg').innerHTML = `<b>${d.name}</b> · ${costText(c)}<small class="${v.ok && money ? '' : 'bad'}">${!money ? 'Not enough materials' : v.ok ? 'Good spot. Tap ✓ to build, or tap another spot.' : v.why}</small>`;
+    $('place-ok').disabled = !(v.ok && money);
+  }
+  function confirmPlace() {
+    if (!placing || !placing.has) return;
+    const r = K.build(S, placing.type, placing.x, placing.y);
+    if (!r.ok) { toast(r.why, 'bad'); sfx.warn(); paintPlace(); return; }
+    sfx.place(); placing = null; $('place').classList.remove('show'); K.autoAssign(S); save();
+  }
+  $('place-ok').addEventListener('click', confirmPlace);
+  $('place-cancel').addEventListener('click', () => { placing = null; $('place').classList.remove('show'); });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { if (placing) { placing = null; $('place').classList.remove('show'); } else closePanel(); }
+    if (e.key === ' ' && S && !$('start').classList.contains('show')) { e.preventDefault(); setSpeed(speed ? 0 : 1); }
+  });
+
+  // ---------- panels ----------
+  let panel = null; // { kind, id }
+  const ICON = { tent: '⛺', lumber: '🪓', coal: '⛏️', fish: '🎣', kitchen: '🍲', infirmary: '🩹' };
+  const costText = (c) => `🪵 ${c[0]}` + (c[1] ? ` · 🪨 ${c[1]}` : '');
+  function tempWord(T) { return T >= 0 ? ['warm', 'Warm'] : T >= -10 ? ['chill', 'Chilly'] : T >= -20 ? ['cold', 'Cold'] : ['cold', 'Freezing']; }
+  function openPanel(kind, id) { panel = { kind, id }; $('panel').classList.add('show'); ['build-btn', 'tree-btn', 'people-btn'].forEach((b) => $(b).classList.remove('on')); if (kind === 'build') $('build-btn').classList.add('on'); if (kind === 'tree') $('tree-btn').classList.add('on'); if (kind === 'people') $('people-btn').classList.add('on'); renderPanel(true); }
+  function closePanel() { panel = null; $('panel').classList.remove('show'); ['build-btn', 'tree-btn', 'people-btn'].forEach((b) => $(b).classList.remove('on')); }
+  $('build-btn').addEventListener('click', () => { sfx.click(); panel && panel.kind === 'build' ? closePanel() : openPanel('build'); });
+  $('tree-btn').addEventListener('click', () => { sfx.click(); panel && panel.kind === 'tree' ? closePanel() : openPanel('tree'); });
+  $('people-btn').addEventListener('click', () => { sfx.click(); panel && panel.kind === 'people' ? closePanel() : openPanel('people'); });
+  let lastPanelHTML = '';
+  function renderPanel(force) {
+    if (!panel || !S) return;
+    let h = '<button class="close" data-a="close" aria-label="Close">✕</button>';
+    if (panel.kind === 'build') {
+      h += '<h3>Build</h3><div class="sub">Pick a building, then choose where it goes. We suggest the closest good spot.</div>';
+      for (const t of ['lumber', 'coal', 'fish', 'tent', 'kitchen', 'infirmary']) {
+        const d = K.B[t], c = K.costOf(t, 1), locked = d.req > S.tree.level, short = !K.afford(S, c);
+        h += `<button class="card ${locked ? 'locked' : ''}" data-a="place" data-t="${t}" ${locked ? 'disabled' : ''}><span class="ic">${ICON[t]}</span><b>${d.name}</b><span class="cost ${short ? 'short' : ''}">${locked ? '🔒 Needs Ember Tree level ' + d.req : costText(c)}</span><span class="d">${d.desc}</span></button>`;
+      }
+    } else if (panel.kind === 'tree') {
+      const t = S.tree, R = K.treeRadius(S), burn = K.burnRate(S) * 24;
+      const days = burn > 0 ? S.res.coal / burn : Infinity;
+      h += `<h3>🔥 Ember Tree</h3><div class="sub">Level ${t.level} of ${K.TREE.MAX}${t.out ? ' · <span class="cold">The fire is out!</span>' : ''}</div>`;
+      h += `<div class="row"><span>Heat</span><span class="pill">${K.HEAT.name[t.heat]}</span></div><div class="heatbtns">${K.HEAT.name.map((n, i) => `<button data-a="heat" data-h="${i}" class="${t.heat === i ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+      h += `<div class="row"><span>Warm circle</span><b>${R.toFixed(1)} tiles</b></div>`;
+      h += `<div class="row"><span>Warmth at the centre</span><b class="warm">+${Math.round(K.treeHeat(S))}°C</b></div>`;
+      h += `<div class="row"><span>Burns</span><b>${burn.toFixed(1)} coal a day</b></div>`;
+      h += `<div class="row"><span>Coal in store lasts</span><b class="${days < 1 ? 'cold' : days < 2 ? 'chill' : 'warm'}">${isFinite(days) ? days.toFixed(1) + ' days' : '—'}</b></div>`;
+      h += `<div class="row"><label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" data-a="wood" ${t.burnWood ? 'checked' : ''}> Burn wood if coal runs out (3 wood for 1 coal)</label></div>`;
+      if (t.upg) h += `<div class="row"><span>Growing to level ${t.upg.to}…</span><b>${Math.round(t.upg.progress * 100)}%</b></div>`;
+      else if (t.level < K.TREE.MAX) {
+        const c = K.TREE.cost[t.level + 1], next = t.level + 1;
+        const unlock = Object.keys(K.B).filter((k) => K.B[k].req === next).map((k) => K.B[k].name);
+        h += `<div class="sub" style="margin-top:10px">Grow to level ${next}: a bigger warm circle (${K.TREE.radius[next]} tiles at normal heat), +2°C${unlock.length ? ', and unlocks ' + unlock.join(' and ') : ''}. Burns a bit more coal.</div>`;
+        h += `<button class="btn" data-a="grow" ${K.afford(S, c) ? '' : 'disabled'}>Grow the tree · ${costText(c)}</button>`;
+      } else h += '<div class="sub" style="margin-top:10px">The Ember Tree is fully grown.</div>';
+    } else if (panel.kind === 'people') {
+      const L = K.living(S), idle = K.idlePeople(S).length, sick = L.filter((p) => p.sick).length, homeless = L.filter((p) => !p.home).length;
+      h += `<h3>👥 Survivors</h3><div class="sub">${L.length} people · ${L.length - idle - sick} working · ${idle} idle · ${sick} sick · ${K.beds(S)} beds${homeless ? ` · <span class="cold">${homeless} sleep by the tree</span>` : ''}</div>`;
+      h += `<button class="btn" data-a="auto" ${idle ? '' : 'disabled'}>Give jobs to idle survivors</button>`;
+      h += '<div style="margin-top:8px">' + L.slice().sort((a, b) => a.health - b.health).map((p) => {
+        const job = p.sick ? '🤒 Sick' : p.job ? (ICON[K.byId(S, p.job).type] + ' ' + K.B[K.byId(S, p.job).type].name) : 'Idle';
+        const tw = tempWord(p.temp == null ? 0 : p.temp);
+        return `<div class="person"><span><b>${p.name}</b> <span class="meta">· ${K.TRAITS[p.trait].name}</span></span><span class="meta">${job}</span><span class="meta" style="grid-column:span 2">${p.home ? '⛺ Has a bed' : '🔥 Sleeps by the tree'} · <span class="${tw[0]}">${tw[1]} (${Math.round(p.temp || 0)}°C)</span>${p.hungry ? ' · <span class="cold">Hungry</span>' : ''}</span><div class="hbar"><i class="${p.health < 35 ? 'low' : p.health < 65 ? 'mid' : ''}" style="width:${Math.round(p.health)}%"></i></div></div>`;
+      }).join('') + '</div>';
+    } else if (panel.kind === 'building') {
+      const b = K.byId(S, panel.id); if (!b) { closePanel(); return; }
+      const d = K.B[b.type], c = K.centre(b), T = K.outsideTemp(S) + K.heatAt(S, c.x, c.y) + d.shelter[b.level - 1], tw = tempWord(T);
+      const nm = b.type === 'tent' && b.level === 2 ? 'Cabin' : d.name;
+      h += `<h3>${ICON[b.type]} ${nm}</h3><div class="sub">Level ${b.level} · <span class="${tw[0]}">${tw[1]} here (${Math.round(T)}°C)</span></div>`;
+      if (!b.done) h += `<div class="row"><span>Building…</span><b>${Math.round(b.progress * 100)}%</b></div>`;
+      else {
+        if (d.workers[b.level - 1]) {
+          h += `<div class="row"><span>Workers</span><span class="wk"><button data-a="wk" data-d="-1" aria-label="Remove a worker">−</button><b>${b.workers.length}/${K.slots(b)}</b><button data-a="wk" data-d="1" aria-label="Add a worker">+</button></span></div>`;
+          h += `<div class="names">${b.workers.map((id) => { const p = K.personById(S, id); return p ? p.name + ' (' + K.TRAITS[p.trait].name + ')' : ''; }).join(', ') || 'Nobody is working here.'}</div>`;
+          const out = estimate(b);
+          if (out) h += `<div class="row"><span>Output</span><b>${out}</b></div>`;
+          if (T < -10 && b.workers.length) h += `<div class="sub cold">It is very cold here: workers lose health and work slower. Grow the Ember Tree or raise its heat.</div>`;
+        }
+        if (b.type === 'tent') { const res = K.living(S).filter((p) => p.home === b.id); h += `<div class="row"><span>Beds</span><b>${res.length}/${d.beds[b.level - 1]}</b></div><div class="names">${res.map((p) => p.name).join(', ') || 'Empty'}</div>`; }
+        if (b.type === 'infirmary') { const pts = (b.patients || []).map((id) => K.personById(S, id)).filter(Boolean); h += `<div class="row"><span>Patients</span><b>${pts.length}/${d.beds[b.level - 1]}</b></div><div class="names">${pts.map((p) => p.name).join(', ') || 'No patients'}</div>`; }
+        if (b.type === 'lumber') h += `<div class="sub">Pines nearby: ${K.treesNear(S, b.x, b.y, 2, 2, 2)} (8 or more for full speed)</div>`;
+        if (b.upg) h += `<div class="row"><span>Upgrading to level ${b.upg}…</span><b>${Math.round(b.upgProgress * 100)}%</b></div>`;
+        else if (b.level < d.cost.length) {
+          const uc = d.cost[b.level];
+          const what = b.type === 'tent' ? 'Becomes a cabin: 4 beds and much warmer nights' : b.type === 'infirmary' ? `${d.beds[b.level]} beds and ${d.workers[b.level]} healers` : `Room for ${d.workers[b.level]} workers`;
+          h += `<div class="sub" style="margin-top:8px">Upgrade: ${what}.</div><button class="btn" data-a="upgrade" ${K.afford(S, uc) ? '' : 'disabled'}>Upgrade · ${costText(uc)}</button>`;
+        }
+      }
+      h += ` <button class="btn danger" data-a="demolish" style="margin-top:8px">${panel.confirm ? 'Tap again to tear down' : 'Tear down'}</button>`;
+    }
+    if (force || h !== lastPanelHTML) { $('panel').innerHTML = h; lastPanelHTML = h; }
+  }
+  function estimate(b) {
+    const eff = 0.8 + 0.4 * (S.hope / 100), n = b.workers.length; if (!n) return '';
+    const d = K.B[b.type];
+    if (b.type === 'lumber') return `~${Math.round(d.rate * 10 * eff * n * Math.min(1, K.treesNear(S, b.x, b.y, 2, 2, 2) / 8))} wood a day`;
+    if (b.type === 'coal') return `~${Math.round(d.rate * 10 * eff * n)} coal a day`;
+    if (b.type === 'fish') return `~${Math.round(d.rate * 10 * eff * n)} fish a day`;
+    if (b.type === 'kitchen') return `up to ${Math.round(d.rate * 10 * eff * n)} fish into ${Math.round(d.rate * 20 * eff * n)} meals a day`;
+    if (b.type === 'infirmary') return `${n} healer${n > 1 ? 's' : ''} on duty`;
+    return '';
+  }
+  $('panel').addEventListener('click', (e) => {
+    const el = e.target.closest('[data-a]'); if (!el || !S) return;
+    const a = el.dataset.a; sfx.click();
+    if (a === 'close') closePanel();
+    else if (a === 'place') startPlacing(el.dataset.t);
+    else if (a === 'heat') { K.setHeat(S, +el.dataset.h); renderPanel(true); }
+    else if (a === 'grow') { const r = K.levelTree(S); if (!r.ok) toast(r.why, 'bad'); else toast('The Ember Tree begins to grow…', 'ember'); renderPanel(true); }
+    else if (a === 'auto') { K.autoAssign(S); renderPanel(true); }
+    else if (a === 'wk') { const b = K.byId(S, panel.id); if (!K.assign(S, b, +el.dataset.d) && +el.dataset.d > 0) toast(b.workers.length >= K.slots(b) ? 'This building is full. Upgrade it for more workers.' : 'No idle survivors. Free someone up first.', 'bad'); renderPanel(true); }
+    else if (a === 'upgrade') { const r = K.upgrade(S, K.byId(S, panel.id)); if (!r.ok) toast(r.why, 'bad'); renderPanel(true); }
+    else if (a === 'demolish') { if (!panel.confirm) { panel.confirm = true; renderPanel(true); } else { K.demolish(S, K.byId(S, panel.id)); closePanel(); } }
+    save();
+  });
+  $('panel').addEventListener('change', (e) => { if (e.target.dataset.a === 'wood') { S.tree.burnWood = e.target.checked; save(); } });
+
+  // ---------- top bar ----------
+  function nightness() { const h = K.hour(S); if (h >= 20 || h < 5) return 1; if (h >= 18) return (h - 18) / 2; if (h < 7) return 1 - (h - 5) / 2; return 0; }
+  function phaseName() { const h = K.hour(S); return h < 8 ? 'Dawn' : h < 12 ? 'Morning' : h < 18 ? 'Work day' : h < 20 ? 'Evening' : 'Night'; }
+  function rates() {
+    const eff = 0.8 + 0.4 * (S.hope / 100); let wood = 0, coal = 0, fish = 0, cook = 0;
+    for (const b of S.buildings) { if (!b.done) continue; const n = b.workers.length, r = K.B[b.type].rate || 0;
+      if (b.type === 'lumber') wood += r * 10 * eff * n * Math.min(1, K.treesNear(S, b.x, b.y, 2, 2, 2) / 8);
+      if (b.type === 'coal') coal += r * 10 * eff * n; if (b.type === 'fish') fish += r * 10 * eff * n; if (b.type === 'kitchen') cook += r * 10 * eff * n; }
+    const burn = S.tree.out ? 0 : K.burnRate(S) * 24;
+    const pop = K.living(S).reduce((n, p) => n + (p.trait === 'glutton' ? 2 : 1), 0);
+    // food: cooked fish feeds two, raw fish feeds one
+    const cooked = Math.min(cook, fish + S.res.fish / 3);
+    const foodPerDay = (fish - cooked) + cooked * 2; // portions made a day
+    const stock = S.res.fish + S.res.meals;
+    return { wood, coal: coal - burn, burn, foodNet: foodPerDay - pop, foodDays: pop ? stock / pop : 99, pop };
+  }
+  const fmtNet = (v) => (v >= 0 ? '+' : '') + Math.round(v) + '/day';
+  let topT = 0;
+  function paintTop() {
+    const th = $('top').offsetHeight; $('goals').style.top = (th + 6) + 'px'; $('toasts').style.top = (CW > 700 ? th + 6 : th + $('goals').offsetHeight + 12) + 'px';
+    const r = rates(), L = K.living(S);
+    $('r-wood').textContent = Math.floor(S.res.wood); $('t-wood').textContent = fmtNet(r.wood); $('t-wood').className = r.wood > 0 ? 'good' : '';
+    $('r-coal').textContent = Math.floor(S.res.coal);
+    const cdays = r.coal < 0 ? S.res.coal / -r.coal : Infinity;
+    $('t-coal').textContent = r.coal < 0 ? `${fmtNet(r.coal)} · ${cdays < 10 ? cdays.toFixed(1) + 'd' : '10d+'}` : fmtNet(r.coal);
+    $('t-coal').className = r.coal < 0 ? (cdays < 2 ? 'bad' : '') : 'good';
+    $('r-food').textContent = Math.floor(S.res.fish) + (S.res.meals >= 1 ? ' + ' + Math.floor(S.res.meals) + '🍲' : '');
+    $('t-food').textContent = r.foodNet >= 0 ? fmtNet(r.foodNet) : `${fmtNet(r.foodNet)} · ${r.foodDays.toFixed(1)}d`;
+    $('t-food').className = r.foodNet < 0 ? (r.foodDays < 2 ? 'bad' : '') : 'good';
+    const sick = L.filter((p) => p.sick).length, idle = K.idlePeople(S).length;
+    $('r-pop').textContent = L.length; $('t-pop').textContent = sick ? `${sick} sick` : idle ? `${idle} idle` : 'all busy'; $('t-pop').className = sick ? 'bad' : idle ? '' : 'good';
+    $('r-hope').textContent = Math.round(S.hope); $('t-hope').className = S.hope < 30 ? 'bad' : '';
+    const To = K.outsideTemp(S); $('r-temp').textContent = Math.round(To) + '°C';
+    const h = K.hour(S), hh = Math.floor(h), mm = Math.floor((h - hh) * 60 / 15) * 15;
+    $('clock').textContent = `Day ${K.day(S)} · ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+    $('t-phase').textContent = phaseName() + (S.tree.out ? ' · 🔥 OUT' : '');
+    paintGoals();
+  }
+  const GOALS = [
+    ['Build a Lumber Camp by the forest', () => S.buildings.some((b) => b.type === 'lumber' && b.done)],
+    ['Build a Coal Pit on a coal seam', () => S.buildings.some((b) => b.type === 'coal' && b.done)],
+    ['Build an Ice-Fishing Hut on the lake', () => S.buildings.some((b) => b.type === 'fish' && b.done)],
+    ['Grow the Ember Tree to level 2', () => S.tree.level >= 2],
+    ['Build a Kitchen for hot meals', () => S.buildings.some((b) => b.type === 'kitchen' && b.done)],
+    ['Give everyone a bed', () => K.beds(S) >= K.living(S).length && K.living(S).length > 8],
+    ['Grow the Ember Tree to level 3', () => S.tree.level >= 3],
+  ];
+  let goalsMin = window.matchMedia('(max-width: 700px)').matches;
+  $('goals').addEventListener('click', () => { goalsMin = !goalsMin; paintGoals(); });
+  function paintGoals() {
+    let now = -1; const items = GOALS.map(([t, f], i) => { const d = f(); if (!d && now < 0) now = i; return [t, d]; });
+    const d = K.day(S);
+    let h = `<b>GOALS · DAY ${Math.min(d, 15)}/15</b>`;
+    items.forEach(([t, done], i) => { h += `<div class="${done ? 'done' : i === now ? 'now' : ''}">${t}</div>`; });
+    h += `<div class="${S.milestone ? 'done' : now < 0 ? 'now' : ''}">Survive the first 15 days</div>`;
+    $('goals').innerHTML = h; $('goals').classList.toggle('min', goalsMin);
+  }
+  function setSpeed(s) { speed = s; document.querySelectorAll('.speed button').forEach((b) => b.classList.toggle('on', +b.dataset.s === s)); }
+  document.querySelectorAll('.speed button').forEach((b) => b.addEventListener('click', () => { sfx.click(); setSpeed(+b.dataset.s); }));
+
+  // ---------- toasts ----------
+  function toast(text, kind, ms) {
+    const el = document.createElement('div'); el.className = 'toast ' + (kind || ''); el.innerHTML = text;
+    $('toasts').prepend(el); while ($('toasts').children.length > 4) $('toasts').lastChild.remove();
+    setTimeout(() => { el.style.transition = 'opacity 0.4s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 420); }, ms || 3800);
+  }
+  function handleEvents() {
+    for (const e of S.events) {
+      const p = e.p ? K.personById(S, e.p) : null, b = e.b ? K.byId(S, e.b) : null;
+      if (e.type === 'built' && b) { toast(`${ICON[b.type]} ${K.B[b.type].name} is ready`, 'good', 2600); sfx.built(); K.autoAssign(S); }
+      else if (e.type === 'upgraded' && b) { toast(`${ICON[b.type]} ${b.type === 'tent' ? 'Cabin' : K.B[b.type].name} upgraded to level ${b.level}`, 'good', 2600); sfx.built(); K.autoAssign(S); }
+      else if (e.type === 'treeUp') { toast(`🔥 The Ember Tree grew to level ${e.level}! Its warm circle spreads.`, 'ember', 4500); sfx.grow(); }
+      else if (e.type === 'out') { toast('🔥 The Ember Tree went out! Get coal, or let it burn wood.', 'bad', 6000); sfx.warn(); }
+      else if (e.type === 'relit') { toast('🔥 The Ember Tree is burning again.', 'ember'); }
+      else if (e.type === 'sick' && p) { toast(`🤒 ${p.name} is sick and has stopped working.`, 'bad', 3000); }
+      else if (e.type === 'recovered' && p) { toast(`💪 ${p.name} feels better.`, 'good', 2500); K.autoAssign(S); }
+      else if (e.type === 'death' && p) { toast(e.why === 'left' ? `🚶 ${p.name} lost hope and walked into the snow.` : `🕯️ ${p.name} died of ${e.why === 'cold' ? 'the cold' : 'hunger'}.`, 'bad', 6000); sfx.death(); }
+      else if (e.type === 'dinner') { if (e.hungry) { toast(`🍽️ ${e.hungry} ${e.hungry === 1 ? 'person' : 'people'} went to bed hungry. Catch more fish!`, 'bad', 5000); sfx.warn(); } else if (e.raw) toast(`🐟 Dinner was raw fish tonight. A kitchen would cheer everyone up.`, '', 3500); }
+      else if (e.type === 'arrival') { toast(`✨ ${e.names.length} newcomer${e.names.length > 1 ? 's' : ''} followed the light: ${e.names.join(', ')}`, 'good', 5000); sfx.arrive(); K.autoAssign(S); }
+      else if (e.type === 'dawn') {
+        const s = e.summary, To = K.outsideTemp(S);
+        toast(`☀️ Day ${K.day(S)} · ${Math.round(To)}°C this morning · hope ${Math.round(s.hope)} (${s.hopeDelta >= 0 ? '+' : ''}${Math.round(s.hopeDelta)})`, 'ember', 4200);
+        if (K.day(S) === 6) toast('❄️ The nights are getting colder. Keep growing the Ember Tree.', '', 5000);
+        sfx.dawn();
+      }
+      else if (e.type === 'milestone') showWin();
+      else if (e.type === 'over') showOver();
+    }
+    S.events.length = 0;
+  }
+
+  // ---------- survivors on the map ----------
+  const walkers = new Map();
+  function personTarget(p) {
+    const s = K.spot(S, p), h = (p.id * 2654435761 % 1000) / 1000, h2 = (p.id * 40503 % 1000) / 1000;
+    if (s.byTree) { const a = h * Math.PI * 2, r = 2.0 + h2 * 0.6; return [(K.TREE_X + Math.cos(a) * r) * TS, (K.TREE_Y + Math.sin(a) * r) * TS]; }
+    const d = K.B[s.b.type];
+    return [(s.b.x + 0.2 + h * (d.w - 0.4)) * TS, (s.b.y + d.h - 0.1 + h2 * 0.35) * TS];
+  }
+  function updateWalkers(dt) {
+    const L = K.living(S), seen = new Set();
+    for (const p of L) {
+      seen.add(p.id);
+      const [tx, ty] = personTarget(p);
+      let w = walkers.get(p.id); if (!w) { w = { x: tx, y: ty }; walkers.set(p.id, w); }
+      const dx = tx - w.x, dy = ty - w.y, d = Math.hypot(dx, dy), sp = 70 * dt * Math.max(1, speed);
+      if (d > sp) { w.x += dx / d * sp; w.y += dy / d * sp; w.moving = true; } else { w.x = tx; w.y = ty; w.moving = false; }
+    }
+    for (const id of walkers.keys()) if (!seen.has(id)) walkers.delete(id);
+  }
+
+  // ---------- drawing ----------
+  let dispR = 0, flakes = [], embers = [], smoke = [];
+  for (let i = 0; i < 90; i++) flakes.push({ x: Math.random(), y: Math.random(), s: 0.5 + Math.random() * 1.5, v: 0.3 + Math.random() * 0.7 });
+  function draw(time, dt) {
+    const c = ctx;
+    c.setTransform(DPR, 0, 0, DPR, 0, 0);
+    c.fillStyle = '#0d0a1a'; c.fillRect(0, 0, CW, CH);
+    if (!S) return;
+    const targetR = K.treeRadius(S) * TS; dispR += (targetR - dispR) * Math.min(1, dt * 1.5);
+    // thawed ground, then snow with a hole where the tree keeps it warm
+    worldTransform(c); c.imageSmoothingEnabled = true;
+    c.drawImage(thawCv, 0, 0);
+    mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.clearRect(0, 0, maskCv.width, maskCv.height);
+    worldTransform(mctx); mctx.globalCompositeOperation = 'source-over'; mctx.drawImage(snowCv, 0, 0);
+    mctx.globalCompositeOperation = 'destination-out';
+    const tx = K.TREE_X * TS, ty = K.TREE_Y * TS;
+    const g = mctx.createRadialGradient(tx, ty, Math.max(1, dispR * 0.86), tx, ty, Math.max(2, dispR * 1.03));
+    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    mctx.fillStyle = g; mctx.beginPath(); mctx.arc(tx, ty, dispR * 1.1, 0, 7); mctx.fill();
+    mctx.globalCompositeOperation = 'source-over';
+    c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(maskCv, 0, 0); worldTransform(c);
+    // map edge
+    c.strokeStyle = 'rgba(13,10,26,0.6)'; c.lineWidth = 6; c.strokeRect(0, 0, N * TS, N * TS);
+    // warm circle outline while building or looking at the tree
+    if (placing || (panel && panel.kind === 'tree')) { c.setLineDash([8, 8]); c.strokeStyle = 'rgba(255,138,61,0.8)'; c.lineWidth = 2 / cam.z; c.beginPath(); c.arc(tx, ty, dispR, 0, 7); c.stroke(); c.setLineDash([]); }
+    // visible area in tiles
+    const [wx0, wy0] = toWorld(0, 0), [wx1, wy1] = toWorld(CW, CH);
+    const x0 = Math.max(0, Math.floor(wx0 / TS) - 1), y0 = Math.max(0, Math.floor(wy0 / TS) - 2), x1 = Math.min(N - 1, Math.ceil(wx1 / TS) + 1), y1 = Math.min(N - 1, Math.ceil(wy1 / TS) + 2);
+    // everything that stands up is drawn from back to front
+    const items = [];
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (S.tiles[y * N + x] === K.TILE.PINE) items.push({ y: (y + 1) * TS, f: () => { const d = Math.hypot(x + 0.5 - K.TREE_X, y + 0.5 - K.TREE_Y) * TS; c.drawImage(d < dispR * 0.9 ? pineBare : pineSnow, x * TS - 4, y * TS - 22); } });
+    for (const b of S.buildings) { const d = K.B[b.type]; if (b.x + d.w < x0 - 1 || b.x > x1 + 1 || b.y + d.h < y0 - 1 || b.y > y1 + 1) continue; items.push({ y: (b.y + d.h) * TS, f: () => drawBuilding(c, b, time) }); }
+    items.push({ y: (K.C + 2) * TS, f: () => drawTree(c, time) });
+    for (const p of K.living(S)) { const w = walkers.get(p.id); if (w) items.push({ y: w.y, f: () => drawPerson(c, p, w, time) }); }
+    if (placing && placing.has) items.push({ y: 1e9, f: () => drawGhost(c) });
+    items.sort((a, b) => a.y - b.y); items.forEach((it) => it.f());
+    // smoke and embers
+    for (const s of smoke) { c.fillStyle = `rgba(200,205,215,${0.35 * s.life})`; c.beginPath(); c.arc(s.x, s.y, s.r, 0, 7); c.fill(); }
+    for (const e of embers) { c.fillStyle = `rgba(255,${150 + e.g},60,${e.life})`; c.fillRect(e.x, e.y, 2.5, 2.5); }
+    // night falls
+    const n = nightness();
+    c.setTransform(DPR, 0, 0, DPR, 0, 0);
+    if (n > 0) {
+      c.fillStyle = `rgba(10,14,40,${0.55 * n})`; c.fillRect(0, 0, CW, CH);
+      c.globalCompositeOperation = 'lighter';
+      const [sx, sy] = toScreen(tx, ty), rr = Math.max(40, dispR * cam.z * 1.05);
+      const lg = c.createRadialGradient(sx, sy, 0, sx, sy, rr);
+      const on = !S.tree.out && S.tree.heat > 0;
+      lg.addColorStop(0, `rgba(255,160,70,${(on ? 0.6 : 0.06) * n})`); lg.addColorStop(0.55, `rgba(255,120,45,${(on ? 0.3 : 0.02) * n})`); lg.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = lg; c.fillRect(sx - rr, sy - rr, rr * 2, rr * 2);
+      for (const b of S.buildings) { if (!b.done || !['tent', 'kitchen', 'infirmary', 'fish'].includes(b.type)) continue; const ce = K.centre(b), [bx, by] = toScreen(ce.x * TS, ce.y * TS), r = 26 * cam.z; const bg = c.createRadialGradient(bx, by, 0, bx, by, r); bg.addColorStop(0, `rgba(255,200,110,${0.35 * n})`); bg.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = bg; c.fillRect(bx - r, by - r, r * 2, r * 2); }
+      c.globalCompositeOperation = 'source-over';
+    }
+    // falling snow, heavier as it gets colder
+    const To = K.outsideTemp(S), count = Math.min(flakes.length, 30 + Math.round(-To * 1.5));
+    c.fillStyle = 'rgba(255,255,255,0.8)';
+    for (let i = 0; i < count; i++) { const f = flakes[i]; f.y += f.v * dt * 0.08; f.x += Math.sin(time * 0.6 + i) * dt * 0.006; if (f.y > 1) { f.y = 0; f.x = Math.random(); } c.beginPath(); c.arc(f.x * CW, f.y * CH, f.s, 0, 7); c.fill(); }
+    // particles update
+    if (!S.tree.out && S.tree.heat > 0 && Math.random() < 0.5 * Math.min(4, Math.max(1, speed))) embers.push({ x: tx + (Math.random() - 0.5) * 50, y: ty - 30 - Math.random() * 20, vy: -20 - Math.random() * 25, vx: (Math.random() - 0.5) * 12, life: 1, g: Math.floor(Math.random() * 80) });
+    for (const e of embers) { e.x += e.vx * dt; e.y += e.vy * dt; e.life -= dt * 0.6; }
+    embers = embers.filter((e) => e.life > 0).slice(-120);
+    for (const b of S.buildings) if (b.done && (b.type === 'kitchen' || (b.type === 'tent' && b.level === 2)) && Math.random() < dt * 2) { const ox = b.type === 'kitchen' ? 1.45 : 0.7; smoke.push({ x: (b.x + ox) * TS, y: (b.y + (b.type === 'kitchen' ? 0.15 : 0.05)) * TS - 8, r: 3, life: 1 }); }
+    for (const s of smoke) { s.y -= 14 * dt; s.x += 5 * dt; s.r += 4 * dt; s.life -= dt * 0.45; }
+    smoke = smoke.filter((s) => s.life > 0).slice(-80);
+  }
+  function drawTree(c, time) {
+    const cx = K.TREE_X * TS, cy = K.TREE_Y * TS, lit = !S.tree.out && S.tree.heat > 0, L = S.tree.level;
+    const pulse = lit ? 0.5 + 0.5 * Math.sin(time * 2.2) : 0;
+    if (lit) { const g = c.createRadialGradient(cx, cy - 10, 4, cx, cy - 10, 70 + L * 6); g.addColorStop(0, `rgba(255,170,70,${0.45 + pulse * 0.15})`); g.addColorStop(1, 'rgba(255,120,40,0)'); c.fillStyle = g; c.beginPath(); c.arc(cx, cy - 10, 70 + L * 6, 0, 7); c.fill(); }
+    c.fillStyle = 'rgba(30,20,20,0.25)'; c.beginPath(); c.ellipse(cx, cy + 34, 40, 10, 0, 0, 7); c.fill();
+    // roots and trunk
+    c.fillStyle = '#4a3426'; c.beginPath(); c.moveTo(cx - 9, cy + 34); c.quadraticCurveTo(cx - 6, cy, cx - 5, cy - 8); c.lineTo(cx + 5, cy - 8); c.quadraticCurveTo(cx + 6, cy, cx + 9, cy + 34); c.closePath(); c.fill();
+    c.strokeStyle = '#4a3426'; c.lineWidth = 4; c.beginPath(); c.moveTo(cx - 6, cy + 30); c.quadraticCurveTo(cx - 18, cy + 32, cx - 26, cy + 38); c.moveTo(cx + 6, cy + 30); c.quadraticCurveTo(cx + 18, cy + 31, cx + 25, cy + 37); c.stroke();
+    c.strokeStyle = lit ? `rgba(255,170,80,${0.5 + pulse * 0.4})` : 'rgba(80,60,50,0.6)'; c.lineWidth = 2; c.beginPath(); c.moveTo(cx - 1, cy + 30); c.lineTo(cx + 1, cy + 8); c.lineTo(cx - 2, cy - 6); c.stroke();
+    // glowing crown that grows with each level
+    const s = 1 + (L - 1) * 0.12;
+    const blobs = [[0, -30, 26], [-20, -18, 18], [20, -18, 18], [-12, -44, 16], [13, -44, 16], [0, -54, 14], [-26, -34, 12], [26, -34, 12]];
+    blobs.forEach(([bx, by, r], i) => {
+      const fl = lit ? Math.sin(time * 3 + i) * 1.5 : 0;
+      c.fillStyle = lit ? (i % 3 === 0 ? '#ff8a3d' : i % 3 === 1 ? '#ffb347' : '#ff6a3d') : (i % 2 ? '#5d5560' : '#6b6370');
+      c.beginPath(); c.arc(cx + bx * s, cy + by * s + fl, r * s, 0, 7); c.fill();
+    });
+    if (lit) { c.fillStyle = `rgba(255,240,180,${0.5 + pulse * 0.3})`; [[-8, -40], [10, -30], [-16, -24], [4, -52]].forEach(([bx, by]) => { c.beginPath(); c.arc(cx + bx * s, cy + by * s, 3, 0, 7); c.fill(); }); }
+    else { c.fillStyle = 'rgba(240,246,252,0.9)'; blobs.slice(0, 6).forEach(([bx, by, r]) => { c.beginPath(); c.ellipse(cx + bx * s, cy + (by - r * 0.6) * s, r * 0.7 * s, r * 0.3 * s, 0, 0, 7); c.fill(); }); }
+    if (S.tree.upg) bar(c, cx - 30, cy + 44, 60, S.tree.upg.progress, '#ff8a3d');
+  }
+  function bar(c, x, y, w, p, col) { c.fillStyle = 'rgba(13,10,26,0.75)'; c.fillRect(x - 1, y - 1, w + 2, 7); c.fillStyle = col; c.fillRect(x, y, w * Math.max(0, Math.min(1, p)), 5); }
+  function drawBuilding(c, b, time, ghost) {
+    const d = K.B[b.type], X = b.x * TS, Y = b.y * TS, W = d.w * TS, H = d.h * TS;
+    c.save();
+    if (!b.done && !ghost) c.globalAlpha = 0.55;
+    c.fillStyle = 'rgba(30,25,40,0.22)'; c.beginPath(); c.ellipse(X + W / 2, Y + H - 2, W * 0.48, 6, 0, 0, 7); c.fill();
+    const lvl = b.level;
+    if (b.type === 'tent' && lvl === 1) {
+      c.fillStyle = '#c9a36b'; c.beginPath(); c.moveTo(X + 3, Y + H - 3); c.lineTo(X + W / 2, Y + 4); c.lineTo(X + W - 3, Y + H - 3); c.closePath(); c.fill();
+      c.fillStyle = '#a8834f'; c.beginPath(); c.moveTo(X + W / 2, Y + 4); c.lineTo(X + W - 3, Y + H - 3); c.lineTo(X + W / 2 + 3, Y + H - 3); c.closePath(); c.fill();
+      c.fillStyle = '#3b2a20'; c.beginPath(); c.moveTo(X + W / 2 - 5, Y + H - 3); c.lineTo(X + W / 2, Y + 14); c.lineTo(X + W / 2 + 5, Y + H - 3); c.closePath(); c.fill();
+      c.fillStyle = 'rgba(255,255,255,0.85)'; c.beginPath(); c.moveTo(X + W / 2, Y + 4); c.lineTo(X + W / 2 - 6, Y + 13); c.lineTo(X + W / 2 + 5, Y + 12); c.closePath(); c.fill();
+    } else if (b.type === 'tent') {
+      c.fillStyle = '#7a5134'; c.fillRect(X + 2, Y + 12, W - 4, H - 14);
+      c.strokeStyle = '#5e3d27'; c.lineWidth = 1; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(X + 2, Y + 15 + i * 4); c.lineTo(X + W - 2, Y + 15 + i * 4); c.stroke(); }
+      c.fillStyle = '#5b3a29'; c.beginPath(); c.moveTo(X - 1, Y + 14); c.lineTo(X + W / 2, Y + 1); c.lineTo(X + W + 1, Y + 14); c.closePath(); c.fill();
+      c.fillStyle = '#f4f8fc'; c.beginPath(); c.moveTo(X + 1, Y + 12); c.lineTo(X + W / 2, Y + 2); c.lineTo(X + W - 1, Y + 12); c.lineTo(X + W / 2, Y + 7); c.closePath(); c.fill();
+      c.fillStyle = '#ffd27a'; c.fillRect(X + W / 2 - 4, Y + 19, 8, 6);
+      c.fillStyle = '#6b6b6b'; c.fillRect(X + W * 0.7 - 2, Y - 3, 5, 9);
+    } else if (b.type === 'lumber') {
+      c.fillStyle = '#8a6440'; for (let i = 0; i < 3; i++) { c.beginPath(); c.ellipse(X + 14 + i * 4, Y + H - 14 - i * 9, 12, 5, 0, 0, 7); c.fill(); }
+      for (let r = 0; r < 3; r++) for (let i = 0; i < 3 - r; i++) { const lx = X + 30 + i * 9 + r * 4.5, ly = Y + H - 12 - r * 8; c.fillStyle = '#9b7148'; c.fillRect(lx - 4, ly - 4, 22, 8); c.fillStyle = '#d9b483'; c.beginPath(); c.arc(lx - 4, ly, 4, 0, 7); c.fill(); }
+      c.fillStyle = '#6b4a2f'; c.beginPath(); c.ellipse(X + 18, Y + 22, 9, 5, 0, 0, 7); c.fill(); c.fillStyle = '#c9a070'; c.beginPath(); c.ellipse(X + 18, Y + 20, 8, 4, 0, 0, 7); c.fill();
+      c.strokeStyle = '#6b4a2f'; c.lineWidth = 2; c.beginPath(); c.moveTo(X + 18, Y + 20); c.lineTo(X + 26, Y + 8); c.stroke(); c.fillStyle = '#b9c2cc'; c.fillRect(X + 24, Y + 5, 7, 5);
+      if (lvl >= 2) { c.fillStyle = '#c9a36b'; c.fillRect(X + 40, Y + 6, 20, 14); c.fillStyle = '#5b3a29'; c.fillRect(X + 38, Y + 3, 24, 4); }
+    } else if (b.type === 'coal') {
+      c.fillStyle = '#2a2730'; c.beginPath(); c.ellipse(X + W / 2, Y + H / 2 + 6, W * 0.38, H * 0.26, 0, 0, 7); c.fill();
+      c.fillStyle = '#111016'; c.beginPath(); c.ellipse(X + W / 2, Y + H / 2 + 8, W * 0.26, H * 0.15, 0, 0, 7); c.fill();
+      c.strokeStyle = '#6b4a2f'; c.lineWidth = 3; c.beginPath(); c.moveTo(X + 12, Y + H - 10); c.lineTo(X + W / 2, Y + 6); c.lineTo(X + W - 12, Y + H - 10); c.stroke(); c.fillStyle = '#6b4a2f'; c.fillRect(X + W / 2 - 2, Y + 6, 4, 22);
+      c.fillStyle = '#7d7f88'; c.fillRect(X + W - 22, Y + H - 18, 16, 9); c.fillStyle = '#1b1a20'; c.beginPath(); c.arc(X + W - 18, Y + H - 19, 3, 0, 7); c.arc(X + W - 13, Y + H - 20, 3.5, 0, 7); c.arc(X + W - 9, Y + H - 19, 3, 0, 7); c.fill();
+      c.fillStyle = '#333'; c.beginPath(); c.arc(X + W - 19, Y + H - 8, 2.5, 0, 7); c.arc(X + W - 9, Y + H - 8, 2.5, 0, 7); c.fill();
+    } else if (b.type === 'fish') {
+      c.fillStyle = '#1f4a63'; [[14, 46], [46, 50], [30, 56]].forEach(([hx, hy]) => { c.beginPath(); c.ellipse(X + hx, Y + hy, 6, 3.5, 0, 0, 7); c.fill(); });
+      c.fillStyle = '#9c6b44'; c.fillRect(X + 14, Y + 10, 36, 26); c.fillStyle = '#6b4a2f'; c.beginPath(); c.moveTo(X + 10, Y + 12); c.lineTo(X + 32, Y + 0); c.lineTo(X + 54, Y + 12); c.closePath(); c.fill();
+      c.fillStyle = '#f4f8fc'; c.beginPath(); c.moveTo(X + 13, Y + 10); c.lineTo(X + 32, Y + 1); c.lineTo(X + 51, Y + 10); c.lineTo(X + 32, Y + 6); c.closePath(); c.fill();
+      c.fillStyle = '#3b2a20'; c.fillRect(X + 27, Y + 22, 10, 14);
+      c.strokeStyle = '#4a3a2a'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(X + 8, Y + 30); c.lineTo(X + 14, Y + 46); c.moveTo(X + 56, Y + 34); c.lineTo(X + 46, Y + 50); c.stroke();
+      if (lvl >= 2) { c.fillStyle = '#c0d6e4'; c.fillRect(X + 50, Y + 14, 10, 10); }
+    } else if (b.type === 'kitchen') {
+      c.fillStyle = '#8d8a93'; c.fillRect(X + 6, Y + 14, W - 12, H - 18);
+      c.fillStyle = '#76737d'; for (let i = 0; i < 6; i++) c.fillRect(X + 8 + (i % 3) * 16, Y + 18 + Math.floor(i / 3) * 12, 14, 9);
+      c.fillStyle = '#7a3e2a'; c.beginPath(); c.moveTo(X + 2, Y + 16); c.lineTo(X + W / 2, Y + 2); c.lineTo(X + W - 2, Y + 16); c.closePath(); c.fill();
+      c.fillStyle = '#f4f8fc'; c.beginPath(); c.moveTo(X + 5, Y + 14); c.lineTo(X + W / 2, Y + 3); c.lineTo(X + W - 5, Y + 14); c.lineTo(X + W / 2, Y + 9); c.closePath(); c.fill();
+      c.fillStyle = '#5c5962'; c.fillRect(X + W * 0.72 - 4, Y - 4, 9, 14);
+      c.fillStyle = '#ffcf7a'; c.fillRect(X + 14, Y + 34, 10, 8); c.fillRect(X + 40, Y + 34, 10, 8);
+      c.fillStyle = '#3b2a20'; c.fillRect(X + W / 2 - 5, Y + H - 16, 10, 12);
+    } else if (b.type === 'infirmary') {
+      c.fillStyle = '#eef0f4'; c.beginPath(); c.moveTo(X + 4, Y + H - 4); c.lineTo(X + 12, Y + 8); c.lineTo(X + W - 12, Y + 8); c.lineTo(X + W - 4, Y + H - 4); c.closePath(); c.fill();
+      c.fillStyle = '#d6dae2'; c.beginPath(); c.moveTo(X + W / 2, Y + 8); c.lineTo(X + W - 12, Y + 8); c.lineTo(X + W - 4, Y + H - 4); c.lineTo(X + W / 2, Y + H - 4); c.closePath(); c.fill();
+      c.fillStyle = '#4fbf60'; c.fillRect(X + W / 2 - 3, Y + 16, 6, 18); c.fillRect(X + W / 2 - 9, Y + 22, 18, 6);
+      c.fillStyle = '#3b2a20'; c.fillRect(X + W / 2 - 6, Y + H - 16, 12, 12);
+    }
+    c.restore();
+    if (!ghost) {
+      if (!b.done) { c.strokeStyle = '#8a6440'; c.lineWidth = 2; c.strokeRect(X + 3, Y + 3, W - 6, H - 6); c.beginPath(); c.moveTo(X + 3, Y + 3); c.lineTo(X + W - 3, Y + H - 3); c.stroke(); bar(c, X + 4, Y + H - 9, W - 8, b.progress, '#7dffb3'); }
+      else if (b.upg) bar(c, X + 4, Y + H - 9, W - 8, b.upgProgress, '#f2b134');
+      // a little badge when a workplace has nobody in it
+      const sl = K.slots(b);
+      if (b.done && sl && b.workers.length < sl) { const bx = X + W - 8, by = Y + 2; c.fillStyle = b.workers.length ? 'rgba(242,177,52,0.95)' : 'rgba(255,111,89,0.95)'; c.beginPath(); c.arc(bx, by, 8, 0, 7); c.fill(); c.fillStyle = '#1a1226'; c.font = 'bold 9px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(b.workers.length + '/' + sl, bx, by + 0.5); }
+      if (panel && panel.kind === 'building' && panel.id === b.id) { c.strokeStyle = '#f2b134'; c.lineWidth = 2 / cam.z; c.strokeRect(X - 1, Y - 1, W + 2, H + 2); }
+    }
+  }
+  function drawGhost(c) {
+    const d = K.B[placing.type], v = K.canPlace(S, placing.type, placing.x, placing.y), ok = v.ok && K.afford(S, K.costOf(placing.type, 1));
+    c.fillStyle = ok ? 'rgba(125,255,179,0.28)' : 'rgba(255,111,89,0.3)'; c.fillRect(placing.x * TS, placing.y * TS, d.w * TS, d.h * TS);
+    c.strokeStyle = ok ? '#7dffb3' : '#ff6f59'; c.lineWidth = 2 / cam.z; c.strokeRect(placing.x * TS, placing.y * TS, d.w * TS, d.h * TS);
+    c.globalAlpha = 0.75; drawBuilding(c, { type: placing.type, x: placing.x, y: placing.y, level: 1, done: true, workers: [] }, 0, true); c.globalAlpha = 1;
+  }
+  const COATS = ['#e2483a', '#3a7bd5', '#f2b134', '#4fbf60', '#9d7bff', '#e86fa0', '#2fb5a8', '#ff8a3d'];
+  function drawPerson(c, p, w, time) {
+    const bob = w.moving ? Math.abs(Math.sin(time * 10 + p.id)) * 2 : 0, x = w.x, y = w.y - bob;
+    c.fillStyle = 'rgba(30,25,40,0.25)'; c.beginPath(); c.ellipse(w.x, w.y + 1, 5, 2, 0, 0, 7); c.fill();
+    if (p.sick) { c.fillStyle = '#c9d2dc'; c.fillRect(x - 7, y - 4, 14, 5); c.fillStyle = '#ffd2a8'; c.beginPath(); c.arc(x - 6, y - 3, 3, 0, 7); c.fill(); return; }
+    c.fillStyle = COATS[p.id % COATS.length]; c.beginPath(); c.ellipse(x, y - 5, 4.5, 6, 0, 0, 7); c.fill();
+    c.fillStyle = '#ffd2a8'; c.beginPath(); c.arc(x, y - 13, 3.5, 0, 7); c.fill();
+    c.fillStyle = '#3b2a20'; c.beginPath(); c.arc(x, y - 14.5, 3.6, Math.PI, 0); c.fill();
+    if (p.temp != null && p.temp < -10) { c.fillStyle = '#9fdcff'; c.font = '9px sans-serif'; c.textAlign = 'center'; c.fillText('❄', x + 6, y - 16); }
+  }
+
+  // ---------- game flow ----------
+  function newTown() {
+    S = K.create(Math.floor(Math.random() * 1e9)); walkers.clear();
+    buildGround(); fitCamera(); dispR = K.treeRadius(S) * TS;
+    $('start').classList.remove('show'); $('over').classList.remove('show'); $('menu').classList.remove('show');
+    setSpeed(1); K.autoAssign(S); save();
+    toast('🔥 Your survivors gather around the Ember Tree. Start with a Lumber Camp.', 'ember', 6000);
+  }
+  function loadTown() {
+    S = saved.S; walkers.clear(); buildGround(); fitCamera(); dispR = K.treeRadius(S) * TS;
+    $('start').classList.remove('show'); setSpeed(1);
+    const away = (Date.now() - (saved.at || Date.now())) / 1000, gift = K.awayGift(S, away);
+    if (gift) toast(`🌙 While you were away, your workers stockpiled 🪵 ${gift.wood} · 🪨 ${gift.coal} · 🐟 ${gift.fish}`, 'good', 7000);
+    save();
+  }
+  function save() { if (!S) return; try { localStorage.setItem(STORE, JSON.stringify({ S, at: Date.now() })); } catch (e) {} }
+  function statsHTML() { return `<div class="stat"><b>${K.day(S) - 1}</b><span>days survived</span></div><div class="stat"><b>${S.stats.maxPop}</b><span>most survivors</span></div><div class="stat"><b>${S.stats.arrivals}</b><span>newcomers</span></div><div class="stat"><b>${S.tree.level}</b><span>tree level</span></div>`; }
+  function showOver() { setSpeed(0); $('over-sub').textContent = `Your town held out for ${K.day(S) - 1} days before the last light went out.`; $('over-stats').innerHTML = statsHTML(); $('over').classList.add('show'); try { localStorage.removeItem(STORE); } catch (e) {} }
+  function showWin() { setSpeed(0); $('win-sub').textContent = `${K.living(S).length} survivors made it through the first frost. The deep freeze is coming, so keep your town warm.`; $('win-stats').innerHTML = statsHTML(); $('win').classList.add('show'); save(); }
+  $('new-btn').addEventListener('click', () => { audio(); startAmbient(); newTown(); });
+  $('continue-btn').addEventListener('click', () => { audio(); startAmbient(); loadTown(); });
+  $('over-new').addEventListener('click', () => { newTown(); });
+  $('win-go').addEventListener('click', () => { $('win').classList.remove('show'); setSpeed(1); });
+  $('menu-btn').addEventListener('click', () => { if (!S) return; setSpeed(0); $('menu').classList.add('show'); save(); });
+  $('menu-resume').addEventListener('click', () => { $('menu').classList.remove('show'); setSpeed(1); });
+  $('menu-new').addEventListener('click', () => { if (confirm('Start a new town? Your current town will be lost.')) newTown(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+  setInterval(save, 5000);
+
+  let last = performance.now(), panelT = 0;
+  function frame(now) {
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    if (S && !S.over && speed > 0 && !document.hidden) { K.step(S, dt * speed / HOUR_SECONDS); handleEvents(); }
+    if (S) { updateWalkers(dt); topT -= dt; if (topT <= 0) { paintTop(); topT = 0.25; } panelT -= dt; if (panelT <= 0) { renderPanel(false); if (placing) paintPlace(); panelT = 0.5; } }
+    draw(now / 1000, dt);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
